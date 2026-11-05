@@ -1,0 +1,121 @@
+<footer id="footer" class="footer footer-1 footer-bg-img" data-bg="images/bg/footer-bg.jpg')}}">
+    <!--Footer Widgets Columns Posibilities 4-->
+    <div class="footer-widgets">
+        <div class="footer-middle-wrap full-dark">				
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-3 widget text-widget">
+                        <div class="widget-title">
+                            <!-- Title -->
+                            <h3 class="title typo-white">@lang('web.contact')</h3>
+                        </div>						
+                        <!-- Text -->
+                       
+                        <nav>
+                            <ul class="contact-info">
+                                <!-- List Items -->
+                                <li>
+                                    <i aria-hidden="true" class="ti-location-pin theme-color"></i> 
+                                    <span> {{$data['address']}}</span>
+                                </li>
+                                <li>
+                                    <i aria-hidden="true" class="ti-location-pin theme-color"></i> 
+                                    <span> {{$data['address2']}}</span>
+                                </li>
+                                <li>
+                                    <i aria-hidden="true" class="ti-email theme-color"></i> <a href="mailto:{{$data['email']}}">{{$data['email']}}</a></span>
+                                </li>
+                                <li>
+                                    <i aria-hidden="true" class="ti-headphone theme-color"></i> <a href="tel:{{$data['hotline']}}">{{$data['hotline']}}</a></span>
+                                </li>									
+                            </ul>
+                        </nav>
+                    </div>
+                    <!-- Col -->
+                    <div class="col-lg-3 widget text-widget">
+                        <div class="widget-title">
+                            <!-- Title -->
+                            <h3 class="title typo-white">@lang('web.categories')</h3>
+                        </div>
+                        <!-- Text -->
+                        <div class="menu-quick-links">
+                            <ul class="menu">
+                                @foreach ($categories as $category)
+                                <li class="menu-item"><a href="{{route('web.category', $category->slug)}}">{{app()->getLocale()=='ar'?$category->name_ar:$category->name_en}}</a></li>
+                                @endforeach
+                                									
+                            </ul>
+                        </div>                           
+                    </div>
+                    <!-- Col -->
+                    <div class="col-lg-3 widget recent-posts">
+                        <div class="widget-title">
+                            <!-- Title -->
+                            <h3 class="title typo-white">@lang('web.opening_hours')</h3>
+                        </div>
+                        <nav>
+                            <ul class="contact-info">
+                                <!-- List Items -->                                    
+                                <li class="mb-0">
+                                    <i aria-hidden="true" class="ti-time theme-color"></i> <span> Sat - Sun : 8 Am to 5 Pm</span>
+                                </li>
+                                <li class="mb-0">
+                                    <i aria-hidden="true" class="ti-time theme-color"></i> <span> Mon - Tue : 8 Am to 5 Pm</span>
+                                </li>
+                                <li class="mb-0">
+                                    <i aria-hidden="true" class="ti-time theme-color"></i> <span> Wed - Thu : 8 Am to 5 Pm</span>
+                                </li>
+                                <li class="mb-0">
+                                    <i aria-hidden="true" class="ti-time theme-color"></i> <span> Fri : Closed</span>
+                                </li>
+                            </ul>
+                        </nav>							
+                        
+                    </div>
+                    <!-- Col -->
+                    <div class="col-lg-3 widget contact-info-widget">
+                        <div class="widget-title">
+                            <!-- Title -->
+                            <h3 class="title typo-white">@lang('web.social_media')</h3>
+                        </div>
+                        <h4 class="margin-bottom-10 typo-white">@lang('web.follow_us')</h4>
+                        <div class="social-icons mb-3">
+                            <a href="{{$data['facebook']}}" class="social-fb"><span class="ti-facebook"></span></a>
+                            <a href="{{$data['instagram']}}" class="social-instagram"><span class="ti-instagram"></span></a>
+                            <a href="{{$data['youtube']}}" class="social-youtube"><span class="ti-youtube"></span></a>
+                            <a href="{{$data['linkedin']}}" class="social-fb"><span class="ti-linkedin"></span></a>
+                        </div> 
+                        
+                    </div>
+                    <!-- Col -->
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--Footer Copyright Columns Posibilities 4-->
+    <div class="footer-copyright">
+        <div class="footer-bottom-wrap pad-tb-20 typo-white">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-12">
+                        <ul class="footer-bottom-items text-center">
+                            <li class="nav-item">
+                                <div class="nav-item-inner">
+                                    {{$data['copyright']}}
+                                </div>
+                            </li>
+                        </ul>
+                        {{-- <ul class="footer-bottom-items footer-menu pull-right">
+                            <li class="nav-item">               
+                                <a href="#">Terms of Use</a>
+                            </li>
+                            <li class="nav-item">               
+                                <a href="#">Privacy Policy</a>
+                            </li>
+                        </ul> --}}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>

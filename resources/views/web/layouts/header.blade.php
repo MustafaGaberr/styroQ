@@ -1,0 +1,147 @@
+<header>
+    <!--Mobile Header-->
+    <div class="mobile-header bg-dark typo-dark">
+        <div class="mobile-header-inner">
+            <div class="sticky-outer">
+                <div class="sticky-head">
+                    <div class="basic-container clearfix">
+                        <ul class="nav mobile-header-items pull-left">
+                            <li class="nav-item"><a href="#" class="zmm-toggle img-before"><i class="ti-menu"></i></a></li>
+                        </ul>
+                        <ul class="nav mobile-header-items pull-center">
+                            <li>
+                                <a href="{{route('web.home')}}" class="img-before"><img src="{{asset('web_assets/images/logo-light-2.png')}}" class="img-fluid changeable-dark" width="103" height="45" alt="Logo"></a>
+                            </li>
+                        </ul>
+                        <ul class="nav mobile-header-items pull-right">
+                            <li class="nav-item">
+                                {{-- <a href="#" class="img-before overlay-search-switch"><i class="icon-magnifier icons"></i></a> --}}
+                            </li>
+                        </ul>
+                    </div>
+                    <!-- .basic-container -->
+                </div>
+                <!-- .sticky-head -->
+            </div>
+            <!-- .sticky-outer -->
+        </div>
+        <!-- .mobile-header-inner -->
+    </div>
+    <!-- .mobile-header -->
+    <!--Header-->
+    <div class="header-inner header-1">
+        <!--Topbar-->
+        <div class="topbar full-view-switch semi-dark">
+            <div class="basic-container clearfix typo-dark">
+                <ul class="nav topbar-items pull-left">
+                    <li class="nav-item">
+                        <ul class="nav header-info">
+                            <div class="header-address">
+                                <img src="{{asset('web_assets/images/7.AL-QatamiLogo-12-white.png')}}" class="img-fluid changeable-dark" width="75" alt="Logo">
+                                
+                                {{-- <span class="ti-headphone-alt theme-color"></span>  --}}
+                                <a href="tel:{{$data['hotline']}}">
+                                    {{-- {{$data['hotline']}} --}}
+                                    <img src="{{asset('web_assets/images/viber_image_2022-06-13_10-04-46-943 copy.png')}}" class="img-fluid changeable-dark" width="75" alt="Logo">
+                                </a>
+                                <span class="ti-email theme-color ms-3"></span> 
+                                <a href="mailto:{{$data['email']}}">{{$data['email']}}</a>
+                            </div>
+                        </ul>
+                    </li>
+                </ul>
+                <ul class="nav topbar-items pull-right">
+                    <li class="nav-item">
+                        <div class="social-icons typo-white">
+                            <a href="{{$data['facebook']}}" class="social-fb"><span class="ti-facebook"></span></a>
+                            <a href="{{$data['instagram']}}" class="social-instagram"><span class="ti-instagram"></span></a>
+                            <a href="{{$data['youtube']}}" class="social-youtube"><span class="ti-youtube"></span></a>
+                            <a href="{{$data['linkedin']}}" class="social-fb"><span class="ti-linkedin"></span></a>
+                        </div>
+                    </li>								
+                </ul>
+            </div>
+        </div>
+        <!--Topbar-->
+        <!--Sticky part-->
+        <div class="sticky-outer full-dark">
+            <div class="sticky-head">
+                <!--Navbar-->
+                <nav class="navbar">
+                    <div class="basic-container clearfix">
+                        <div class="navbar-inner" dir="{{__('web.dir')}}">
+                            <!--Overlay Menu Switch-->
+                            <ul class="nav navbar-items pull-{{__('web.lang')=='en'?'left':'right'}}">
+                                <li class="list-item">
+                                    <a href="{{route('web.home')}}" class="logo-general"><img src="{{asset('web_assets/images/logo-light-2.png')}}" class="img-fluid changeable-light" width="130" height="57" alt="Logo" /></a>
+                                    <a href="{{route('web.home')}}" class="logo-sticky"><img src="{{asset('web_assets/images/logo-light-2.png')}}" class="img-fluid changeable-light" width="133" height="35" alt="Logo" /></a>
+                                </li>
+                            </ul>
+                            <!-- Menu -->
+                            <ul class="nav navbar-items pull-{{__('web.lang')=='en'?'right':'left'}}">
+                                <!--List Item-->
+                                <li class="list-item">
+                                    <ul class="nav navbar-main theme-main-menu">
+                                        <li class="{{Route::currentRouteName()=='web.home'?'active':''}} menu-item">
+                                            <a href="{{route('web.home')}}">{{__('web.home')}}</a>
+                                        </li>
+                                        <li class="dropdown menu-item dropdown-sub"><a href="javascript:void(0);">{{__('web.products')}}</a>
+                                            <ul class="dropdown-menu">
+                                                @foreach ($categories as $category)
+                                                <li><a href="{{route('web.category', $category->slug)}}">{{app()->getLocale()=='ar'?$category->name_ar:$category->name_en}}</a></li>
+                                                @endforeach
+                                            </ul>
+                                        </li>
+                                        <li class="{{Route::currentRouteName()=='web.contact'?'active':''}} menu-item">
+                                            <a href="{{route('web.contact')}}">{{__('web.contact')}}</a>
+                                        </li>
+                                        <li class="{{Route::currentRouteName()=='web.resources'?'active':''}} menu-item">
+                                            <a href="{{route('web.resources')}}">{{__('web.resources')}}</a>
+                                        </li>
+                                        <li class="{{Route::currentRouteName()=='web.shop'?'active':''}} menu-item">
+                                            <a href="{{route('web.shop')}}"><i class="fa fa-shopping-cart"></i> {{__('web.shop')}}</a>
+                                        </li>
+                                        
+                                        @if (Auth::user())
+                                        <li class="dropdown menu-item dropdown-sub"><a href="javascript:void(0);">{{__('web.user_welcome', ['name' => explode(' ', trim(Auth::user()->name))[0]])}}</a>
+                                            <ul class="dropdown-menu">
+                                                <li>
+                                                    <a href="{{route('web.cart.index')}}" >
+                                                        <i class="fa-regular fa-cart-shopping"></i> {{__('web.cart')}}
+                                                    </a>
+                                                </li>
+                                                <li>
+                                                    <a href="javascript:void(0);" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                                                        <i class="fa-regular fa-door-open"></i> {{__('web.logout')}}
+                                                    </a>
+                                                </li>
+                                            </ul>
+                                        </li>
+                                        @else
+                                        <li class="{{Route::currentRouteName()=='web.login.show'?'active':''}} menu-item">
+                                            <a href="{{route('web.login.show')}}"><i class="fa-regular fa-user"></i> {{__('web.login')}}</a>
+                                        </li>
+                                        @endif
+                                        
+                                        {{-- <li class="{{Route::currentRouteName()=='web.contact'?'active':''}} menu-item"><a href="{{route('web.contact')}}">{{__('web.contact')}}</a> --}}
+                                            <li class="menu-item">
+                                                @if (__('web.lang')=='ar')
+                                                <a href="{{ LaravelLocalization::getLocalizedURL('en') }}" style="font-size: medium;">EN</a>    
+                                                @else
+                                                <a href="{{ LaravelLocalization::getLocalizedURL('ar') }}" style="font-size: medium;">AR</a>    
+                                                @endif
+                                            </li>									
+                                        </ul>
+                                    </li>
+                                </ul>
+                                <!-- Menu -->
+                                <form action="{{route('web.logout')}}" method="post" id="logout-form" style="display: none;">@csrf</form>
+                            </div>
+                        </div>
+                    </nav>
+                </div>
+                <!--sticky-head-->
+            </div>
+            <!--sticky-outer-->
+        </div>
+    </header>

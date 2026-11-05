@@ -1,0 +1,59 @@
+{
+  "locale": {"en": "الإنجليزية","ar": "العربية"},  
+  "lang": "ar",  
+  "nav": {
+    "title": "القائمة الرئيسية",
+    "logos": "صور الشعارات",
+    "shop": "المتجر",
+    "home": "الصفحة الرئيسية"
+  },
+  "home": {
+    "title": "الصفحة الرئيسية"
+  },
+  "public":{
+    "addNew":"إضافة جديد",
+    "save":"حفظ",
+    "delete":"حذف",
+    "cancel":"إلغاء",
+    "done":"تم",
+    "more":"المزيد",
+    "details":"تفاصيل",
+    "areYouSureToDeleteThisItem":"Are You Sure To Delete This {item} ?",
+    "editItem":"تعديل {item}",
+    "deletedSuccessfully":"تم الحذف بنجاح",
+    "addNewItem":"إضافة {item} جديد",
+    "dataNotFound":"لا يوجد بيانات",
+    "createdAt":"تاريخ الإضافة",
+    "updatedAt":"تاريخ التعديل",
+    "sortby":"رتب بواسطة",
+    "filter":"تصفية بواسطة",
+    "createdBy":"بواسطة",
+    "clear":"حذف البحث",
+    "dir": "rtl",
+    "textAlign": "right",
+    "edit":"تعديل",
+    "close":"إغلاق",
+    "options":"خيارات",
+    "search":"بحث",
+    "show":"رؤية",
+    "warning":"تحذير",
+    "true":"مفعل",
+    "false":"غير مفعل",
+    "yes":"نعم",
+    "from":"من",
+    "to":"إلى",
+    "addImage": "اضافة صورة",
+    "addSection": "اضافة قسم",
+    "export": "تصدير",
+    "note":"ملاحظة"
+  },
+  "icons":{
+    "add":"fa-solid fa-plus",
+    "show":"fa-regular fa-eye",
+    "edit":"fa-regular fa-pen-to-square",
+    "delete":"fa-regular fa-trash-can",
+    "clear":"fa-duotone fa-broom-wide",
+    "details":"fa-duotone fa-memo-pad",
+    "search":"fa-solid fa-magnifying-glass"
+  }
+}

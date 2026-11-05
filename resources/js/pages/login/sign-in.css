@@ -1,0 +1,11 @@
+#kt_login {
+  background: #0f0f22;
+}
+#kt_login .login-aside h3 {
+  color: #0f0f22 !important;
+}
+
+input{
+    background-color: #ffffffd9 !important;
+    color: #000000 !important;
+}

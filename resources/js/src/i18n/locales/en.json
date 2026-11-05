@@ -1,0 +1,107 @@
+{
+  "locale": {"en": "English","ar": "Arabic"},  
+  "lang": "en",  
+  "nav": {
+    "title": "MAIN LIST",
+    "home": "Home Page",
+    "products": "Products",
+    "product_categories": "Product Categories",
+    "messages": "Messages",
+    "resources": "Resources",
+    "categories": "Categories",
+    "logos": "Logos Images",
+    "shop": "Shop",
+    "settings": "Settings"
+  },
+  "home": {
+    "title": "Home Page"
+  },
+  "products": {
+    "name": "name",
+    "title": "Products Page",
+    "single": "Product",
+    "description": "description",
+    "image": "image",
+    "category": "category",
+    "categories": "categories",
+    "width": "Section Width"  
+  },
+  "categories": {
+    "name": "name",
+    "title": "Categories Page",
+    "single": "Category",
+    "products": "Products",
+    "resources": "Resources" 
+  },
+  "resources": {
+    "name": "name",
+    "title": "Resources Page",
+    "single": "Resource",
+    "categories": "Categories",
+    "category": "Category" 
+  },
+  "product_categories": {
+    "name": "name",
+    "title": "Product Category Page",
+    "single": "Category",
+    "description": "description",
+    "image": "image"
+  },
+  "messages": {
+    "title": "Messages Page",
+    "message":"Message",
+    "messageTime":"Message Time",
+    "email": "email",
+    "name": "name",
+    "":""
+  },
+  "public":{
+    "settings":"Settings",
+    "name":"Name",
+    "email":"email",
+    "close":"Close",
+    "save":"Save",
+    "delete":"Delete",
+    "cancel":"Cancel",
+    "done":"Done",
+    "warning":"warning",
+    "more":"More",
+    "details":"Details",
+    "areYouSureToDeleteThisItem":"Are You Sure To Delete This {item} ?",
+    "addNewItem":"Add New {item} ?",
+    "editItem":"Edit {item}",
+    "deletedSuccessfully":"Deleted Successfully",
+    "addNew":"Add New",
+    "dataNotFound":"Data Not Found",
+    "createdAt":"Created At",
+    "updatedAt":"Updated At",
+    "sortby":"Sort By",
+    "filter":"Filter",
+    "options":"options",
+    "show":"show",
+    "search":"search",
+    "createdBy":"Created By",
+    "clear":"Clear",
+    "dir": "rtl",
+    "yes": "Yes",
+    "no": "No",
+    "image": "Image",
+    "refresh": "Refresh",
+    "edit": "Edit",
+    "addImage": "Add Image",
+    "addSection": "Add Section",
+    "export": "Export",
+    "":""
+  },
+  "icons":{
+    "add":"fa-solid fa-plus",
+    "show":"fa-regular fa-eye",
+    "edit":"fa-regular fa-pen-to-square",
+    "delete":"fa-regular fa-trash-can",
+    "clear":"fa-duotone fa-broom-wide",
+    "details":"fa-duotone fa-memo-pad",
+    "refresh":"fa-solid fa-arrows-rotate",
+    "save":"fa-regular fa-floppy-disk",
+    "search":"fa-solid fa-magnifying-glass"
+  }
+}

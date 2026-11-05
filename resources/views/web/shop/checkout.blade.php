@@ -1,0 +1,368 @@
+@extends('web.layouts.app')
+
+@section('css')
+
+<title>{{env('APP_NAME')}} | {{__('web.cart')}}</title>
+<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.min.css" rel="stylesheet">
+<style>
+    .shop-Price-currencySymbol{
+        font-size: x-small;
+        color: #00acee;
+        margin-right: 2px;
+    }
+    input, select{
+        color: black !important;
+    }
+</style>
+@endsection
+
+@section('js')
+<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.7.8/axios.min.js" integrity="sha512-v8+bPcpk4Sj7CKB11+gK/FnsbgQ15jTwZamnBf/xDmiQDcgOIYufBo6Acu1y30vrk8gg5su4x0CG3zfPaq5Fcg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js"></script>
+@if(session()->has('success_message'))
+<script type="text/javascript">
+    jQuery(document).ready(function () {
+        Swal.fire({
+            icon: 'success',
+            title: "{{__('web.thank_you')}}",
+            text: "{{__('web.success_message')}}",
+        })
+    });
+</script>
+@endif
+
+<script>
+    const { createApp } = Vue;
+    
+    createApp({
+        data() {
+            return {
+                cart: @json($products), // بيانات المنتجات داخل السلة
+                shipping_methods: @json($shipping_methods), // بيانات المنتجات داخل السلة
+                countries: @json($countries), // بيانات المنتجات داخل السلة
+                user: @json(auth()->user()), // بيانات المنتجات داخل السلة
+                data:{
+                    fname: "{{old('fname')}}",
+                    lname: "{{old('lname')}}",
+                    phone: "{{old('phone')}}",
+                    email: "{{old('email')}}",
+                    address_1: "{{old('address_1')}}",
+                    address_2: "{{old('address_2')}}",
+                    country_id: "{{old('country_id')}}",
+                    shipping_method_id:"{{old('shipping_method_id')}}",
+                    city: "{{old('city')}}",
+                    postcode: "{{old('postcode')}}",
+                    notes: "{{old('notes')}}",
+                    company: "{{old('company')}}",
+                },
+            };
+        },
+        created() {
+            let parts = this.user.name.trim().split(/\s+/);
+            
+            this.data.shipping_method_id = this.shipping_methods[0].id
+            this.data.country_id = this.countries[0].id
+            this.data.email = this.user.email
+            this.data.fname = parts[0] || "";
+            this.data.lname = parts.slice(1).join(" ") || "";
+        },
+        computed: {
+            total() {
+                let total = this.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+                if (this.data.shipping_method_id) {
+                    total += Number(this.shipping_methods.filter(o => o.id == this.data.shipping_method_id)[0].cost);
+                }
+                return total
+            }
+        },
+        methods: {
+            updateCart() {
+                axios.post("{{route('web.cart_update')}}", {
+                    products: this.cart,
+                })
+                .then(response => {
+                    Swal.fire({
+                        icon: 'success',
+                        title: "{{__('web.thank_you')}}",
+                        text: "{{__('web.success_message')}}",
+                    })
+                })
+                .catch(error => {
+                    console.error("خطأ في تحديث الكمية:", error);
+                });
+            }
+        },
+    }).mount('#cart-app');
+</script>
+
+@endsection
+@section('content')
+<!-- page-header -->
+<div class="page-title-wrap typo-white">
+    <div class="page-title-wrap-inner section-bg-img" data-bg="{{asset('web_assets/images/bg/page-title-bg.jpg')}}">
+        <span class="black-overlay"></span>
+        <div class="container">
+            <div class="row text-center">
+                <div class="col-md-12">
+                    <div class="page-title-inner">
+                        <div id="breadcrumb" class="breadcrumb mb-1 mb-lg-2">
+                            <a href="{{route('web.home')}}" class="theme-color">{{__('web.home')}}</a>
+                            <span class="current">{{__('web.cart')}}</span>
+                        </div>
+                        <h1 class="page-title mb-0">{{__('web.cart')}}</h1>                                    
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- page-header -->
+
+<div class="content-wrapper pad-none" id="cart-app">
+    <div class="content-inner">					
+        <!-- Shop Section -->
+        <section id="shop-section" class="shop-section">
+            <!-- Container -->
+            <div class="container">
+                <!-- shop -->
+                <div class="shop">
+                    <!-- Row -->
+                    @if (false)
+                    
+                    <div class="row">
+                        <!-- Col -->
+                        <div class="col-md-12">
+                            <!-- Accordion Wrapper -->
+                            <div id="accordion" class="accordion-main">
+                                <div class="accordion-inner accordion-style-2 mb-5">
+                                    <!-- Card -->
+                                    <div class="card accordion-panel p-0">
+                                        <div class="card-header card-inner" id="accordionOne">
+                                            <p class="mb-0">
+                                                <span class="title-text"><span class="ti-folder theme-color me-3"></span>Have a coupon?</span>
+                                                <a class="acc-btn btn-link" data-toggle="collapse" data-target="#collapseOne">
+                                                    <span class="title-text text-info me-2">Click here to enter your code</span>
+                                                </a>
+                                            </p>
+                                        </div>
+                                        
+                                        <div id="collapseOne" class="collapse" aria-labelledby="accordionOne" data-parent="#accordion">
+                                            <div class="card-body">
+                                                <form class="checkout-coupon" method="post">
+                                                    <p>If you have a coupon code, please apply it below.</p>
+                                                    <div class="form-group">
+                                                        <input type="text" name="coupon_code" class="form-control w-50 d-inline-block me-4" placeholder="Coupon code" id="coupon_code" value="">
+                                                        <button type="submit" class="button" name="apply_coupon" value="Apply coupon">Apply coupon</button>
+                                                    </div>
+                                                    <div class="clear"></div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- Card -->
+                                </div>
+                                <!-- Accordion inner -->
+                            </div>
+                            <!-- Accordion Wrapper -->
+                        </div>
+                        <!-- Col -->
+                    </div>
+                    @endif
+                    <!-- Row -->
+                    <!-- Form -->
+                    <div class="checkout-form-wrap">
+                        <h3 class="mb-4">Billing details</h3>
+                        <!-- form inputs -->
+                        <form id="checkout-form" action="{{route('web.invoice.url')}}" method="POST" class="checkout-form">
+                            @csrf
+                            <!-- row -->
+                            <div class="row">
+                                <!-- col -->
+                                <div class="col-md-6">
+                                    <div class="checkout shop-checkout">
+                                        <!-- Contact Form -->
+                                        <div class="contact-form-4">
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <!-- form group -->
+                                                    <div class="form-group">
+                                                        <input v-model="data.fname" id="fname" class="form-control" name="fname" placeholder="First name" data-bv-field="name" type="text" required />
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <!-- form group -->
+                                                    <div class="form-group">
+                                                        <input v-model="data.lname" id="lname" class="form-control" name="lname" placeholder="Last name" data-bv-field="name" type="text" required />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-12">
+                                                    <!-- form group -->
+                                                    <div class="form-group">
+                                                        <input v-model="data.company" id="company" class="form-control" name="company" placeholder="Company name (optional)" data-bv-field="company" type="text">
+                                                    </div>
+                                                    <!-- form group -->
+                                                    <div class="form-group">
+                                                        <select v-model="data.country_id" id="country" class="form-control" name="country_id" data-bv-field="country" placeholder="{{__('web.select_country')}}" required>
+                                                            @foreach ($countries as $country)
+                                                            <option value="{{$country->id}}">{{$country->name}}</option>
+                                                            @endforeach
+                                                        </select>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <input v-model="data.city" id="city" class="form-control" name="city" data-bv-field="city" placeholder="Town / City" type="text" required>
+                                                    </div>
+                                                    <!-- form group -->
+                                                    <div class="form-group">
+                                                        <label>Street Address</label>
+                                                        <input v-model="data.address_1" id="address1" class="form-control" name="address_1" placeholder="House number and street name" data-bv-field="address1" type="text" required>
+                                                        <input v-model="data.address_2" id="address2" class="form-control" name="address_2" placeholder="Apartment, suite, unit etc. (optional)" data-bv-field="address2" type="text">
+                                                    </div>
+                                                    <!-- form group -->
+                                                    <div class="form-group">
+                                                        <input v-model="data.postcode" id="pincode" class="form-control" name="postcode" data-bv-field="pincode" placeholder="Postcode / ZIP" type="number" required>
+                                                    </div>
+                                                    <!-- form group -->
+                                                    <div class="form-group">
+                                                        <input v-model="data.phone" id="phone" class="form-control" name="phone" data-bv-field="phone" placeholder="Phone" type="text" required>
+                                                    </div>
+                                                    <!-- form group -->
+                                                    <div class="form-group">
+                                                        <input v-model="data.email" id="email" class="form-control" name="email" placeholder="Email" data-bv-field="email" type="email" required>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <!-- contact-form-7 -->
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="contact-message checkout-form-wrap">
+                                        <h3>Additional information</h3>
+                                        <!-- form group -->
+                                        <div class="form-group">
+                                            <label>Order notes (optional)</label>
+                                            <textarea v-model="data.notes" id="message" class="textarea d-block w-100" rows="4" name="notes" placeholder="Notes about your order, e.g. special notes for delivery." data-bv-field="message"></textarea>
+                                        </div>
+                                    </div>
+                                    {{-- radio button --}}
+                                    <h3 class="mt-4 mb-2">Shipping</h3>
+                                    <div class="form-group text-dark" >
+                                        <div class="custom-control custom-radio" v-for="shipping_method in shipping_methods">
+                                            <input v-model="data.shipping_method_id" :value="shipping_method.id" type="radio" :id="'customRadio'+shipping_method.id" name="shipping_method_id" class="custom-control-input">
+                                            <label class="custom-control-label ms-2" :for="'customRadio'+shipping_method.id">
+                                                @{{shipping_method.name}} 
+                                                <span>
+                                                    <span class="shop-Price-currencySymbol">KWD</span>
+                                                    (@{{shipping_method.cost}})
+                                                </span>
+                                            </label>
+                                        </div>
+                                        {{-- <div class="custom-control custom-radio">
+                                            <input type="radio" id="customRadio2" name="customRadio" class="custom-control-input">
+                                            <label class="custom-control-label" for="customRadio2">Paypal</label>
+                                        </div> --}}
+                                    </div>
+                                </div>
+                            </div>
+                            <span class="clearfix"></span>
+                            <!-- form inputs end -->
+                            <p id="contact-status-msg" class="hide"></p>
+                            <!-- Form End-->
+                            <div class="order-wrap">
+                                <h3 class="mt-5">Your order</h3>
+                                <div id="order_review" class="shop-checkout-review-order">
+                                    <table class="shop_table shop-checkout-review-order-table text-dark">
+                                        <thead>
+                                            <tr>
+                                                <th class="product-name">Product</th>
+                                                <th class="product-total">Total</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr class="cart_item checkout-item" v-for="(item, index) in cart" :key="item.id">
+                                                <td class="product-name">
+                                                    @{{item.name}} <strong class="product-quantity">× @{{item.qty}}</strong> 
+                                                </td>
+                                                
+                                                <td class="product-total"> 
+                                                    <span class="shop-Price-amount amount">
+                                                        <span class="shop-Price-currencySymbol">KWD</span>@{{Number(item.price).toFixed(3)}}
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                        <tfoot>
+                                            <tr class="cart-subtotal checkout-item">
+                                                <th>Subtotal</th>
+                                                <td>
+                                                    <span class="shop-Price-amount amount">
+                                                        <span class="shop-Price-currencySymbol">KWD</span>
+                                                        @{{Number(total).toFixed(3)}}
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                            
+                                            <tr class="order-total checkout-item">
+                                                <th>Total</th>
+                                                <td>
+                                                    <strong>
+                                                        <span class="shop-Price-amount amount">
+                                                            <span class="shop-Price-currencySymbol">KWD</span>
+                                                            @{{Number(total).toFixed(3)}}    
+                                                        </span>
+                                                    </strong>
+                                                </td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                    <div class="shop-checkout-payment">
+                                        <input type="submit" class="btn btn-default mt-4 alt" value="Place order" />
+                                        {{-- <a href="{{route('web.invoice.url')}}" class="btn btn-default mt-4 alt">Place order</a> --}}
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- order wrap -->
+                        </form>
+                        <!-- Checkout Form -->
+                    </div>
+                    <!-- Checkout wrap -->
+                </div>
+                <!-- shop -->
+            </div>
+            <!-- container -->
+        </section>
+        <!-- Shop Section Ends -->
+        <!-- Get a Quote Section -->
+        <section id="get-quote-section" class="get-quote-section bg-theme pad-none pad-tb-md-none relative o-visible index-1">
+            <div class="container">
+                <div class="pad-top-35 pad-bottom-30 pe-2 pe-lg-0 ps-lg-0 ps-2">
+                    <!-- Row -->						
+                    <div class="row">
+                        <!-- Col -->
+                        <div class="col-md-12">
+                            <h3 class="get-quote text-center text-uppercase">Get A Free Quote / Need a Help ?
+                                <a class="btn-link" href="contact.html">														
+                                    Contact Us													
+                                </a>
+                            </h3>
+                        </div>
+                        <!-- Col -->																		
+                    </div>
+                    <!-- Row -->
+                    <div class="move-top page-scroll">
+                        <a href="#page">
+                            <i class="bi bi-arrow-up"></i>
+                        </a>
+                    </div>
+                </div>	
+            </div>
+            <!-- Container -->
+        </section>
+        <!-- Get a Quote Section End -->
+    </div>
+</div>
+@endsection
