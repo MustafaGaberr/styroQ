@@ -40,6 +40,7 @@ return [
     //videos section
     'latest' => 'Latest',
     'updates' => 'Updates',
+    'video_title'=>'Innovations and Stories from StyroQ',
     
     'search' => 'Search',
     'clear' => 'Clear',
@@ -55,8 +56,9 @@ return [
     'login' => 'Login',
     'logout' => 'Logout',
     'remember_me' => 'Remember Me',
-    // 'forgot_password' => 'Forgot Your Password?',
-    // 'reset_password' => 'Reset Password',
+    'google_login' => 'Login With Google',
+    'forgot_password' => 'Forgot Your Password?',
+    'reset_password' => 'Reset Password',
     'user_welcome' => 'Welcome :name',
     'name' => 'Name',
     'email' => 'Email',
@@ -67,5 +69,24 @@ return [
     //shop
     'product_added_to_cart' => 'Product has been saved successfully',
     'select_country' => 'Select Country',
+    'description' => 'Description',
+    'add_to_cart' => 'Add to Cart',
+    'show' => 'Show',
+    'back' => 'Back',
+    
+    "Sat__Sun_8_Am_to_5_Pm" => "Sat - Sun :8 Am to 5 Pm",
+    "Mon__Tue_8_Am_to_5_Pm"=>"Mon - Tue 8 Am to 5 Pm",
+    "Wed__Thu_8_Am_to_5_Pm"=>"Wed - Thu 8 Am to 5 Pm",
+    "Fri_Closed"=>"Fri Closed",
+    
+    "Sabhan_Factory" => "Sabhan Factory",
+    "Saturday_to_Wednesday_8_AM__5_PM"=> "Sat to Wed: 8 AM - 5 PM",
+    "Thursday_8_AM__3_PM" => "Thu: 8 AM - 3 PM",
+    "Shuwaikh_Factory" => 'Shuwaikh Branch',
+    "Saturday_to_Thursday_8_AM__5_PM"=> "Sat to Thu: 8 AM - 5 PM",
+    
+    'blogs' => "Blogs",
+    
+    
     
 ];

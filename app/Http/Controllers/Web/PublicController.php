@@ -29,8 +29,8 @@ class PublicController extends Controller
     public function category(Request $request,string $slug)
     { 
         $category = ProductCategory::where('slug', $slug)->firstOrFail();
-        $products = Product::where('category_id', $category->id)->get();
-        
+        $products = Product::where('category_id', $category->id)->orderBy("order_id","asc")->get();
+        //dd($category);
         return view('web.category',compact('category','products'));
     }
     
@@ -56,6 +56,7 @@ class PublicController extends Controller
             ->where('id', '!=', $product->id)->take(3-$next_products_count)->get()->toArray();
             $next_products = array_merge($next_products, $next_products2);
         }
+        //dd($images);
         return view('web.product',compact('product','next_products','images'));
     }
     

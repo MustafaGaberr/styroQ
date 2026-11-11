@@ -21,9 +21,11 @@ class ShopCartService extends Facade
     }
 
     public function create(Request $request): bool {
+        //dd($request);
         return $this->CartRepositoryInterface->create($request);
     }
     public function update(Request $request): bool {
+        //dd($request);
         return $this->CartRepositoryInterface->update($request);
     }
 

@@ -63,7 +63,7 @@
                                                 @csrf
                                                 {{-- <label for="name" class="text-start ps-2">{{__('web.user_name')}}</label> --}}
                                                 <input type="text" name="name" placeholder="{{__('web.name')}}" value="{{old('name')}}" class="form-control mb-4 {{$errors->has('name') ? 'is-invalid' : ''}}" required>
-                                                <input type="text" name="phone" placeholder="{{__('web.phone')}}" value="{{old('phone')}}" class="form-control mb-4 {{$errors->has('phone') ? 'is-invalid' : ''}}" required>
+                                                {{-- <input type="text" name="phone" placeholder="{{__('web.phone')}}" value="{{old('phone')}}" class="form-control mb-4 {{$errors->has('phone') ? 'is-invalid' : ''}}" required> --}}
                                                 <input type="email" name="email" placeholder="{{__('web.email')}}" value="{{old('email')}}" class="form-control mb-4 {{$errors->has('password') ? 'is-invalid' : ''}}" required>
                                                 <input type="password" name="password" placeholder="{{__('web.password')}}" class="form-control mb-4 {{$errors->has('password') ? 'is-invalid' : ''}}" required>
                                                 <input type="password" name="password_confirmation" placeholder="{{__('web.password_confirmation')}}" class="form-control mb-4 {{$errors->has('password') ? 'is-invalid' : ''}}" required>

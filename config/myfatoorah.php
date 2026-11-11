@@ -7,12 +7,14 @@ return [
      * Live Token: https://myfatoorah.readme.io/docs/live-token
      * Test Token: https://myfatoorah.readme.io/docs/test-token
      */
-    'api_key' => env('MYFATOORAH_API_KEY'),
+    'api_key' => env('MYFATOORAH_API_KEY', ''),
+
+
     /**
      * Test Mode (boolean)
      * Accepted value: true for the test mode or false for the live mode
      */
-    'test_mode' => true,
+    'test_mode' => false,
     /**
      * Country ISO Code (string)
      * Accepted value: KWT, SAU, ARE, QAT, BHR, OMN, JOD, or EGY.
@@ -23,13 +25,13 @@ return [
      * Accepted value: true if you want to enable save card options.
      * You should contact your account manager to enable this feature in your MyFatoorah account as well.
      */
-    'save_card' => true,
+    'save_card' => false,
     /**
      * Webhook secret key (string)
      * Enable webhook on your MyFatoorah account setting then paste the secret key here.
      * The webhook link is: https://{example.com}/myfatoorah/webhook
      */
-    'webhook_secret_key' => env('MYFATOORAH_WEBHOOK_SECRET_KEY'),
+    'webhook_secret_key' => env('MYFATOORAH_WEBHOOK_SECRET_KEY', ''),
     /**
      * Register Apple Pay (boolean)
      * Set it to true to show the Apple Pay on the checkout page.

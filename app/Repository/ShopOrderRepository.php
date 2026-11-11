@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use App\Mail\OrderSuccessMail;
+use Illuminate\Support\Facades\Mail;
 
 
 class ShopOrderRepository implements ShopOrderRepositoryInterface {
@@ -29,13 +31,22 @@ class ShopOrderRepository implements ShopOrderRepositoryInterface {
     
     public function index(array $filter) {
         
-        $data = DB::table('shop_orders as order')
-        ->select('order.*','p.image','p.price','p.name_'.$this->lang. ' as name',
-        'c.name_'.$this->lang. ' as category_name')
-        ->where('order.user_id', auth()->user()->id)
-        ->join('shop_products as p', 'p.id', '=', 'order.product_id')
-        ->join('shop_categories as c', 'c.id', '=', 'p.category_id')
-        ->get();
+        $data = $this->model->with('details.product','shipping_method','country','user')
+        ->when(isset($filter['status']), function ($q) use($filter) {
+            $q->where('status', $filter['status']);
+        })
+        ->when(isset($filter['search']), function ($q) use($filter) {
+            $q->where('email', 'like', '%'.$filter['search'].'%')
+            ->orWhere('phone', 'like', '%'.$filter['search'].'%');
+        })
+        ->latest()->paginate(10);
+        // $data = DB::table('shop_orders as order')
+        // ->select('order.*','p.image','p.price','p.name_'.$this->lang. ' as name',
+        // 'c.name_'.$this->lang. ' as category_name')
+        // ->where('order.user_id', auth()->user()->id)
+        // ->join('shop_products as p', 'p.id', '=', 'order.product_id')
+        // ->join('shop_categories as c', 'c.id', '=', 'p.category_id')
+        // ->get();
         
         return $data;
     }
@@ -63,14 +74,17 @@ class ShopOrderRepository implements ShopOrderRepositoryInterface {
             $details=[];
             foreach ($products as $product) {
                 $details[] = [
-                    'price' => $product->price,
-                    'product_id' => $product->id,
+                    'price' => $product->final_price,
+                    'product_id' => $product->product_id,
                     'qty' => $product->qty,
                 ];
             }
-            // ShopCartFacade::destroyAll($user_id);
+            ShopCartFacade::destroyAll($user_id);
             $order->details()->createMany($details);
             DB::commit();
+            
+            
+            
             return $this->model->with('details')->find($order->id);
         } catch (\Exception $e) {
             DB::rollBack();
@@ -78,6 +92,10 @@ class ShopOrderRepository implements ShopOrderRepositoryInterface {
         }
     }
     
+    
+    public function updateStatus(Order $order, int $status): bool {
+        return $order->update(['status' => $status]);
+    }
     
     public function update(Request $request): bool {
         $userId = auth()->id();

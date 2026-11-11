@@ -18,6 +18,17 @@
         opacity: 0.8;
         padding: 2px;
     }
+    .lb-close {
+  position: absolute !important;
+  top: 10px !important;
+  right: 15px !important;
+  width: 35px !important;
+  height: 35px !important;
+  background: url('https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.4/images/close.png') no-repeat center center !important;
+  background-size: contain !important;
+  z-index: 9999 !important;
+  opacity: 1 !important;
+}
 </style>
 @endsection
 @section('content')
@@ -73,32 +84,36 @@
                                 <!-- blog-wrap -->
                             </div>
                             @endforeach --}}
+                            
                             @foreach ($images as $image)
-                            <a href="{{$image->link??'javascript:void(0);'}}" class="{{count($images)>1?'col-md-4':'col-md-6'}} col-12">
+                            <div href="{{asset('storages/images/products/'.$product->id.'/'.$image->image)}}"  class="{{count($images)>1?'col-md-4':'col-md-6'}} col-12">
                                 <!-- blog-wrap -->
                                 <div class="blog-wrap pb-3">
                                     <!-- blog-info-wrap -->
                                     <div class="blog-info-wrap b-radius-8 card">
                                         <!-- blog img -->
                                         <div class="blog-single-img">
-                                            <img src="{{asset('storages/images/products/'.$product->id.'/'.$image->image)}}" class="img-fluid b-radius-8 {{$image->link?'img-hover':''}}" alt="blog-img">
+                                            <a href="{{asset('storages/images/products/'.$product->id.'/'.$image->image)}}" data-lightbox="gallery" data-title="{{$product->id}}">
+                                                <img src="{{asset('storages/images/products/'.$product->id.'/'.$image->image)}}" class="img-fluid b-radius-8 {{$image->link?'img-hover':''}}" alt="blog-img">
+                                            </a>
+                                            
                                         </div>
                                         @if ($image->description)
                                         <!-- img description -->
-                                        <div class="text-center">
+                                        <a href="{{$image->link}}" class="text-center m-1">
                                             <h5 class="my-2">{{$image->description}}</h5>
-                                        </div>
+                                        </a>
                                         @endif
                                     </div>
                                     <!-- blog-info-wrap -->
                                 </div>
                                 <!-- blog-wrap -->
-                            </a>
+                            </div>
                             @endforeach
                             
                             
                             @foreach ($product->sections as $section)
-                            <div class="col-12 {{$section->class}} ql-editor">
+                            <div class="col-12 {{$section->class}} ql-editor dfdf">
                                 {!! $section->content !!}
                             </div>
                             @endforeach   
@@ -115,7 +130,7 @@
                                     <div class="widget category-widget">
                                         <div class="widget-title">
                                             <!-- Title -->
-                                            <h3 class="title">Our Products</h3>
+                                            <h2 class="title">Our Products</h2>
                                         </div>
                                         <ul class="category-list">
                                             @foreach ($products as $product)
@@ -183,14 +198,16 @@
                                                 <div class="blog-thumb relative">
                                                     <img src="/storages/images/products/{{$next_product['image']}}" class="img-fluid" width="767" height="641" alt="blog-img" />
                                                 </div>
-                                                <div class="blog-details">
+                                                <div class="blog-details" style="padding: .5rem;">
                                                     <div class="top-meta">
                                                         <ul class="top-meta-list d-flex">
                                                             <li><div class="post-date"><a href="{{route('web.product', $next_product['slug'])}}">{{$next_product['name']}}</a></div></li>
                                                         </ul>
                                                     </div>
                                                     <div class="blog-title">
-                                                        <h4 class="margin-bottom-10"><a href="{{route('web.product', $next_product['slug'])}}" class="blog-name text-dark">{{$next_product['description']}}</a></h4>
+                                                        <h2 class="margin-bottom-10" style="
+    line-height: 15px;
+    font-size: 30px;"><a href="{{route('web.product', $next_product['slug'])}}" class="blog-name text-dark">{{$next_product['description']}}</a></h2>
                                                     </div>														
                                                     <div class="post-desc mt-2">
                                                         <div class="blog-link">
@@ -245,4 +262,14 @@
         </div>
     </div>
 </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/js/lightbox.min.js"></script>
+
+    <script>
+        // Optional: Lightbox settings
+        lightbox.option({
+          'resizeDuration': 200,
+          'wrapAround': true
+        })
+    </script>
 @endsection
+

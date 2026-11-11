@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\Shop\Order;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Listeners\SendEmailVerificationNotification;
@@ -35,7 +36,7 @@ class EventServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        // User::observe(new \App\Observers\UserObserver());
+        Order::observe(new \App\Observers\OrderObserver());
     }
 
     /**

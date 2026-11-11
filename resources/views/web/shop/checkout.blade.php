@@ -17,7 +17,8 @@
 @endsection
 
 @section('js')
-<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+{{-- <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script> --}}
+<script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.7.8/axios.min.js" integrity="sha512-v8+bPcpk4Sj7CKB11+gK/FnsbgQ15jTwZamnBf/xDmiQDcgOIYufBo6Acu1y30vrk8gg5su4x0CG3zfPaq5Fcg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js"></script>
@@ -69,8 +70,12 @@
             this.data.lname = parts.slice(1).join(" ") || "";
         },
         computed: {
+            subtotal() {
+                let total = this.cart.reduce((sum, item) => sum + item.final_price * item.qty, 0);
+                return total
+            },
             total() {
-                let total = this.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+                let total = this.cart.reduce((sum, item) => sum + item.final_price * item.qty, 0);
                 if (this.data.shipping_method_id) {
                     total += Number(this.shipping_methods.filter(o => o.id == this.data.shipping_method_id)[0].cost);
                 }
@@ -290,7 +295,7 @@
                                                 
                                                 <td class="product-total"> 
                                                     <span class="shop-Price-amount amount">
-                                                        <span class="shop-Price-currencySymbol">KWD</span>@{{Number(item.price).toFixed(3)}}
+                                                        <span class="shop-Price-currencySymbol">KWD</span>@{{Number(item.final_price).toFixed(3)}}
                                                     </span>
                                                 </td>
                                             </tr>
@@ -301,7 +306,7 @@
                                                 <td>
                                                     <span class="shop-Price-amount amount">
                                                         <span class="shop-Price-currencySymbol">KWD</span>
-                                                        @{{Number(total).toFixed(3)}}
+                                                        @{{Number(subtotal).toFixed(3)}}
                                                     </span>
                                                 </td>
                                             </tr>

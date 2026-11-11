@@ -66,6 +66,11 @@
                             <i class="fa-regular fa-images"></i> <span>  {{$t('nav.logos')}}</span>
                         </router-link>
                     </li>
+                    <li>
+                        <router-link :to="Tr.i18nRoute({ name: 'sliders' })" tag="a" class="link-page">
+                            <i class="fa-regular fa-images"></i> <span>  {{$t('nav.sliders')}}</span>
+                        </router-link>
+                    </li>
                     <li >
                         <a href="javascript: void(0);" class="has-arrow waves-effect">
                             <i class="fa-regular fa-cart-shopping"></i><span>{{$t('nav.shop')}}</span>
@@ -77,7 +82,27 @@
                             <li>
                                 <router-link :to="Tr.i18nRoute({name:'shop_products'})" tag="a">{{$t('nav.products')}}</router-link>
                             </li>
-                          
+                            <li>
+                                <router-link :to="Tr.i18nRoute({name:'orders'})" tag="a">{{$t('nav.orders')}}</router-link>
+                            </li>
+                            
+                        </ul>
+                    </li>
+                    <li >
+                        <a href="javascript: void(0);" class="has-arrow waves-effect">
+                            <i class="fa-regular fa-cart-blog"></i><span>{{$t('Blogs')}}</span>
+                        </a>
+                        <ul class="sub-menu" aria-expanded="false">
+                            <li>
+                                <router-link :to="Tr.i18nRoute({name:'blogs_categories'})" tag="a">{{$t('nav.categories')}}</router-link>
+                            </li>
+                            <li>
+                                <router-link :to="Tr.i18nRoute({name:'blogs'})" tag="a">{{$t('nav.blogs')}}</router-link>
+                            </li>
+                            <li>
+                                <router-link :to="Tr.i18nRoute({name:'blogs_tags'})" tag="a">{{$t('nav.tags')}}</router-link>
+                            </li>
+                            
                         </ul>
                     </li>
                     <li v-if="false">

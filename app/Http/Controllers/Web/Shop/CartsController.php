@@ -20,14 +20,14 @@ class CartsController extends Controller
     public function index(Request $request)
     { 
         $products = ShopCartFacade::index(['user_id'=>$request->user()->id]);
-        // dd($products);
+       // dd($products);
         return view('web.shop.cart',compact('products'));
     }
     public function checkout(Request $request)
     { 
         $products = ShopCartFacade::index(['user_id'=>$request->user()->id]);
         if (count($products) == 0) {
-            return redirect()->route('shop.cart.index');
+            return redirect()->route('web.cart.index');
         }
         $countries = DB::table('shop_countries')->select('id','name_'.$this->lang.' as name')->get();
         $shipping_methods = DB::table('shop_shipping_methods')->select('id','name_'.$this->lang.' as name','cost')->get();
@@ -39,6 +39,9 @@ class CartsController extends Controller
     { 
         $request->validate(['product_id' => 'required|exists:shop_products,id']);
         $request->merge(['qty' => 1]);
+
+       // dd($request);
+
         ShopCartFacade::create($request);
 
         return response()->json([
@@ -55,6 +58,7 @@ class CartsController extends Controller
             'products.*.product_id' => 'required|exists:shop_products,id',
             'products.*.qty' => 'required|numeric',
         ]);
+        
         ShopCartFacade::update($request);
         
         return redirect()->back()->with('success_message', true);

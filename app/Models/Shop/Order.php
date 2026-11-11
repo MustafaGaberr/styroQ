@@ -19,7 +19,7 @@ class Order extends Model
         foreach ($this->details as $detail) {
             $total += $detail->price * $detail->qty;
         }
-        dd($total);
+        // dd($total);
         $total += $this->shipping_method->cost;
         return $total;
     }

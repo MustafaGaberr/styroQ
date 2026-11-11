@@ -8,6 +8,11 @@
     input{
         color: rgb(24, 24, 24) !important;
     }
+    .google-btn{
+        color: rgb(255, 255, 255)!important;
+        background-color: rgb(233 66 52 / 74%) !important;
+        border-color: rgb(233 66 52 / 74%)!important;
+    }
 </style>
 @endsection
 
@@ -74,14 +79,18 @@
                                                         </div>
                                                     </div>
                                                     <div class="col-md-6">
-                                                        <div class="form-check">
-                                                            {{-- <a href="{{route('password.request')}}">{{__('web.forgot_password')}}?</a> --}}
+                                                        <div class="form-check" style="text-align: end;">
+                                                             <a href="{{route('web.password.request')}}">{{__('web.forgot_password')}}?</a> 
                                                         </div>
                                                     </div>
                                                 </div>
                                                 <button type="submit" class="btn btn-default w-100 mt-4">{{__('web.login')}}</button>
                                             </form>
                                         </div>
+                                        <a href="{{ url('auth/google') }}" class="btn btn-danger google-btn w-100 mt-4">
+                                            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Google_%22G%22_logo.svg/768px-Google_%22G%22_logo.svg.png" width="20px" class="float-start">
+                                            {{__('web.google_login')}}
+                                        </a>
                                     </div>
                                 </div>
                                 <!-- .day-counter-wrapper -->

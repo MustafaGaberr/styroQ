@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Shop\Order;
 use App\Repository\Facades\ShopOrderFacade;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -10,6 +11,8 @@ use MyFatoorah\Library\MyFatoorah;
 use MyFatoorah\Library\API\Payment\MyFatoorahPayment;
 use MyFatoorah\Library\API\Payment\MyFatoorahPaymentEmbedded;
 use MyFatoorah\Library\API\Payment\MyFatoorahPaymentStatus;
+use App\Mail\OrderSuccessMail;
+use Illuminate\Support\Facades\Mail;
 use Exception;
 
 class MyFatoorahController extends Controller {
@@ -41,16 +44,17 @@ class MyFatoorahController extends Controller {
      * @return Response
      */
     public function index() {
+        // dd(request()->all());
         try {
             //For example: pmid=0 for MyFatoorah invoice or pmid=1 for Knet in test mode
             $paymentId = request('pmid') ?: 0;
             $sessionId = request('sid') ?: null;
 
-            $orderId  = request('oid') ?: 147;
-            $curlData = $this->getPayLoadData($orderId);
-
+            // $orderId  = request('oid') ?: 147;
+            $curlData = $this->getPayLoadData($sessionId);
+            //dd($curlData);
             $mfObj   = new MyFatoorahPayment($this->mfConfig);
-            $payment = $mfObj->getInvoiceURL($curlData, $paymentId, $orderId, $sessionId);
+            $payment = $mfObj->getInvoiceURL($curlData, $paymentId, $curlData['CustomerReference'], null);
 
             return redirect($payment['invoiceURL']);
         } catch (Exception $ex) {
@@ -69,23 +73,48 @@ class MyFatoorahController extends Controller {
      * 
      * @return array
      */
-    private function getPayLoadData($orderId = null) {
+    private function getPayLoadData($mf_session) {
         $callbackURL = route('myfatoorah.callback');
 
         //You can get the data using the order object in your system
-        $order = $this->getTestOrderData($orderId);
-
+        $order = Order::with("details.product","shipping_method")->where('mf_session', $mf_session)->first();
+        $invoiceItems = [];
+        
+        if($order->details){
+            foreach($order->details as $info){
+             $invoiceItems[] = array(
+                 'ItemName' => $info->product?$info->product->name:"----",
+                 'Quantity' => $info->qty,
+                 'UnitPrice' => $info->price
+             );   
+            }
+        }
+        
+        if($order->shipping_method){
+             $ship = $order->shipping_method;
+             $invoiceItems[] = array(
+                 'ItemName' => "Shipping - ".$ship->name_en,
+                 'Quantity' => 1,
+                 'UnitPrice' => $ship->cost
+             );   
+            
+        }
+        
+        //dd($invoiceItems);
+        // $order = $this->getTestOrderData($orderId);
+// dd($mf_session);
         return [
-            'CustomerName'       => 'FName LName',
-            'InvoiceValue'       => $order['total'],
-            'DisplayCurrencyIso' => $order['currency'],
-            'CustomerEmail'      => 'test@test.com',
+            'CustomerName'       => $order->fname ." ". $order->lname,
+            'InvoiceValue'       => $order->total,
+            'DisplayCurrencyIso' => 'KWD',
+            'CustomerEmail'      => $order->email,
             'CallBackUrl'        => $callbackURL,
             'ErrorUrl'           => $callbackURL,
             'MobileCountryCode'  => '+965',
-            'CustomerMobile'     => '12345678',
+            'CustomerMobile'     => substr($order->phone,0,11),
             'Language'           => 'en',
-            'CustomerReference'  => $orderId,
+            'CustomerReference'  => $order->id,
+            'InvoiceItems'     => $invoiceItems,
             'SourceInfo'         => 'Laravel ' . app()::VERSION . ' - MyFatoorah Package ' . MYFATOORAH_LARAVEL_PACKAGE_VERSION
         ];
     }
@@ -98,21 +127,35 @@ class MyFatoorahController extends Controller {
      * 
      * @return Response
      */
-    public function callback() {
+    public function callback(Request $request) {
         try {
             $paymentId = request('paymentId');
-
+            
             $mfObj = new MyFatoorahPaymentStatus($this->mfConfig);
             $data  = $mfObj->getPaymentStatus($paymentId, 'PaymentId');
-
+            //dd($data);
             $message = $this->getTestMessage($data->InvoiceStatus, $data->InvoiceError);
-dd($data);
-            $response = ['IsSuccess' => true, 'Message' => $message, 'Data' => $data];
+            // dd($data,$message);
+            
+            ShopOrderFacade::updateStatus(Order::find($data->CustomerReference),$data->InvoiceStatus== 'Paid'?1:0);
+
+            // $response = ['IsSuccess' => true, 'Message' => $message, 'Data' => $data];
+            $products=[];
+            $success_message=$message;
+            session()->flash('success_message', $message);
+            
+            //$order = Order::where("id","=",$data->CustomerReference)->first();
+            
+            return redirect("/en/th/orders/".$data->CustomerReference);
+            
+            //return redirect()->route('web.cart.index');
+            // return view('web.shop.cart',compact('products','success_message'))->with('success_message', true);;
         } catch (Exception $ex) {
             $exMessage = __('myfatoorah.' . $ex->getMessage());
             $response  = ['IsSuccess' => 'false', 'Message' => $exMessage];
         }
-        return response()->json($response);
+
+        // return response()->json($response);
     }
 
 //-----------------------------------------------------------------------------------------------------------------------------------------
@@ -137,22 +180,25 @@ dd($data);
             'city' => 'required|string',
             'postcode' => 'required|string',
         ]);
+        
         $order = ShopOrderFacade::create($request);
-        dd($order->toArray());
-        try {
+        //dd($order);
+        // try {
             //You can get the data using the order object in your system
-            $orderId = request('oid') ?: 147;
-            $order   = $this->getTestOrderData($orderId);
+            $orderId = $order->id;
 
             //You can replace this variable with customer Id in your system
-            $customerId = request('customerId');
+            $customerId = $order->user_id;
 
             //You can use the user defined field if you want to save card
             $userDefinedField = config('myfatoorah.save_card') && $customerId ? "CK-$customerId" : '';
 
             //Get the enabled gateways at your MyFatoorah acount to be displayed on checkout page
-            $mfObj          = new MyFatoorahPaymentEmbedded($this->mfConfig);
-            $paymentMethods = $mfObj->getCheckoutGateways($order['total'], $order['currency'], config('myfatoorah.register_apple_pay'));
+            $mfObj = new MyFatoorahPaymentEmbedded($this->mfConfig);
+            
+            $paymentMethods = $mfObj->getCheckoutGateways($order->total, 'KWD', false);
+            //dd($paymentMethods);
+            // dd($paymentMethods);
 
             if (empty($paymentMethods['all'])) {
                 throw new Exception('noPaymentGateways');
@@ -160,19 +206,26 @@ dd($data);
 
             //Generate MyFatoorah session for embedded payment
             $mfSession = $mfObj->getEmbeddedSession($userDefinedField);
-
+            $order->update(['mf_session' => $mfSession->SessionId]);   
+            
+                Mail::to($order->email)->send(new OrderSuccessMail($order,'customer'));
+                Mail::to("i.ibrahim@styroq.com")->send(new OrderSuccessMail($order,'admin'));
+                Mail::to("i.abbas@styroq.com")->send(new OrderSuccessMail($order,'admin'));
+                Mail::to("ahsan.qadir18@gmail.com")->send(new OrderSuccessMail($order,'admin'));
+            //dd($order);
+            // dd($mfSession->SessionId);
+            
             //Get Environment url
             $isTest = $this->mfConfig['isTest'];
             $vcCode = $this->mfConfig['countryCode'];
 
             $countries = MyFatoorah::getMFCountries();
             $jsDomain  = ($isTest) ? $countries[$vcCode]['testPortal'] : $countries[$vcCode]['portal'];
-
             return view('myfatoorah.checkout', compact('mfSession', 'paymentMethods', 'jsDomain', 'userDefinedField'));
-        } catch (Exception $ex) {
-            $exMessage = __('myfatoorah.' . $ex->getMessage());
-            return view('myfatoorah.error', compact('exMessage'));
-        }
+        // } catch (Exception $ex) {
+        //     $exMessage = __('myfatoorah.' . $ex->getMessage());
+        //     return view('myfatoorah.error', compact('exMessage'));
+        // }
     }
 
 //-----------------------------------------------------------------------------------------------------------------------------------------
@@ -254,6 +307,8 @@ dd($data);
     private function getTestMessage($status, $error) {
         if ($status == 'Paid') {
             return 'Invoice is paid.';
+        } else if ($status == 'Pending') {
+            return 'Invoice is Pending Payment.';
         } else if ($status == 'Failed') {
             return 'Invoice is not paid due to ' . $error;
         } else if ($status == 'Expired') {

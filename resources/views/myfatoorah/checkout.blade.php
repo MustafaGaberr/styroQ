@@ -2,7 +2,7 @@
 <html lang="{{app()->getLocale()}}">
     <head>
         <title>{{__('myfatoorah.pageCheckout')}}</title>
-        <link rel="stylesheet" href="{{asset('vendor/myfatoorah/css/style.css')}}"/>
+        <link rel="stylesheet" href="{{asset('vendors/myfatoorah/css/style.css')}}"/>
     </head>
 
     <body dir="{{App::isLocale('ar') ? 'rtl' : 'ltr'}}">
@@ -69,7 +69,7 @@
             </button>
             @endif
 
-            <script src="{{asset('vendor/myfatoorah/js/checkout.js')}}"></script>
+            <script src="{{asset('vendors/myfatoorah/js/checkout.js')}}"></script>
             <script>
                 function mfCallback(response) {
                     window.location.href = "{{url('myfatoorah')}}?sid=" + response.sessionId;

@@ -26,6 +26,9 @@ class ShopOrderService extends Facade
     public function update(Request $request): bool {
         return $this->OrderRepositoryInterface->update($request);
     }
+    public function updateStatus(Order $order, int $status): bool {
+        return $this->OrderRepositoryInterface->updateStatus($order, $status);
+    }
 
     public function destroy(Order $order) : bool {
         return $this->OrderRepositoryInterface->destroy($order);

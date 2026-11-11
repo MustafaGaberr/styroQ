@@ -23,6 +23,7 @@ class ProductImagesController extends Controller
             'description_en' => 'nullable|string',
             'description_ar' => 'nullable|string',
             'link' => 'nullable|string',
+            'link_en' => 'nullable|string',
         ]);
 
         $filePath = $request->file->store('images/products/'.$request->product_id, 'public');
@@ -32,6 +33,7 @@ class ProductImagesController extends Controller
             'description_ar' => $request->description_ar,
             'product_id'=> $request->product_id,
             'link' => $request->link,
+            'link_en' => $request->link_en,
             'image' =>  basename($filePath),
         ]);
 
@@ -44,6 +46,7 @@ class ProductImagesController extends Controller
             'description_en' => 'nullable|string',
             'description_ar' => 'nullable|string',
             'link' => 'nullable|string',
+            'link_en' => 'nullable|string',
         ]);
 
         if ($request->file) {
@@ -57,6 +60,7 @@ class ProductImagesController extends Controller
             'description_ar' => $request->description_ar,
             'image' => $filePath??$productImage->image,
             'link' => $request->link,
+            'link_en' => $request->link_en,
         ]);
 
         return response()->json(['success' => true], $this->successStatus);

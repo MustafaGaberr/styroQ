@@ -27,19 +27,29 @@ class ShopProductRepository implements ShopProductRepositoryInterface {
     }
     
     public function index(array $filter) {
-        
-        $data = DB::table('shop_products as p')
-        ->select('p.*','p.name_'.$this->lang. ' as name',
-        'c.name_'.$this->lang. ' as category_name',
-        'p.description_'.$this->lang. ' as description')
-        
-        ->join('shop_categories as c', 'c.id', '=', 'p.category_id')
+        $data = $this->model->with('category')
         ->when(isset($filter['search']), function ($q) use($filter) {
-            $q->where('p.name_'.$this->lang, 'like', '%'.$filter['search'].'%');
+            $q->where('name_'.$this->lang, 'like', '%'.$filter['search'].'%');
         })
         ->when(isset($filter['category_id']), function ($q) use($filter) {
-            $q->where('p.category_id', $filter['category_id']);
-        })->paginate();
+            $q->where('category_id', $filter['category_id']);
+        })
+        ->paginate(10);
+        
+        
+        
+        // $data = DB::table('shop_products as p')
+        // ->select('p.*','p.name_'.$this->lang. ' as name',
+        // 'c.name_'.$this->lang. ' as category_name',
+        // 'p.description_'.$this->lang. ' as description')
+        
+        // ->join('shop_categories as c', 'c.id', '=', 'p.category_id')
+        // ->when(isset($filter['search']), function ($q) use($filter) {
+        //     $q->where('p.name_'.$this->lang, 'like', '%'.$filter['search'].'%');
+        // })
+        // ->when(isset($filter['category_id']), function ($q) use($filter) {
+        //     $q->where('p.category_id', $filter['category_id']);
+        // })->paginate();
         
         return $data;
     }
@@ -50,6 +60,7 @@ class ShopProductRepository implements ShopProductRepositoryInterface {
             'name_en' => $request->name_en,
             'name_ar' => $request->name_ar,
             'price' => $request->price,            
+            'discount' => $request->discount,            
             'category_id' => $request->category_id,
             'description_en' => $request->description_en,
             'description_ar' => $request->description_ar,
@@ -63,6 +74,7 @@ class ShopProductRepository implements ShopProductRepositoryInterface {
             'name_en' => $request->name_en,
             'name_ar' => $request->name_ar,            
             'price' => $request->price,            
+            'discount' => $request->discount,            
             'category_id' => $request->category_id,
             'description_en' => $request->description_en,
             'description_ar' => $request->description_ar,

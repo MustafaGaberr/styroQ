@@ -25,11 +25,21 @@
                         class="form-control" :class="{ 'is-invalid': form.errors.has('name_ar') }">
                         <has-error :form="form" field="name_ar"></has-error>
                     </div> 
-                    <div class="col-md-12 mt-3">
-                        <label><span class='text-danger'>*</span> Product Price</label>
+                    <div class="col-md-6 mt-3">
+                        <label><span class='text-danger'>*</span> Price</label>
                         <input v-model="form.price" type="number" min="0" step="0.001" autocomplete="off" required
                         class="form-control" :class="{ 'is-invalid': form.errors.has('price') }">
                         <has-error :form="form" field="price"></has-error>
+                    </div> 
+                    <div class="col-md-6 mt-3">
+                        <label>Discount</label>
+                        <input v-model="form.discount" type="number" min="0" max="100" step="0.01" autocomplete="off" required
+                        class="form-control" :class="{ 'is-invalid': form.errors.has('discount') }">
+                        <has-error :form="form" field="discount"></has-error>
+                    </div> 
+                    <div class="col-md-12 mt-3">
+                        <label>Final Price</label>
+                        <input type="number" disabled :value="Number(form.price - (form.price * form.discount / 100)).toFixed(3)" class="form-control bg-dark-subtle">
                     </div> 
                     <div class="col-md-12 mt-3">
                         <label>Product category</label>
@@ -81,7 +91,7 @@ export default {
         return {
             form: new Form({ 
                 id:null,name_en:null,name_ar:null,image:null,category_id:null,
-                description_en:null,description_ar:null,price:null
+                description_en:null,description_ar:null,price:null,discount:0
             }), 
             errors:null,
         };

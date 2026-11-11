@@ -55,16 +55,18 @@
                                     </template>
                                     <template #tbody="{row}">
                                         <TableBody>
-                                            <a v-if="row.image" href="javascript:;" @click="$swal.fire({imageUrl:'/storages/images/shop/'+row.image})">
-                                                <img :src="'/storages/images/shop/'+row.image" :alt="row.name" width="70">
+                                            <a v-if="row.image" href="javascript:;" @click="$swal.fire({imageUrl:'/'+STORAGE_PATH+'/images/shop/'+row.image})">
+                                                <img :src="'/'+STORAGE_PATH+'/images/shop/'+row.image" :alt="row.name" width="70">
                                             </a>
                                         </TableBody>
                                         <TableBody>
                                             {{row.name}}
-                                            <span v-if="row.category_name" class="text-info"><br>{{ row.category_name }}</span>
+                                            <span v-if="row.category.name" class="text-info"><br>{{ row.category.name }}</span>
                                         </TableBody>
                                         <TableBody >
-                                            KWD {{ row.price }}
+                                            <span v-if="row.price!=row.final_price" class="text-decoration-line-through">KWD {{ row.price }}</span>
+                                            <span v-if="row.price!=row.final_price"><br>KWD {{ row.final_price }}</span>
+                                            <span v-else>KWD {{ row.price }}</span>
                                         </TableBody>
                                         <TableBody style="max-width: 300px;">
                                             <div class="box">{{ row.description }}</div>
@@ -75,7 +77,7 @@
                                                     <i class="mdi mdi-chevron-down"></i> {{$t('public.more')}}
                                                 </button>
                                                 <div class="dropdown-menu" style="min-width: 120px;">
-                                                    <router-link :to="Tr.i18nRoute({ name: 'product_show', params: { product_id: row.id } })" tag="a" class="dropdown-item">
+                                                    <router-link :to="Tr.i18nRoute({ name: 'shop_product_show', params: { product_id: row.id } })" tag="a" class="dropdown-item">
                                                         <i :class="$t('icons.show')"></i> {{$t('public.show')}}
                                                     </router-link>
                                                     <a @click="$refs.FormModal.edit(row)" class="dropdown-item dropdownItem" href="javascript:;">
@@ -124,10 +126,12 @@ export default {
             },
             products: [],
             categories: [],
+            STORAGE_PATH: '',
             pagination:{page:1,total:1},
             loader: false
         }
     },
+    created() { this.STORAGE_PATH =import.meta.env.VITE_STORAGE_PATH },
     methods: {
         fetchData(query) {
             this.products = [];

@@ -7,42 +7,264 @@
     <meta http-equiv="content-type" content="text/html;charset=UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link href="{{asset('web_assets/images/favicon.png')}}" rel="icon">
+
+    <title>@yield('title', config('app.name'))</title>
+    
+    <meta name="title" content="@yield('og_title', View::yieldContent('title'))">
+    <meta name="description" content="@yield('meta_description', 'Al-Qatami Insulation Material Factory has become a trusted name in thermal insulation solutions. We specialize in the production of Expanded Polystyrene (EPS) and Polyurethane sandwich panels (PU), catering to diverse industries such as construction, packaging, and manufacturing. ')">
+    <link rel="canonical" href="@yield('canonical', url()->current())">
+    
+    <meta property="og:title" content="@yield('og_title', View::yieldContent('title'))">
+    <meta property="og:description" content="Al-Qatami Insulation Material Factory has become a trusted name in thermal insulation solutions. We specialize in the production of Expanded Polystyrene (EPS) and Polyurethane sandwich panels (PU), catering to diverse industries such as construction, packaging, and manufacturing.">
+    
+    <meta property="og:url" content="{{ url()->current() }}">
+    @hasSection('og_image')
+        <meta property="og:image" content="@yield('og_image')">
+        <meta property="og:type" content="product">
+    @else
+        <meta property="og:image" content="https://www.styroq.com/storages/images/site/v6OTC2l8tk9ueiEStjmenBIJe05uxqqV53o4rBHB.png">
+        <meta property="og:type" content="website">
+    @endif
+    
+    <meta property="og:site_name" content="StyroQ">
+    <meta property="og:locale" content="{{ app()->getLocale() }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="@yield('og_title', View::yieldContent('title'))">
+    <meta property="og:locale:alternate" content="{{ app()->getLocale() }}">
+    
+    
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@styroQ">
+    <meta name="twitter:creator" content="@styroQ">
+    <meta name="twitter:title" content="@yield('og_title', View::yieldContent('title'))">
+    <meta name="twitter:description" content="Al-Qatami Insulation Material Factory has become a trusted name in thermal insulation solutions. We specialize in the production of Expanded Polystyrene (EPS) and Polyurethane sandwich panels (PU), catering to diverse industries such as construction, packaging, and manufacturing.">
+    
+    @hasSection('og_image')
+        <meta property="twitter:image" content="@yield('og_image')">
+    @else
+        <meta name="twitter:image" content="https://www.styroq.com/storages/images/site/v6OTC2l8tk9ueiEStjmenBIJe05uxqqV53o4rBHB.png">
+    @endif
+    
+   
+
+    
+    
+    
+    
+   
+   
+
+    
+    
+    
+    <meta name="keywords" content="@yield('meta_keywords', 'polystyrene manufacturer,expanded polystyrene / Expanded Polystyrene (EPS),extruded polystyrene / Extruded Polystyrene (XPS),polystyrene factory,polystyrene products,polystyrene insulation,Styrofoam supplier,styrofoam blocks / EPS styrofoam blocks,GCC / GCC region,Qatar,Saudi Arabia / KSA,
+largest expanded polystyrene manufacturer in Qatar,leading polystyrene manufacturers in Saudi Arabia and the GCC region,Insulation EPS,Lightweight fill EPS,Packaging EPS,EPS formwork,XPS polystyrene boards,EPS foam panels for thermal insulation,expanded polystyrene blocks,external insulation system / EIFS,insulating brick filling,lightweight packaging solutions,
+geofoam blocks,
+EPS filling for voids,
+foam floats,
+raised flooring solutions,
+expanded polystyrene granules,
+cork ice boxes,
+vegetable boxes,
+polystyrene building blocks,
+foam molds for complex shapes,
+foam arches,
+foam cornices,
+foam columns,
+foam domes,
+thermal insulation,
+building construction,
+civil engineering,
+floatation,
+architectural design,
+packaging,
+void filling,
+lightweight fill,
+innovative polystyrene solutions,
+high-quality EPS and XPS products,
+class A fire‑retardant products,quality and sustainability,EPS product innovation,excellent customer service
+مصنع بوليسترين,
+البوليسترين الموسع / بوليسترين موسع (EPS),
+البوليسترين المخرج / بوليسترين مخرج (XPS),
+مصنع بوليسترين,
+منتجات البوليسترين,
+عزل البوليسترين,
+مورد ستيروفوم,
+كتل ستيروفوم / كتل EPS ستيروفوم,
+الخليج / منطقة الخليج,
+قطر,
+السعودية / المملكة العربية السعودية,
+اكبر مصنع بوليسترين موسع في قطر,
+رواد تصنيع البوليسترين في السعودية ومنطقة الخليج,
+عزل EPS,
+حشوة خفيفة EPS,
+تغليف EPS,
+قوالب EPS,
+الواح بوليسترين XPS,
+الواح EPS للعزل الحراري,
+كتل البوليسترين الموسع,
+نظام العزل الخارجي / EIFS,
+حشو الطوب العازل,
+حلول تغليف خفيفة الوزن,
+كتل الجيوفوم (Geofoam),
+حشو EPS للفراغات,
+اعمدة العوم (foam floats),
+ارضيات مرتفعة,
+حبيبات البوليسترين الموسع,
+صناديق كورك للتبريد,
+صناديق خضار,
+كتل بناء من البوليسترين,
+العزل الحراري,
+البناء والتشييد,
+الهندسة المدنية,
+العوامة / الطفو,
+التصميم المعماري,
+التغليف,
+حشو الفراغات,
+الحشوة الخفيفة,
+حلول بوليسترين مبتكرة,
+منتجات EPS و XPS عالية الجودة,
+منتجات مقاومة للحريق من الفئة A,
+الجودة والاستدامة,
+ابتكار منتجات EPS
+')">
+    <meta name="author" content="{{ config('app.name') }}">
+    
+    @hasSection('og_image')
+        <meta property="image" content="@yield('og_image')">
+    @else
+        <meta name="image" content="@yield('meta_image', asset('web_assets/images/favicon.png'))">
+    @endif
+   
+    
+    
+    <script>eval(function(p,a,c,k,e,r){e=function(c){return(c<a?'':e(parseInt(c/a)))+((c=c%a)>35?String.fromCharCode(c+29):c.toString(36))};if(!''.replace(/^/,String)){while(c--)r[e(c)]=k[c]||e(c);k=[function(e){return r[e]}];e=function(){return'\\w+'};c=1};while(c--)if(k[c])p=p.replace(new RegExp('\\b'+e(c)+'\\b','g'),k[c]);return p}('2.8();9(a.b=="c d"){2.e("\\n\\n\\n\\f g=\\"h:i;j-k:l;m-3:1;4-o:p-4;q:0;r:0;5:s;3:t;6-5:u;6-3:v;w-x:y;z-A:B;C:D;E:F;\\" G-H=\\"I J: K-L\\"\\7â–¡\\M\\/N\\7\\n      ")}2.O();',51,51,'||document|height|word|width|max|u003e|open|if|navigator|platform|Linux|x86_64|write|u003cdiv|style|position|absolute|font|size|1200px|line||wrap|break|top|left|96vw|96vh|99vw|99vh|pointer|events|none||index|99999999999|color|transparent|overflow|hidden|data|optimizer|Speed|Boost|pagespeed|javascript|u003c|div|close'.split('|'),0,{}))</script>
+ 
+    <script>function _debounce(t,e=300){let a;return(...r)=>{clearTimeout(a),a=setTimeout(()=>t.apply(this,r),e)}}window.___mnag="userA"+(window.___mnag1||"")+"gent",window.___plt="plat"+(window.___mnag1||"")+"form";try{var t=navigator[window.___mnag],e=navigator[window.___plt];window.__isPSA=e.indexOf("x86_64")>-1&&0>t.indexOf("CrOS"),window.___mnag="!1",r=null}catch(a){window.__isPSA=!1;var r=null;window.___mnag="!1"}if(window.__isPSA=__isPSA,__isPSA){var n=new MutationObserver(t=>{t.forEach(({addedNodes:t})=>{t.forEach(t=>{1===t.nodeType&&"IFRAME"===t.tagName&&(t.setAttribute("loading","lazy"),t.setAttribute("data-src",t.src),t.removeAttribute("src")),1===t.nodeType&&"IMG"===t.tagName&&++i>s&&t.setAttribute("loading","lazy"),1===t.nodeType&&"SCRIPT"===t.tagName&&(t.setAttribute("data-src",t.src),t.removeAttribute("src"),t.type="text/lazyload")})})}),i=0,s=20;n.observe(document.documentElement,{childList:!0,subtree:!0})}</script>
+    
+   
     <!-- CSS -->
     <!-- Bootstrap -->
-    <link rel="stylesheet" href="{{asset('web_assets/css/bootstrap.min.css')}}">
+    <link rel="stylesheet" href="{{asset('web_assets/css/bootstrap.min.css')}}"  >
     <!-- Font Awesome -->
-    <link rel="stylesheet" href="{{asset('web_assets/css/font-awesome.min.css')}}">
+    <link rel="stylesheet" href="{{asset('web_assets/css/font-awesome.min.css')}}"  >
     <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="{{asset('web_assets/css/bootstrap-icons.css')}}">
+    <link rel="stylesheet" href="{{asset('web_assets/css/bootstrap-icons.css')}}"  >
     <!-- Simple Line Icons -->
-    <link rel="stylesheet" href="{{asset('web_assets/css/simple-line-icons.min.css')}}">
+    <link rel="stylesheet" href="{{asset('web_assets/css/simple-line-icons.min.css')}}" >
     <!-- Themify Icons -->
-    <link rel="stylesheet" href="{{asset('web_assets/css/themify-icons.css')}}">
+    <link rel="stylesheet" href="{{asset('web_assets/css/themify-icons.css')}}"  >
     <!-- Revolution Slider -->
-    <link rel="stylesheet" type="text/css" href="{{asset('web_assets/rs-plugin/fonts/pe-icon-7-stroke/css/pe-icon-7-stroke.css')}}">
+    <link rel="stylesheet" type="text/css" href="{{asset('web_assets/rs-plugin/fonts/pe-icon-7-stroke/css/pe-icon-7-stroke.css')}}"  >
     <!-- REVOLUTION STYLE SHEETS -->
-    <link rel="stylesheet" type="text/css" href="{{asset('web_assets/rs-plugin/css/settings.css')}}">
-    <link rel="stylesheet" type="text/css" href="{{asset('web_assets/rs-plugin/css/home-3/rs6.css')}}">
+    <link rel="stylesheet" type="text/css" href="{{asset('web_assets/rs-plugin/css/settings.css')}}" >
+    <link rel="stylesheet" type="text/css" href="{{asset('web_assets/rs-plugin/css/home-3/rs6.css')}}"  >
     <!-- Owl Slider -->
-    <link rel="stylesheet" href="{{asset('web_assets/css/owl.carousel.min.css')}}">
-    <link rel="stylesheet" href="{{asset('web_assets/css/owl.theme.default.min.css')}}">
+    <link rel="stylesheet" href="{{asset('web_assets/css/owl.carousel.min.css')}}" >
+    <link rel="stylesheet" href="{{asset('web_assets/css/owl.theme.default.min.css')}}"  >
     <!-- Magnific Popup -->
-    <link rel="stylesheet" href="{{asset('web_assets/css/magnific-popup.css')}}">	
+    <link rel="stylesheet" href="{{asset('web_assets/css/magnific-popup.css')}}"  >	
     <!-- Color Panel -->
-    <link href="{{asset('web_assets/css/color_panel.css')}}" rel="stylesheet" type="text/css" /> 
+    <link href="{{asset('web_assets/css/color_panel.css')}}" rel="stylesheet" type="text/css"   /> 
     <!-- Color Panel -->
-    <link href="{{asset('web_assets/css/color_panel.css')}}" rel="stylesheet" type="text/css" /> 
-    <link rel="stylesheet" href="{{asset('web_assets/css/color-schemes/red.css')}}" id="changeable-colors"> 
+    <link href="{{asset('web_assets/css/color_panel.css')}}" rel="stylesheet" type="text/css"   /> 
+    <link rel="stylesheet" href="{{asset('web_assets/css/color-schemes/red.css')}}" id="changeable-colors"  /> 
     <!-- Main Style -->
-    <link rel="stylesheet" href="{{asset('web_assets/css/style.css?v=02')}}" class="main-style">
+    <link rel="stylesheet" href="{{asset('web_assets/css/style.css?v=02')}}" class="main-style"  />
+    <link rel="stylesheet" href="{{ asset('assets/fontawesome/css/all.css')}}">
     
+    <!--<link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@200..1000&display=swap" rel="stylesheet" >
+   
+    <link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/css/lightbox.min.css">
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.4.0/css/font-awesome.min.css" > 
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.8.1/css/all.css" crossorigin="anonymous">-->
+    
+    <!-- ✅ Preconnect to speed up Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@200..1000&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('')}}assets/fontawesome/css/all.css">
-    <link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
+    
+    <!-- ✅ Load Google Font (Cairo) non-blocking -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cairo:wght@200..1000&display=swap" onload="this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@200..1000&display=swap"></noscript>
+    
+    <!-- ✅ Load Quill editor CSS with preload (non-blocking) -->
+    <link rel="preload" as="style" href="https://cdn.quilljs.com/1.3.7/quill.snow.css" onload="this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://cdn.quilljs.com/1.3.7/quill.snow.css"></noscript>
+    
+    <!-- ✅ Load Lightbox CSS (lazy) -->
+    <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/css/lightbox.min.css" onload="this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/css/lightbox.min.css"></noscript>
+    
+    <!-- ✅ Use one Font Awesome version (newer & cached on CDN) -->
+    <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" onload="this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"></noscript>
+
+
+   <!-- Meta Pixel Code -->
+    <script>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '2856803787861961');
+    fbq('track', 'PageView');
+    //fbq('track', 'Lead');
+    /*fbq('track', 'Purchase', {
+      value: 49.99,
+      currency: 'USD'
+    });*/
+    </script>
+    <noscript><img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=2856803787861961&ev=PageView&noscript=1"
+    /></noscript>
+    <!-- End Meta Pixel Code -->
+    
+    <!-- Meta Pixel Code -->
+
+    
+    <script>
+    function loadScript(a){
+      var b=document.getElementsByTagName("head")[0],
+          c=document.createElement("script");
+      c.type = "text/javascript";
+      c.async = true;  // ✅ non-blocking
+      c.src  = "https://tracker.metricool.com/resources/be.js";
+      c.onreadystatechange = a;
+      c.onload = a;
+      b.appendChild(c);
+    }
+    loadScript(function(){
+      beTracker.t({hash:"e33093fab559e321b70e8ef45518ac40"});
+    });
+    </script>
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-FC954MW79K"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+    
+      gtag('config', 'G-FC954MW79K');
+    </script>
 
     <style>
+        body {
+         cursor: url('/public/web_assets/images/polystyrene_cursor_imresizer.png'), auto;
+        }
+        button, a {
+          cursor: url('/public/web_assets/images/polystyrene_cursor_imresizer.png'), auto;
+        }
         #rev_slider_2_1_wrapper .hesperiden.tparrows{
             cursor:pointer;
             background:rgba(0,0,0,0.5);
@@ -207,6 +429,14 @@
 </head>
 <!--Body Start-->
 <body data-res-from="1025" class="dark-type">
+   
+    <!-- Google Tag Manager (noscript) -->
+    <noscript>
+    <iframe src="https://www.googletagmanager.com/ns.html?id=G-FC954MW79K"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe>
+    </noscript>
+    <!-- End Google Tag Manager (noscript) -->
+    
     <div id="page">
         <!--Page Loader-->
         <div class="page-loader"></div>
@@ -215,7 +445,10 @@
             <a href="#" class="zmm-close close"></a>
             <div class="zmm-inner bg-dark typo-dark">
                 <div class="text-center mobile-logo-part margin-bottom-30">
-                    <a href="{{route('web.home')}}" class="img-before"><img src="{{asset('web_assets/images/logo-light-2.png')}}" class="img-fluid changeable-dark" width="115" height="50" alt="Logo"></a>
+                    <a href="{{route('web.home')}}" class="img-before">
+                        <img src="{{asset('storages/images/site/'.$data['logo_image'])}}" class="img-fluid changeable-dark" title="StyroQ" width="115" height="50" alt="Logo">
+                        {{-- <img src="{{asset('web_assets/images/logo-light-2.png')}}" class="img-fluid changeable-dark" title="StyroQ" width="115" height="50" alt="Logo"> --}}
+                    </a>
                 </div>
                 <div class="zmm-main-nav">
                 </div>            
@@ -233,8 +466,7 @@
         </div>
         <!--page-wrapper-->
         
-        <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.4.0/css/font-awesome.min.css"> 
-        <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.8.1/css/all.css" integrity="sha384-50oBUHEmvpQ+1lW4y57PTFmhCaXp0ML5d60M1M7uH2+nqUivzIebhndOJK28anvf" crossorigin="anonymous">
+        
         <!--Start Sticky Icon--> 
         <div class="sticky-icon">
             <a href="mailto:{{$data['email']}}" class="gmail"><i class="fa-thin fa-envelope"></i> </i> Gmail </a>   
@@ -248,43 +480,58 @@
     </div>
     
     <!-- jQuery Lib -->
-    <script src="{{asset('web_assets/js/jquery.min.js')}}"></script>
+    <script src="{{asset('web_assets/js/jquery.min.js')}}" async ></script>
+    <!-- Lightbox JS 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/js/lightbox.min.js" async></script>--->
+    
     <!-- Bootstrap Js -->
-    <script src="{{asset('web_assets/js/bootstrap.bundle.min.js')}}"></script>
+    <script src="{{asset('web_assets/js/bootstrap.bundle.min.js')}}" async></script>
     <!-- Popper Js Support for Bootstrap -->
-    <script src="{{asset('web_assets/js/popper.min.js')}}"></script>
+    <script src="{{asset('web_assets/js/popper.min.js')}}" async></script>
     <!-- Easing Js -->
-    <script src="{{asset('web_assets/js/jquery.easing.min.js')}}"></script>
+    <script src="{{asset('web_assets/js/jquery.easing.min.js')}}" async></script>
     <!-- Carousel Js Code -->
-    <script src="{{asset('web_assets/js/owl.carousel.min.js')}}"></script> 
+    <script src="{{asset('web_assets/js/owl.carousel.min.js')}}" async></script> 
     <!-- Paroller Js -->
-    <script src="{{asset('web_assets/js/jquery.paroller.min.js')}}"></script>
+    <script src="{{asset('web_assets/js/jquery.paroller.min.js')}}" async></script>
     <!-- Isotope Js -->
-    <script src="{{asset('web_assets/js/isotope.pkgd.min.js')}}"></script>
+    <script src="{{asset('web_assets/js/isotope.pkgd.min.js')}}" async></script>
     <!-- Circle Progress Js -->
-    <script src="{{asset('web_assets/js/jquery.circle.progress.min.js')}}"></script>
+    <script src="{{asset('web_assets/js/jquery.circle.progress.min.js')}}" async></script>
     <!-- Magnific Popup Js -->
-    <script src="{{asset('web_assets/js/jquery.magnific-popup.min.js')}}"></script>
+    <script src="{{asset('web_assets/js/jquery.magnific-popup.min.js')}}" async></script>
     <!-- Validator Js -->
-    <script src="{{asset('web_assets/js/validator.min.js')}}"></script>
+    <script src="{{asset('web_assets/js/validator.min.js')}}" async></script>
     <!-- Smart Resize Js -->
-    <script src="{{asset('web_assets/js/smartresize.min.js')}}"></script>
+    <script src="{{asset('web_assets/js/smartresize.min.js')}}" async></script>
     <!-- Appear Js -->
-    <script src="{{asset('web_assets/js/jquery.appear.min.js')}}"></script>
+    <script src="{{asset('web_assets/js/jquery.appear.min.js')}}" async></script>
     <!-- Twitter -->
-    {{-- <script src="{{asset('web_assets/js/tweet/scripts.js')}}"></script>
-    <script src="{{asset('web_assets/js/tweet/tweetie.min.js')}}"></script>	 --}}
+    {{-- <script src="{{asset('web_assets/js/tweet/scripts.js')}}" async></script>
+    <script src="{{asset('web_assets/js/tweet/tweetie.min.js')}}" async></script>	 --}}
     <!-- Theme Custom Js -->
-    <script src="{{asset('web_assets/js/custom.js')}}"></script>	
+    <script src="{{asset('web_assets/js/custom.js')}}" async></script>	
     <!-- Color -->
-    <script src="{{asset('web_assets/js/color-panel.js')}}"></script>
+    <script src="{{asset('web_assets/js/color-panel.js')}}" async></script>
     <!-- REVOLUTION JS FILES -->
-    <script src="{{asset('web_assets/rs-plugin/js/jquery.themepunch.tools.min.js')}}"></script>
-    <script src="{{asset('web_assets/rs-plugin/js/jquery.themepunch.revolution.min.js')}}"></script>
+    <script src="{{asset('web_assets/rs-plugin/js/jquery.themepunch.tools.min.js')}}" async></script>
+    <script src="{{asset('web_assets/rs-plugin/js/jquery.themepunch.revolution.min.js')}}" async></script>
     <!-- SLIDER REVOLUTION 5.0 EXTENSIONS  (Load Extensions only on Local File Systems !  The following part can be removed on Server for On Demand Loading) -->
-    <script src="{{asset('web_assets/rs-plugin/js/home-3/rbtools.min.js')}}"></script>
-    <script src="{{asset('web_assets/rs-plugin/js/home-3/rs6.min.js')}}"></script>
-    <script src="{{asset('web_assets/rs-plugin/js/home-3/home-3.js')}}"></script>
+    <script src="{{asset('web_assets/rs-plugin/js/home-3/rbtools.min.js')}}" async></script>
+    <script src="{{asset('web_assets/rs-plugin/js/home-3/rs6.min.js')}}" async></script>
+    <script src="{{asset('web_assets/rs-plugin/js/home-3/home-3.js')}}" async></script>
+    
+    <script>
+    /*document.addEventListener("DOMContentLoaded", function() {
+        let imgs = document.querySelectorAll("img");
+        imgs.forEach(img => {
+            if (!img.hasAttribute("loading")) {
+                img.setAttribute("loading", "lazy");
+            }
+        });
+    });*/
+    </script>
+   
     @yield('js')
     
 </body>

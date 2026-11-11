@@ -11,11 +11,17 @@ class Product extends Model
     protected $table  = 'shop_products';
     public $timestamps = false;
     protected $guarded = [];
-    protected $appends = ['name','description'];
+    protected $appends = ['name','description','final_price'];
 
     public function getNameAttribute()
     {
         return (app()->getLocale() == 'ar')?$this->name_ar:$this->name_en;
+    }
+
+    public function getFinalPriceAttribute()
+    {
+        $total = ($this->price - ($this->price * $this->discount / 100));
+        return number_format($total, 3, '.', "");
     }
 
     public function getDescriptionAttribute()

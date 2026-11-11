@@ -10,7 +10,7 @@
                         </ul>
                         <ul class="nav mobile-header-items pull-center">
                             <li>
-                                <a href="{{route('web.home')}}" class="img-before"><img src="{{asset('web_assets/images/logo-light-2.png')}}" class="img-fluid changeable-dark" width="103" height="45" alt="Logo"></a>
+                                <a href="{{route('web.home')}}" class="img-before"><img src="{{asset('storages/images/site/'.$data['logo_image'])}}" class="img-fluid changeable-dark" title="StyroQ" width="103" height="45" alt="Logo"></a>
                             </li>
                         </ul>
                         <ul class="nav mobile-header-items pull-right">
@@ -37,12 +37,12 @@
                     <li class="nav-item">
                         <ul class="nav header-info">
                             <div class="header-address">
-                                <img src="{{asset('web_assets/images/7.AL-QatamiLogo-12-white.png')}}" class="img-fluid changeable-dark" width="75" alt="Logo">
+                                <img src="{{asset('web_assets/images/7.AL-QatamiLogo-12-white.png')}}" title="Al-Qatami Logo" class="img-fluid changeable-dark" width="75" alt="Logo">
                                 
                                 {{-- <span class="ti-headphone-alt theme-color"></span>  --}}
                                 <a href="tel:{{$data['hotline']}}">
                                     {{-- {{$data['hotline']}} --}}
-                                    <img src="{{asset('web_assets/images/viber_image_2022-06-13_10-04-46-943 copy.png')}}" class="img-fluid changeable-dark" width="75" alt="Logo">
+                                    <img src="{{asset('web_assets/images/viber_image_2022-06-13_10-04-46-943 copy.png')}}" title="viber_image_2022-06-13_10-04-46-943 copy.png" class="img-fluid changeable-dark" width="75" alt="Logo">
                                 </a>
                                 <span class="ti-email theme-color ms-3"></span> 
                                 <a href="mailto:{{$data['email']}}">{{$data['email']}}</a>
@@ -73,8 +73,8 @@
                             <!--Overlay Menu Switch-->
                             <ul class="nav navbar-items pull-{{__('web.lang')=='en'?'left':'right'}}">
                                 <li class="list-item">
-                                    <a href="{{route('web.home')}}" class="logo-general"><img src="{{asset('web_assets/images/logo-light-2.png')}}" class="img-fluid changeable-light" width="130" height="57" alt="Logo" /></a>
-                                    <a href="{{route('web.home')}}" class="logo-sticky"><img src="{{asset('web_assets/images/logo-light-2.png')}}" class="img-fluid changeable-light" width="133" height="35" alt="Logo" /></a>
+                                    <a href="{{route('web.home')}}" class="logo-general"><img src="{{asset('storages/images/site/'.$data['logo_image'])}}" title="StyroQ" class="img-fluid changeable-light" width="130" height="57" alt="Logo" /></a>
+                                    <a href="{{route('web.home')}}" class="logo-sticky"><img src="{{asset('storages/images/site/'.$data['logo_image'])}}"  title="StyroQ" class="img-fluid changeable-light" width="133" height="35" alt="Logo" /></a>
                                 </li>
                             </ul>
                             <!-- Menu -->
@@ -101,21 +101,37 @@
                                         <li class="{{Route::currentRouteName()=='web.shop'?'active':''}} menu-item">
                                             <a href="{{route('web.shop')}}"><i class="fa fa-shopping-cart"></i> {{__('web.shop')}}</a>
                                         </li>
+                                        <li class="{{Route::currentRouteName()=='web.blogs'?'active':''}} menu-item">
+                                            <a href="{{route('web.blogs')}}"> {{__('web.blogs')}}</a>
+                                        </li>
                                         
                                         @if (Auth::user())
                                         <li class="dropdown menu-item dropdown-sub"><a href="javascript:void(0);">{{__('web.user_welcome', ['name' => explode(' ', trim(Auth::user()->name))[0]])}}</a>
                                             <ul class="dropdown-menu">
-                                                <li>
+                                                {{-- <li>
                                                     <a href="{{route('web.cart.index')}}" >
                                                         <i class="fa-regular fa-cart-shopping"></i> {{__('web.cart')}}
                                                     </a>
-                                                </li>
+                                                </li> --}}
                                                 <li>
                                                     <a href="javascript:void(0);" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
                                                         <i class="fa-regular fa-door-open"></i> {{__('web.logout')}}
                                                     </a>
                                                 </li>
                                             </ul>
+                                        </li>
+                                        <li class="menu-item">
+                                            @php
+                                            $cart = DB::table('shop_carts')->select('id')->where('user_id', Auth::user()->id)->count();
+                                            @endphp
+                                            <a href="{{route('web.cart.index')}}"><i class="fa-regular fa-cart-shopping"></i> 
+                                                @if ($cart>0)
+                                                <span class="bg-info rounded-circle p-1" style="font-size: xx-small;top: -15px;position: relative;">
+                                                    {{$cart}}
+                                                </span>
+                                                @endif
+                                            </a>
+                                            {{-- <a href="{{route('web.login.show')}}"><i class="fa-regular fa-cart-shopping"></i> {{__('web.login')}}</a> --}}
                                         </li>
                                         @else
                                         <li class="{{Route::currentRouteName()=='web.login.show'?'active':''}} menu-item">

@@ -4,12 +4,32 @@
 <title>{{env('APP_NAME')}} | {{$category->name}}</title>
 
 <style>
+.portfolio-classic .portfolio-overlay-wrap .portfolio-thumb:before {
+    content: "";
+    display:none !important;
+}
+.portfolio-classic .portfolio-overlay-wrap .portfolio-thumb:after {
+    content: "";
+    display:none !important;
+}
+.portfolio-thumb {
+    aspect-ratio: 2 / 3;   /* keeps consistent ratio */
+    overflow: hidden;
+}
+
+.portfolio-thumb img {
+    width: 100%;
+    height: 100%;
+    min-height:300px;
+    object-fit: cover;
+}
 </style>
 @endsection
 @section('content')
+ <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/css/lightbox.min.css">
 <!-- page-header -->
 <div class="page-title-wrap typo-white">
-    <div class="page-title-wrap-inner section-bg-img" data-bg="{{asset('web_assets/images/bg/page-title-bg.jpg')}}">
+    <div class="page-title-wrap-inner section-bg-img" data-bg="{{asset('web_assets/images/bg/page-title-bg.jpg')}}"  data-alt="Product-bg-1" data-title="Product-bg-1">
         <span class="black-overlay"></span>
         <div class="container">
             <div class="row text-center">
@@ -44,27 +64,38 @@
                     </div> --}}
                     
                     <!-- Col -->
+                    
                     <div class="col-md-12">
                         <div class="row portfolio-wrap portfolio-classic">
                             @foreach ($products as $product)
-                            <!-- .portfolio-item start-->
+                            <!-- .portfolio-item start-->  
+                           
                             <div class="portfolio-item portfolio-overlay-wrap col-lg-4 col-md-4 col-sm-4 col-xs-6 filter kitchen">
                                 <!-- .portfolio-thumb -->
-                                <div class="portfolio-thumb relative" >
-                                    <img src="{{asset('storages/images/products/'.$product->image)}}" class="img-fluid" alt="" title="Invest Advices" />
+                                
+                                <div class="portfolio-thumb relative">
+                                    <a href="{{route('web.product', $product->slug)}}" >
+                                    <img src="{{asset('storages/images/products/'.$product->image)}}" class="img-fluid" 
+                                         alt="{{$product->name}}" title="{{$product->name}}" />
+                                         </a>
                                     <!-- .portfolio-wrap -->
                                     <div class="portfolio-wrap">
                                         <div class="portfolio-details-overlay">
-                                            <h3 class="mb-1"><a href="{{route('web.product', $product->slug)}}">{{$product->name}}</a></h3>
+                                            <h2 class="mb-1">
+                                                <a href="{{route('web.product', $product->slug)}}" >{{$product->name}}</a>
+                                            </h2>
                                             <div class="portfolio-icons">
-                                                <a href="{{route('web.product', $product->slug)}}" class="link-icon">
+                                                <!-- {{route('web.product', $product->slug)}}  -->
+                                                <a href="{{route('web.product', $product->slug)}}"  class="link-icon">
                                                     <i class="icon-link"></i>
                                                 </a>
                                             </div>
                                         </div>
                                     </div>
                                     <!-- .portfolio-wrap -->
-                                </div>													
+                                    
+                                </div>
+                               
                             </div>
                             <!-- .portfolio-item end-->
                             @endforeach
@@ -108,6 +139,15 @@
 @endsection
 
 @section('js')
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/js/lightbox.min.js"></script>
+
+    <script>
+        // Optional: Lightbox settings
+        lightbox.option({
+          'resizeDuration': 200,
+          'wrapAround': true
+        })
+    </script>
 <script type="text/javascript">
 
     

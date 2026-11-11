@@ -14,7 +14,8 @@
 @endsection
 
 @section('js')
-<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+{{-- <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script> --}}
+<script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.7.8/axios.min.js" integrity="sha512-v8+bPcpk4Sj7CKB11+gK/FnsbgQ15jTwZamnBf/xDmiQDcgOIYufBo6Acu1y30vrk8gg5su4x0CG3zfPaq5Fcg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js"></script>
@@ -24,7 +25,18 @@
         Swal.fire({
             icon: 'success',
             title: "{{__('web.thank_you')}}",
-            text: "{{__('web.success_message')}}",
+            text: "{{session()->get('success_message')}}",
+        })
+    });
+</script>
+@endif
+@if(session('success_message'))
+<script type="text/javascript">
+    jQuery(document).ready(function () {
+        Swal.fire({
+            icon: 'success',
+            title: "{{__('web.thank_you')}}",
+            text: "{{session('success_message')}}",
         })
     });
 </script>
@@ -40,8 +52,11 @@
             };
         },
         computed: {
-            total() {
+            subtotal() {
                 return this.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+            },
+            total() {
+                return this.cart.reduce((sum, item) => sum + item.final_price * item.qty, 0);
             }
         },
         methods: {
@@ -121,12 +136,22 @@
                                                 <td class="product-remove"> <a href="javascript:void(0);" @click="cart.splice(index, 1)" class="remove">×</a></td>
                                                 <td class="product-thumbnail">
                                                     <a href="javascript:void(0);">
-                                                        <img width="400" height="400" src="{{asset('web_assets/images/shop/thumb/1.png')}}" alt="">
+                                                        <img width="400" height="400" :src="'{{asset(env('STORAGE_PATH').'/images/shop')}}/'+item.image" alt="">
                                                     </a>
                                                 </td>
-                                                <td class="product-name"> @{{item.name}}</td>
-                                                <td class="product-price"> <span class="shop-Price-amount amount">
-                                                    <span class="shop-Price-currencySymbol">KWD</span>@{{Number(item.price).toFixed(3)}}</span>
+                                                <td class="product-name"> @{{item.name}}  @{{item.product_id}}</td>
+                                                <td class="product-price"> 
+                                                    <span class="shop-Price-amount amount text-small" v-if="item.discount>0">
+                                                        <span class="shop-Price-currencySymbol">KWD</span>
+                                                        <span class="text-decoration-line-through">@{{Number(item.price).toFixed(3)}}</span>
+                                                        <br>
+                                                        <span class="shop-Price-currencySymbol">KWD</span>
+                                                        <span>@{{Number(item.final_price).toFixed(3)}}</span>
+                                                    </span>
+                                                    <span class="shop-Price-amount amount text-small" v-else>
+                                                        <span class="shop-Price-currencySymbol">KWD</span>
+                                                        <span>@{{Number(item.price).toFixed(3)}}</span>
+                                                    </span>
                                                 </td>
                                                 <td class="product-quantity">
                                                     <!-- form inputs -->
@@ -141,7 +166,21 @@
                                                     </div>
                                                     <!-- form inputs end -->
                                                 </td>
-                                                <td class="product-subtotal"> <span class="shop-Price-amount amount"><span class="shop-Price-currencySymbol">KWD</span>@{{Number(item.qty*item.price).toFixed(3)}}</span>
+                                                <td class="product-subtotal"> <span class="shop-Price-amount amount">
+                                                    {{-- <span class="shop-Price-currencySymbol">KWD</span>
+                                                    <span>@{{Number(item.qty*item.price).toFixed(3)}}</span> --}}
+
+                                                    <span class="shop-Price-amount amount text-small" v-if="item.discount>0">
+                                                        <span class="shop-Price-currencySymbol">KWD</span>
+                                                        <span class="text-decoration-line-through">@{{Number(item.qty*item.price).toFixed(3)}}</span>
+                                                        <br>
+                                                        <span class="shop-Price-currencySymbol">KWD</span>
+                                                        <span>@{{Number(item.qty*item.final_price).toFixed(3)}}</span>
+                                                    </span>
+                                                    <span class="shop-Price-amount amount text-small" v-else>
+                                                        <span class="shop-Price-currencySymbol">KWD</span>
+                                                        <span>@{{Number(item.qty*item.price).toFixed(3)}}</span>
+                                                    </span>
                                                 </td>
                                             </tr>
                                             <tr>
@@ -164,7 +203,7 @@
                                         <tbody>
                                             <tr class="cart-subtotal">
                                                 <th>Subtotal</th>
-                                                <td><span class="shop-Price-amount amount"><span class="shop-Price-currencySymbol">KWD</span>@{{Number(total).toFixed(3)}}</span>
+                                                <td><span class="shop-Price-amount amount"><span class="shop-Price-currencySymbol">KWD</span>@{{Number(subtotal).toFixed(3)}}</span>
                                                 </td>
                                             </tr>
                                             <tr class="order-total">
@@ -173,7 +212,7 @@
                                             </tr>
                                         </tbody>
                                     </table>
-                                    <div class="wc-proceed-to-checkout"> <a href="{{route('web.checkout')}}" class="btn btn-default checkout-btn mt-4"> Proceed to checkout</a></div>
+                                    <div class="wc-proceed-to-checkout"> <a href="{{route('web.checkout')}}" class="btn btn-default checkout-btn mt-4"> Checkout</a></div>
                                 </div>
                             </div>
                         </div>
@@ -184,7 +223,7 @@
                                 <i class="fa fa-shopping-cart"></i> Start Shopping
                             </a>
                         </div>
-
+                        
                         @endif
                     </div>
                     <!-- col -->

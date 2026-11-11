@@ -55,19 +55,23 @@
                         </div>
                         <nav>
                             <ul class="contact-info">
-                                <!-- List Items -->                                    
+                                <!-- List Items --> 
                                 <li class="mb-0">
-                                    <i aria-hidden="true" class="ti-time theme-color"></i> <span> Sat - Sun : 8 Am to 5 Pm</span>
+                                   @lang('web.Sabhan_Factory') </span>
                                 </li>
                                 <li class="mb-0">
-                                    <i aria-hidden="true" class="ti-time theme-color"></i> <span> Mon - Tue : 8 Am to 5 Pm</span>
+                                    <i aria-hidden="true" class="ti-time theme-color"></i> <span> @lang('web.Saturday_to_Wednesday_8_AM__5_PM') </span>
                                 </li>
                                 <li class="mb-0">
-                                    <i aria-hidden="true" class="ti-time theme-color"></i> <span> Wed - Thu : 8 Am to 5 Pm</span>
+                                    <i aria-hidden="true" class="ti-time theme-color"></i> <span> @lang('web.Thursday_8_AM__3_PM') </span>
                                 </li>
                                 <li class="mb-0">
-                                    <i aria-hidden="true" class="ti-time theme-color"></i> <span> Fri : Closed</span>
+                                   @lang('web.Shuwaikh_Factory') </span>
                                 </li>
+                                <li class="mb-0">
+                                    <i aria-hidden="true" class="ti-time theme-color"></i> <span> @lang('web.Saturday_to_Thursday_8_AM__5_PM') </span>
+                                </li>
+                                
                             </ul>
                         </nav>							
                         

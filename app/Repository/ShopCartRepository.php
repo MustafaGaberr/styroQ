@@ -29,15 +29,17 @@ class ShopCartRepository implements ShopCartRepositoryInterface {
     public function index(array $filter) {
         
         $data = DB::table('shop_carts as cart')
-        ->select('cart.*','p.image','p.price','p.name_'.$this->lang. ' as name',
-        'c.name_'.$this->lang. ' as category_name')
+        ->select('cart.*','p.image','p.price','p.name_'.$this->lang. ' as name','p.discount',
+        DB::raw('p.price - (p.price * p.discount / 100) as final_price'))
         ->when(isset($filter['user_id']), function ($q) use($filter) {
             $q->where('cart.user_id', auth()->user()->id);
         })
         ->join('shop_products as p', 'p.id', '=', 'cart.product_id')
-        ->join('shop_categories as c', 'c.id', '=', 'p.category_id')
+        // ->join('shop_categories as c', 'c.id', '=', 'p.category_id')
         ->get();
-        
+
+        // $data = $this->model->with('product:id,name_'.$this->lang.',image,price,discount')->where('user_id', auth()->user()->id)->get();
+        // dd($data->toArray());
         return $data;
     }
     

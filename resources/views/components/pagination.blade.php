@@ -5,13 +5,19 @@
             
             <!-- زر الصفحة السابقة -->
             <li class="page-item {{ $paginator->onFirstPage() ? 'disabled' : '' }}">
-                <a class="page-link" href="{{ $paginator->previousPageUrl() }}" aria-label="Previous">
+                @php
+                $previousUrl = $paginator->onFirstPage() ? '#' : request()->fullUrlWithQuery(['page' => $paginator->currentPage() - 1]);
+                @endphp
+                <a class="page-link" href="{{ $previousUrl }}" aria-label="Previous">
                     <span aria-hidden="true">«</span>
                 </a>
             </li>
             
             <!-- أرقام الصفحات -->
             @foreach ($paginator->getUrlRange(1, $paginator->lastPage()) as $page => $url)
+            @php
+            $url = request()->fullUrlWithQuery(['page' => $page]);
+            @endphp
             <li class="page-item {{ $page == $paginator->currentPage() ? 'active' : '' }}">
                 <a class="page-link" href="{{ $url }}">{{ $page }}</a>
             </li>
@@ -19,7 +25,10 @@
             
             <!-- زر الصفحة التالية -->
             <li class="page-item {{ $paginator->hasMorePages() ? '' : 'disabled' }}">
-                <a class="page-link" href="{{ $paginator->nextPageUrl() }}" aria-label="Next">
+                @php
+                $nextUrl = $paginator->hasMorePages() ? request()->fullUrlWithQuery(['page' => $paginator->currentPage() + 1]) : '#';
+                @endphp    
+                <a class="page-link" href="{{ $nextUrl }}" aria-label="Next">
                     <span aria-hidden="true">»</span>
                 </a>
             </li>

@@ -10,11 +10,38 @@
     "resources": "Resources",
     "categories": "Categories",
     "logos": "Logos Images",
+    "sliders": "Sliders",
     "shop": "Shop",
+    "orders": "Orders",
     "settings": "Settings"
   },
   "home": {
     "title": "Home Page"
+  },
+  "orders": {
+    "title": "Orders Page",
+    "single": "Order",
+    "user": "User",
+    "email": "Email",
+    "phone": "Phone",
+    "address": "Address",
+    "created_at": "Created At",
+    "country": "Country",
+    "shipping_method": "Shipping Method",
+    "city": "City",
+    "status": "Status",
+    "pending": "Pending",
+    "paid": "Paid",
+    "delivered": "Delivered",
+    "cancelled": "Cancelled",
+    "items": "Items",
+    "price": "Price",
+    "qty": "Quantity",
+    "sub_total": "Sub Total",
+    "shipping": "Shipping",
+    "name": "Name",
+    "note": "Note",
+    "total": "Total"
   },
   "products": {
     "name": "name",
@@ -22,6 +49,9 @@
     "single": "Product",
     "description": "description",
     "image": "image",
+    "price": "price",
+    "discount": "discount",
+    "final_price": "final price",
     "category": "category",
     "categories": "categories",
     "width": "Section Width"  

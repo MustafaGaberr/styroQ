@@ -10,6 +10,8 @@ use App\Repository\Facades\ShopCartFacade;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Storage;
+use App\Models\Shop\Order;
 
 class ProductsController extends Controller
 {
@@ -24,18 +26,59 @@ class ProductsController extends Controller
     { 
         // dd($request->all());
         $products = Product::with('category')
-        ->when($request->cat, function ($query) use ($request) {
-            return $query->where('category_id', $request->cat);
-        })
-        ->when($request->s, function ($query) use ($request) {
-            return $query->where('name_en', 'like', '%' . $request->s . '%')
-            ->orWhere('name_ar', 'like', '%' . $request->s . '%');
-        })
-        ->paginate(8);
-        Paginator::useBootstrap();
+    ->when($request->cat, function ($query) use ($request) {
+        return $query->where('category_id', $request->cat);
+    })
+    ->when($request->s, function ($query) use ($request) {
+        return $query->where(function ($q) use ($request) {
+            $q->where('name_en', 'like', '%' . $request->s . '%')
+              ->orWhere('name_ar', 'like', '%' . $request->s . '%');
+        });
+    })
+    ->orderBy('discount', 'desc')
+    ->orderBy('id', 'asc')
+    ->paginate(24);
+        // dd($products->toArray());
+        // Paginator::useBootstrap();
         $shop_categories = Category::all();
         
-        return view('web.shop.products',compact('products','shop_categories'));
+        
+        $slides = Storage::disk('public')->files("images/sliders");
+        //dd($slides);
+        
+        return view('web.shop.products',compact('products','shop_categories','slides'));
+    }
+
+    public function show(Request $request,Product $shop_product)
+    { 
+        $product = Product::with('category')->find($shop_product->id);
+        $next_products = Product::where('category_id', $shop_product->category_id)
+        ->where('id', '>', $product->id)->take(3)->get()->toArray();
+
+        $next_products_count = count($next_products);
+        if ($next_products_count<3) {
+            $next_products2 = Product::where('category_id', $shop_product->category_id)
+            ->where('id', '!=', $product->id)->take(3-$next_products_count)->get()->toArray();
+            $next_products = array_merge($next_products, $next_products2);
+        }
+        $images = DB::table('shop_product_images')->where('product_id',$shop_product->id)->get()->pluck('image')->toArray();
+       
+        
+        
+        return view('web.shop.product',compact('product','next_products','images'));
+        // $images = ProductImage::where('product_id',$product->id)->get();
+
+
+    }
+    
+    public function showOrders($order_id){
+        
+        $order = Order::with("details.product","shipping_method")->where("id","=",$order_id)->firstOrFail();
+        if(!$order){
+            //return redirect("/");
+        }
+        return view('web.shop.thankyou',compact('order'));
+       // dd($order);
     }
 
     public function addToCart(Request $request)

@@ -7,10 +7,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
-use App\Repository\Facades\UserAuthFacade;
-use App\Services\SubDomainService;
-use Illuminate\Support\Facades\{Password,DB,View,Hash,Auth};
-use Laravel\Socialite\Facades\Socialite;
+use Illuminate\Support\Facades\{DB,Hash,Auth};
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -29,7 +26,7 @@ class AuthController extends Controller
     // Handle user login
     public function login(Request $request)
     { 
-        // dd($request->all());
+        
         $request->validate([
             'email' =>'required|email',
             'password' => 'required|string|min:8',
@@ -40,10 +37,9 @@ class AuthController extends Controller
             Auth::login($user);
             return redirect()->route('web.shop');
         }
-
         throw ValidationException::withMessages([
             'email' => ['Your email Or Password is wrong.'],
-        ])->errorBag('login');
+        ]);
     }
 
     // Handle user logout
@@ -63,11 +59,10 @@ class AuthController extends Controller
             'name' => 'required|string|max:255',
             'password' => 'required|string|min:8|confirmed',
         ]);
-        // dd($request->all());
         if (DB::table('users')->where('email', $request->email)->exists()) {
             throw ValidationException::withMessages([
                 'email' => ['The email has already been taken.'],
-            ])->errorBag('register');
+            ]);
         }
         
         $user = User::create([

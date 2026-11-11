@@ -61,7 +61,7 @@
                                 </div>
                                 <div class="feature-content">
                                     <div class="feature-title">
-                                        <h5 class="mb-2">{{__('web.our_location')}}</h5>
+                                        <h2 class="mb-2" style="    font-size: 22px;">{{__('web.our_location')}}</h2>
                                     </div>
                                     <p class="mb-0">{{$data['address']}}</p>
                                 </div>											
@@ -77,7 +77,7 @@
                                 </div>
                                 <div class="feature-content">
                                     <div class="feature-title">
-                                        <h5 class="mb-2">{{__('web.our_location')}}</h5>
+                                        <h2 class="mb-2" style="    font-size: 22px;">{{__('web.our_location')}}</h2>
                                     </div>
                                     <p class="mb-0">{{$data['address2']}}</p>
                                 </div>											
@@ -93,7 +93,7 @@
                                 </div>
                                 <div class="feature-content">
                                     <div class="feature-title">
-                                        <h5 class="mb-2">{{__('web.phone_number')}}</h5>
+                                        <h2 class="mb-2" style="    font-size: 22px;">{{__('web.phone_number')}}</h2>
                                     </div>
                                     <a href="https://wa.me/{{str_replace(['+','-','(', ')',' '], '', $data['hotline'])}}">{{$data['hotline']}}</a>
                                     @if ($data['hotline2'])                                    
@@ -114,7 +114,7 @@
                                 </div>
                                 <div class="feature-content">
                                     <div class="feature-title">
-                                        <h5 class="mb-2">{{__('web.email_address')}}</h5>
+                                        <h2 class="mb-2" style="    font-size: 22px;">{{__('web.email_address')}}</h2>
                                     </div>
                                     <a href="mailto:{{$data['email']}}">{{$data['email']}}</a>
                                     @if ($data['email2'])

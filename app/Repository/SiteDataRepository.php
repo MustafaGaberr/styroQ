@@ -47,7 +47,14 @@ class SiteDataRepository implements SiteDataRepositoryInterface {
             if ($siteData->value_en) {
                 Storage::disk('public')->delete('images/site/'.$siteData->value_en);
             }
+        }elseif ($siteData->type == 'image') {
+            if ($siteData->value_en) {
+                Storage::disk('public')->delete('images/site/'.$siteData->value_en);
+            }
+            $data['value_en'] = null;
+            $data['value_ar'] = null;
         }
+
         return $siteData->update($data);
     }
     

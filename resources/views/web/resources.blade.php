@@ -38,7 +38,7 @@
                     <div class="offset-md-2 col-md-8">
                         <div class="title-wrap text-center">
                             <div class="section-title">
-                                <h2 class="title mb-0">We Are <span class="theme-color">Experts</span></h2>	
+                                <h2 class="title mb-0"><span class="theme-color">{{$data['resources_title']}}</span></h2>	
                             </div>										
                         </div>
                     </div>
@@ -64,7 +64,7 @@
                                     @else
                                     <img class="card-img-top mt-2" src="{{asset('web_assets/images/jpg.png')}}" style="width: 50px;" alt="Jpg image">
                                     @endif
-                                    <h4 class="text-center mb-0">{{$resource->name}}</h4>
+                                    <h3 class="text-center mb-0">{{$resource->name}}</h4>
                                     <div class="row px-3 my-2">
                                         <div class="col-6 px-2">
                                             <a href="{{asset('storages/resources/'.$resource->path)}}" target="_blank" class="btn btn-info col-12">
@@ -78,7 +78,7 @@
                                         </div>
                                     </div>
                                 </div>
-                            </div>
+                            </div> 
                             <!-- .portfolio-overlay-wrap -->
                             @endforeach
                         </div>
