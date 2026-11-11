@@ -211,7 +211,6 @@ class MyFatoorahController extends Controller {
                 Mail::to($order->email)->send(new OrderSuccessMail($order,'customer'));
                 Mail::to("i.ibrahim@styroq.com")->send(new OrderSuccessMail($order,'admin'));
                 Mail::to("i.abbas@styroq.com")->send(new OrderSuccessMail($order,'admin'));
-                Mail::to("ahsan.qadir18@gmail.com")->send(new OrderSuccessMail($order,'admin'));
             //dd($order);
             // dd($mfSession->SessionId);
             
