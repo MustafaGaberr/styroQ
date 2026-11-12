@@ -170,7 +170,17 @@ class MyFatoorahController extends Controller {
         $request->validate([
             'fname' => 'required|string', 
             'lname' => 'required|string', 
-            'email' => 'required|email', 
+            'email' => [
+                'bail',
+                'required',
+                static function ($attribute, $value, $fail) use ($request) {
+                    if ($request->attributes->get('email_contains_line_break')
+                        || (is_string($value) && strpbrk($value, "\r\n") !== false)) {
+                        $fail(__('validation.email', ['attribute' => $attribute]));
+                    }
+                },
+                'email',
+            ],
             'phone' => 'required|string',
             'address_1' => 'required|string',
             'company' => 'nullable|string',
