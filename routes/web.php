@@ -194,7 +194,10 @@ Route::group(['as' => 'web.', 'prefix' => LaravelLocalization::setLocale(), 'mid
     Route::get('/shop', [ProductsController::class, 'index'])->name('shop');
     Route::get('/shop/{shop_product}', [ProductsController::class, 'show'])->name('shop.show');
 
-    Route::get('/th/orders/{order_id}', [ProductsController::class, 'showOrders'])->name('shop.showorder');
+    Route::get('/th/orders/{order_id}', [ProductsController::class, 'showOrders'])
+        ->middleware('auth:web')
+        ->whereNumber('order_id')
+        ->name('shop.showorder');
 
     Route::group(["middleware" => ["auth"]], function () {
         Route::resource('cart', CartsController::class);

@@ -35,7 +35,8 @@ class AuthController extends Controller
         $user = User::where('email', $request->email)->first();
         if (isset($user)&&Hash::check($request->password, $user->password)) {
             Auth::login($user);
-            return redirect()->route('web.shop');
+
+            return redirect($request->session()->pull('url.intended_receipt', route('web.shop')));
         }
         throw ValidationException::withMessages([
             'email' => ['Your email Or Password is wrong.'],

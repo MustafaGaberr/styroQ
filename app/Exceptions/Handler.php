@@ -38,6 +38,17 @@ class Handler extends ExceptionHandler
         'password_confirmation',
     ];
     
+    public function render($request, Throwable $exception)
+    {
+        $response = parent::render($request, $exception);
+
+        if ($request->routeIs('web.shop.showorder')) {
+            $response->headers->set('Cache-Control', 'private, no-store');
+        }
+
+        return $response;
+    }
+
     public function report(Throwable $exception)
     {
         if (!str_contains($exception->getMessage(), '.map')) {

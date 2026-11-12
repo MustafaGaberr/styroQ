@@ -15,7 +15,7 @@ class SocialController extends Controller
         return Socialite::driver($provider)->redirect();
     }
 
-    public function callback($provider)
+    public function callback(Request $request, $provider)
     {
         try {
             $socialUser = Socialite::driver($provider)->user();
@@ -38,7 +38,7 @@ class SocialController extends Controller
             }
             Auth::login($user);
 
-            return redirect()->route('web.shop');
+            return redirect($request->session()->pull('url.intended_receipt', route('web.shop')));
            
         } catch (\Exception $e) {
             return redirect('/login')->with('error', 'Something went wrong.');

@@ -71,14 +71,15 @@ class ProductsController extends Controller
 
     }
     
-    public function showOrders($order_id){
-        
-        $order = Order::with("details.product","shipping_method")->where("id","=",$order_id)->firstOrFail();
-        if(!$order){
-            //return redirect("/");
-        }
-        return view('web.shop.thankyou',compact('order'));
-       // dd($order);
+    public function showOrders(Request $request, $order_id)
+    {
+        $order = Order::with('details.product', 'shipping_method')
+            ->where('user_id', $request->user('web')->getAuthIdentifier())
+            ->findOrFail($order_id);
+
+        return response()->view('web.shop.thankyou', compact('order'), 200, [
+            'Cache-Control' => 'private, no-store',
+        ]);
     }
 
     public function addToCart(Request $request)

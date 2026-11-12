@@ -15,6 +15,11 @@ class Authenticate extends Middleware
     protected function redirectTo($request)
     {
         if (! $request->expectsJson()) {
+            if ($request->routeIs('web.shop.showorder')) {
+                $receipt = route('web.shop.showorder', ['order_id' => $request->route('order_id')], false);
+                $request->session()->put('url.intended_receipt', $receipt);
+            }
+
             return route('web.login.show');
         }
     }
