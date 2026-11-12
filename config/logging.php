@@ -19,6 +19,8 @@ return [
 
     'default' => env('LOG_CHANNEL', 'stack'),
 
+    'exception_locations' => env('LOG_EXCEPTION_LOCATIONS', true),
+
     /*
     |--------------------------------------------------------------------------
     | Deprecations Log Channel

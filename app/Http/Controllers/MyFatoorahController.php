@@ -58,6 +58,7 @@ class MyFatoorahController extends Controller {
 
             return redirect($payment['invoiceURL']);
         } catch (Exception $ex) {
+            report($ex);
             $exMessage = __('myfatoorah.' . $ex->getMessage());
             return response()->json(['IsSuccess' => 'false', 'Message' => $exMessage]);
         }
@@ -151,6 +152,7 @@ class MyFatoorahController extends Controller {
             //return redirect()->route('web.cart.index');
             // return view('web.shop.cart',compact('products','success_message'))->with('success_message', true);;
         } catch (Exception $ex) {
+            report($ex);
             $exMessage = __('myfatoorah.' . $ex->getMessage());
             $response  = ['IsSuccess' => 'false', 'Message' => $exMessage];
         }
@@ -273,6 +275,7 @@ class MyFatoorahController extends Controller {
 
             return response()->json($result);
         } catch (Exception $ex) {
+            report($ex);
             $exMessage = __('myfatoorah.' . $ex->getMessage());
             return response()->json(['IsSuccess' => false, 'Message' => $exMessage]);
         }
