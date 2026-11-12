@@ -3,8 +3,11 @@
 namespace App\Exceptions;
 
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Request;
+use Illuminate\Support\Str;
+use Psr\Log\LogLevel;
+use ReflectionClass;
 use Throwable;
 
 class Handler extends ExceptionHandler
@@ -51,30 +54,26 @@ class Handler extends ExceptionHandler
 
     public function report(Throwable $exception)
     {
-        if (!str_contains($exception->getMessage(), '.map')) {
-            Log::channel('json')->debug(json_encode([
-                "exception_type"=>get_class($exception),
-                'message' => $exception->getMessage(),
-                'userId' => auth()->user()?auth()->user()->id:null,
-                'ip' => Request::ip(),
-                'url' => Request::url(),
-                'input' => Request::all(),
-            ]));
+        $exception = $this->mapException($exception);
+        $request = $this->container->bound('request') ? $this->container->make('request') : null;
+        $route = $request?->route();
+        $method = $request?->getRealMethod();
+        $class = new ReflectionClass($exception);
+        $metadata = array_filter([
+            'exception_type' => $class->isAnonymous() ? get_parent_class($exception) : $class->getName(),
+            'http_method' => in_array($method, ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS', 'CONNECT', 'TRACE'], true)
+                ? $method : null,
+            'route_name' => $route?->getName(),
+            'route_action' => $route?->getActionName(),
+            'event_id' => (string) Str::uuid(),
+        ], fn ($value) => $value !== null);
+
+        // Skip Laravel's shared log context and never hand a raw exception to either logger.
+        Log::channel('json')->getLogger()->debug('Application exception', $metadata);
+
+        if ($this->shouldReport($exception)) {
+            $level = Arr::first($this->levels, fn ($level, $type) => $exception instanceof $type, LogLevel::ERROR);
+            Log::driver()->getLogger()->log($level, 'Application exception', $metadata);
         }
-        
-        parent::report($exception);
     }
-    
-    /**
-    * Register the exception handling callbacks for the application.
-    *
-    * @return void
-    */
-    public function register()
-    {
-        $this->reportable(function (Throwable $e) {
-            //
-        });
-    }
-    
 }
