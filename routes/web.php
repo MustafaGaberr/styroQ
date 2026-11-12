@@ -42,8 +42,8 @@ use App\Models\Shop\Product;
 |
 */
 
-Route::get('auth/{provider}', [SocialController::class, 'redirect']);
-Route::get('auth/{provider}/callback', [SocialController::class, 'callback']);
+Route::get('auth/google', [SocialController::class, 'redirect']);
+Route::get('auth/google/callback', [SocialController::class, 'callback']);
 
 Route::get('/facebook-feed.xml', [FeedController::class, 'facebookCatalog']);
 

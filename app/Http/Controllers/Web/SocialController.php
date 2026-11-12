@@ -2,47 +2,121 @@
 
 namespace App\Http\Controllers\Web;
 
-use Laravel\Socialite\Facades\Socialite;
-use App\Models\User;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use App\Models\User;
+use Exception;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\User as GoogleUser;
+use TypeError;
 
 class SocialController extends Controller
 {
-    public function redirect($provider)
+    public function redirect()
     {
-        return Socialite::driver($provider)->redirect();
+        return Socialite::driver('google')->redirect();
     }
 
-    public function callback(Request $request, $provider)
+    public function callback(Request $request)
     {
         try {
-            $socialUser = Socialite::driver($provider)->user();
+            $identity = Socialite::driver('google')->user();
+            $user = $identity instanceof GoogleUser
+                ? $this->resolveGoogleUser($identity, $request->user('web'))
+                : null;
+        } catch (Exception | TypeError) {
+            $user = null;
+        }
 
-            $user = User::where($provider.'_id', $socialUser->getId())
-            ->orWhere('email', $socialUser->getEmail())->first();
+        if (! $user) {
+            return redirect()->route('web.login.show')->withErrors([
+                'email' => 'Unable to sign in with Google. If you already have a StyroQ account, sign in with your password first.',
+            ]);
+        }
 
-            if ($user) {
-                $user->update([
-                    $provider.'_id' => $socialUser->getId(),
-                    'name' => $socialUser->getName(),
-                    'email' => $socialUser->getEmail(),
+        Auth::guard('web')->login($user);
+
+        return redirect($request->session()->pull('url.intended_receipt', route('web.shop')));
+    }
+
+    private function resolveGoogleUser(GoogleUser $identity, ?User $signedIn): ?User
+    {
+        $subject = $identity->getId();
+        if (! is_string($subject) || ! preg_match('/\A[!-~]{1,255}\z/', $subject)) {
+            return null;
+        }
+
+        $matches = User::where('google_id', $subject)->limit(2)->get();
+        if ($matches->isNotEmpty()) {
+            return $matches->count() === 1 && $matches->first()->google_id === $subject
+                ? $matches->first()
+                : null;
+        }
+
+        $email = $identity->getEmail();
+        $claims = $identity->getRaw();
+        if (($claims['email_verified'] ?? null) !== true || ! is_string($email)
+            || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return null;
+        }
+
+        return $this->linkOrRegister($subject, $email, $identity, $signedIn);
+    }
+
+    private function linkOrRegister(string $subject, string $email, GoogleUser $identity, ?User $signedIn): ?User
+    {
+        $connection = DB::connection();
+        // The recovered MySQL schema has no unique Google ID index.
+        $lock = $connection->getDriverName() === 'mysql' ? hash('sha256', 'styroq-google:'.$subject) : null;
+        $locked = false;
+
+        try {
+            return $connection->transaction(function () use ($connection, $lock, &$locked, $subject, $email, $identity, $signedIn) {
+                if ($lock !== null) {
+                    $result = $connection->selectOne('SELECT GET_LOCK(?, 5) AS acquired', [$lock], false);
+                    $locked = (int) $result->acquired === 1;
+                    if (! $locked) {
+                        return null;
+                    }
+                }
+
+                if (User::where('google_id', $subject)->exists()) {
+                    return null;
+                }
+
+                $user = User::where('email', $email)->lockForUpdate()->first();
+                if ($user) {
+                    // Password registration does not prove email ownership. Require the existing local session too.
+                    if (strcasecmp($user->email, $email) !== 0 || ! $user->is($signedIn)
+                        || ($user->google_id !== null && $user->google_id !== '')) {
+                        return null;
+                    }
+
+                    $user->update(['google_id' => $subject]);
+
+                    return $user;
+                }
+
+                $domain = $identity->getRaw()['hd'] ?? null;
+                if (! str_ends_with(strtolower($email), '@gmail.com')
+                    && (! is_string($domain) || ! filter_var($domain, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME))) {
+                    return null;
+                }
+
+                $name = $identity->getName();
+
+                return User::create([
+                    'name' => is_string($name) && trim($name) !== '' ? mb_substr($name, 0, 255) : $email,
+                    'email' => $email,
+                    'google_id' => $subject,
                 ]);
-            }else{
-                $user = User::create([
-                    'name' => $socialUser->getName(),
-                    'email' => $socialUser->getEmail(),
-                    $provider.'_id' => $socialUser->getId(),
-                ]);
+            });
+        } finally {
+            if ($locked) {
+                $connection->selectOne('SELECT RELEASE_LOCK(?)', [$lock], false);
             }
-            Auth::login($user);
-
-            return redirect($request->session()->pull('url.intended_receipt', route('web.shop')));
-           
-        } catch (\Exception $e) {
-            return redirect('/login')->with('error', 'Something went wrong.');
         }
     }
 }
-

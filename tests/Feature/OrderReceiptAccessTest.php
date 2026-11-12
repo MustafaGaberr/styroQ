@@ -107,10 +107,14 @@ class OrderReceiptAccessTest extends TestCase
         $this->post('/en/login', $this->credentials())->assertRedirect('/en/shop');
     }
 
-    public function test_google_sign_in_resumes_the_receipt_in_its_original_locale(): void
+    /**
+     * @dataProvider locales
+     */
+    public function test_google_sign_in_resumes_the_receipt_in_its_original_locale(string $locale): void
     {
-        $this->prepareOrder('ar');
-        $this->get('/ar'.self::RECEIPT)->assertRedirect('/ar/login');
+        $owner = $this->prepareOrder($locale);
+        $owner->update(['google_id' => 'fixture-google-id']);
+        $this->get('/'.$locale.self::RECEIPT)->assertRedirect('/'.$locale.'/login');
 
         $identity = (new SocialUser())->map([
             'id' => 'fixture-google-id',
@@ -121,8 +125,8 @@ class OrderReceiptAccessTest extends TestCase
         $provider->shouldReceive('user')->once()->andReturn($identity);
         Socialite::shouldReceive('driver')->once()->with('google')->andReturn($provider);
 
-        $this->get('/auth/google/callback')->assertRedirect('/ar'.self::RECEIPT);
-        $this->get('/ar'.self::RECEIPT)->assertOk()->assertSee(self::EMAIL);
+        $this->get('/auth/google/callback')->assertRedirect('/'.$locale.self::RECEIPT);
+        $this->get('/'.$locale.self::RECEIPT)->assertOk()->assertSee(self::EMAIL);
     }
 
     /**
