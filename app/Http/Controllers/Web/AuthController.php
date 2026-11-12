@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\ThrottleAuthentication;
 use App\Models\User;
 use App\Rules\NoEmailLineBreaks;
 use Illuminate\Http\Request;
@@ -36,6 +37,7 @@ class AuthController extends Controller
         $user = User::where('email', $request->email)->first();
         if (isset($user)&&Hash::check($request->password, $user->password)) {
             Auth::login($user);
+            $request->attributes->set(ThrottleAuthentication::AUTHENTICATED, true);
 
             return redirect($request->session()->pull('url.intended_receipt', route('web.shop')));
         }

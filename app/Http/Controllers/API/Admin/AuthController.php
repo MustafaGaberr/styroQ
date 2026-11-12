@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\API\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\ThrottleAuthentication;
 use App\Models\User;
 use Illuminate\Http\Request;
 use App\Repository\Facades\AuthFacade;
@@ -19,6 +20,8 @@ class AuthController extends Controller
         $request->validate(['email' => 'required|email','password' => 'required|min:6']);
         $success = AuthFacade::login($request->email,$request->password);
         if ($success) {
+            $request->attributes->set(ThrottleAuthentication::AUTHENTICATED, true);
+
             return response()->json(['success' => $success], $this->successStatus);
         }
         return response()->json(["error" => "Your email Or Password is wrong.."], 401);

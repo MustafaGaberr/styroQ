@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Web\BlogsController;
+use App\Http\Middleware\ThrottleAuthentication;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\API\Admin\{
     AuthController,
@@ -30,7 +31,9 @@ use App\Http\Controllers\API\Admin\Blog\PostsController as PostsController;
 | is assigned the "api" middleware group. Enjoy building your API!
 |
 */
-Route::post('login', [AuthController::class, 'login']);
+Route::post('login', [AuthController::class, 'login'])
+    ->withoutMiddleware('throttle:api')
+    ->middleware(ThrottleAuthentication::class.':admin');
 
 Route::group(["middleware" => ["auth:api"]], function () {
     Route::post('logout', [AuthController::class, 'logout']);

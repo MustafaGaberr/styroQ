@@ -15,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 use App\Http\Controllers\Web\SocialController;
+use App\Http\Middleware\ThrottleAuthentication;
 
 use App\Http\Controllers\Web\PostController;
 use App\Http\Controllers\Web\CategoryController;
@@ -155,7 +156,8 @@ Route::get('/merchant-feed.xml', function () {
 
 Route::group(['as' => 'web.', 'prefix' => LaravelLocalization::setLocale(), 'middleware' => ['localeSessionRedirect', 'localizationRedirect', 'localeViewPath']], function () {
     //login
-    Route::post('/login', [AuthController::class, 'login'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])
+        ->middleware(ThrottleAuthentication::class.':customer')->name('login');
     Route::get('/login', [AuthController::class, 'loginPage'])->name('login.show');
     Route::get('/register', [AuthController::class, 'registerPage'])->name('register.show');
     Route::post('/register', [AuthController::class, 'register'])->name('register');
@@ -165,7 +167,8 @@ Route::group(['as' => 'web.', 'prefix' => LaravelLocalization::setLocale(), 'mid
     
     // Forgot password request
     Route::get('forgot-password', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
-    Route::post('forgot-password', [ForgotPasswordController::class, 'sendResetLink'])->name('password.email');
+    Route::post('forgot-password', [ForgotPasswordController::class, 'sendResetLink'])
+        ->middleware(ThrottleAuthentication::class.':recovery')->name('password.email');
     
     // Reset password form
     Route::get('reset-password/{token}', [ResetPasswordController::class, 'showResetForm'])->name('password.reset');

@@ -20,8 +20,8 @@ class ForgotPasswordController extends Controller
             'email' => ['bail', 'required', new NoEmailLineBreaks($request), 'email'],
         ]);
 
-        $status = Password::sendResetLink($request->only('email'));
-        
-        return $status === Password::RESET_LINK_SENT ? back()->with(['status' => __($status)]) : back()->withErrors(['email' => __($status)]);
+        Password::sendResetLink($request->only('email'));
+
+        return back()->with('status', __('passwords.sent'));
     }
 }
