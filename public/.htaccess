@@ -1,3 +1,18 @@
+# Deny private files even when they exist and bypass the front controller.
+<FilesMatch "(?i)^(?:\..*|artisan|composer\.(?:json|lock)|package(?:-lock)?\.json|phpunit\.xml(?:\.dist)?|vite\.config\.[^.]+|wp-config(?:-sample)?\.php(?:\..*)?|(?:auth|credentials|google-credentials|.*service[-_]account.*|.*firebase-adminsdk.*)\.json|error_log(?:\..*)?|.+\.(?:log|sql|sqlite3?|db|dump|bak|backup|old|orig|zip|tar|gz|tgz|bz2|xz|7z|rar|key|pem|p12|pfx)(?:\.gz)?)$">
+    Require all denied
+</FilesMatch>
+
+# Keep dot directories private while allowing certificate validation.
+<If "%{REQUEST_URI} =~ m#(?i)(?:^|/)\.(?!well-known(?:/|$))#">
+    Require all denied
+</If>
+
+# Match handler extensions in any filename segment, including double extensions.
+<If "%{REQUEST_URI} =~ m#(?i)^/(?:public/)?(?:storages?|uploads|assets/images/(?:categories|products)|web_assets/(?:files|images/(?:products|product_categories|services))|blog/wp-content/uploads)/.*\.(?:php[0-9]*|phps|pht(?:ml)?|phar|cgi|fcgi|pl|py|asp[x]?|jsp|shtml?|shtm|stm)(?:[./;]|$)#">
+    Require all denied
+</If>
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes
