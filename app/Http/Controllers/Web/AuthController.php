@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Rules\NoEmailLineBreaks;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\{DB,Hash,Auth};
 use Illuminate\Validation\ValidationException;
@@ -28,7 +29,7 @@ class AuthController extends Controller
     { 
         
         $request->validate([
-            'email' =>'required|email',
+            'email' => ['bail', 'required', new NoEmailLineBreaks($request), 'email'],
             'password' => 'required|string|min:8',
         ]);
 
@@ -56,7 +57,7 @@ class AuthController extends Controller
     public function register(Request $request)
     {
         $request->validate([
-            'email' =>'required|email|unique:users,email',
+            'email' => ['bail', 'required', new NoEmailLineBreaks($request), 'email', 'unique:users,email'],
             'name' => 'required|string|max:255',
             'password' => 'required|string|min:8|confirmed',
         ]);

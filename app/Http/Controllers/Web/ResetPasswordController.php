@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Rules\NoEmailLineBreaks;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Hash;
@@ -25,7 +26,7 @@ class ResetPasswordController extends Controller
     {
         $request->validate([
             'token'    => 'required',
-            'email'    => 'required|email',
+            'email'    => ['bail', 'required', new NoEmailLineBreaks($request), 'email'],
             'password' => 'required|min:8|confirmed',
         ]);
 
