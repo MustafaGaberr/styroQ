@@ -41,9 +41,10 @@ return [
             'provider' => 'users',
         ],
         'api' => [
-            'driver' => 'passport',
+            'driver' => 'admin-passport',
             'provider' => 'admins',
-            'hash' => false,
+            'client_id' => env('PASSPORT_ADMIN_CLIENT_ID'),
+            'client_secret' => env('PASSPORT_ADMIN_CLIENT_SECRET'),
         ],
     ],
     

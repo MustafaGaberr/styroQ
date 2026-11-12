@@ -2,9 +2,19 @@
 
 namespace App\Providers;
 
+use App\Auth\AdminClientRepository;
+use App\Auth\AdminTokenGuard;
+use App\Auth\CustomerTokenRepository;
+use App\Auth\PublicOAuthClientRepository;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
-use Illuminate\Support\Facades\Gate;
-use Laravel\Passport\Passport;
+use Illuminate\Support\Facades\Auth;
+use Laravel\Passport\Bridge\ClientRepository as OAuthClientRepository;
+use Laravel\Passport\ClientRepository;
+use Laravel\Passport\Http\Controllers\AuthorizedAccessTokenController;
+use Laravel\Passport\Http\Controllers\PersonalAccessTokenController;
+use Laravel\Passport\PassportUserProvider;
+use Laravel\Passport\TokenRepository;
+use League\OAuth2\Server\ResourceServer;
 
 class AuthServiceProvider extends ServiceProvider
 {
@@ -17,6 +27,17 @@ class AuthServiceProvider extends ServiceProvider
         'App\Models\Model' => 'App\Policies\ModelPolicy',
     ];
 
+    public function register()
+    {
+        $this->app->when(OAuthClientRepository::class)
+            ->needs(ClientRepository::class)
+            ->give(PublicOAuthClientRepository::class);
+
+        $this->app->when([AuthorizedAccessTokenController::class, PersonalAccessTokenController::class])
+            ->needs(TokenRepository::class)
+            ->give(CustomerTokenRepository::class);
+    }
+
     /**
      * Register any authentication / authorization services.
      *
@@ -24,6 +45,21 @@ class AuthServiceProvider extends ServiceProvider
      */
     public function boot()
     {
+        Auth::extend('admin-passport', function ($app, $name, array $config) {
+            $provider = new PassportUserProvider(Auth::createUserProvider($config['provider']), $config['provider']);
+            $guard = new AdminTokenGuard(
+                $app->make(ResourceServer::class),
+                $provider,
+                $app->make(TokenRepository::class),
+                $app->make(AdminClientRepository::class),
+                $app['encrypter'],
+                $app['request']
+            );
+            $app->refresh('request', $guard, 'setRequest');
+
+            return $guard;
+        });
+
         // $this->registerPolicies();
         // Passport::tokensCan([
         //     'admin' => 'Admin Console',

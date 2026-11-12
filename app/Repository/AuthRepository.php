@@ -2,6 +2,7 @@
 
 namespace App\Repository;
 
+use App\Auth\AdminTokenIssuer;
 use App\Models\Admin;
 use App\Repository\Interfaces\AuthRepositoryInterface;
 use Illuminate\Database\Eloquent\Model;
@@ -29,7 +30,7 @@ class AuthRepository implements AuthRepositoryInterface
       $auth_user = $this->model->where('email',$email)->first();
       if(isset($auth_user)&&Hash::check($password, $auth_user->password)){
          // $auth_user->tokens()->delete();
-         $tokenResult = $auth_user->createToken('App');
+         $tokenResult = app(AdminTokenIssuer::class)->issue($auth_user);
          $success['token'] =  $tokenResult->accessToken;
          $success['user'] =  $auth_user;
          return $success;
