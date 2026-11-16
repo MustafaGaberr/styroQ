@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers\API\Admin;
 
+use App\Exports\ContactMessagesExport;
 use App\Http\Controllers\Controller;
 use App\Repository\Facades\ContactUsFacade;
-use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
-use Spatie\SimpleExcel\SimpleExcelWriter;
+use Maatwebsite\Excel\Excel as ExcelFormat;
+use Maatwebsite\Excel\Facades\Excel;
+use PhpOffice\PhpSpreadsheet\Cell\Cell;
 
 class PublicController extends Controller
 {
@@ -25,29 +26,20 @@ class PublicController extends Controller
         return response()->json(['success' => $success], $this->successStatus);
     }
 
-    public function exportMessages(Request $request)
-    { 
-        $writer = SimpleExcelWriter::streamDownload('data.xlsx','',
-        function ($writer) {
-            $options = $writer->getOptions();
-            $options->DEFAULT_COLUMN_WIDTH=25; // set default width
-            $options->DEFAULT_ROW_HEIGHT=15; // set default height
-            
-        })->addHeader(['Name','Phone','Email','Time (GMT)','Message']);
-        
-        $messages=DB::table('contact_us')->latest()->get();
-        // dd($messages);
-        foreach ($messages as $key => $message) {
-            $writer->addRow([
-                $message->name,
-                $message->phone,
-                $message->email,
-                Carbon::create($message->created_at)->format('Y-m-d h:i A'),
-                $message->message,
+    public function exportMessages()
+    {
+        $excel = Excel::getFacadeRoot();
+        $previousBinder = Cell::getValueBinder();
+
+        try {
+            return $excel->download(new ContactMessagesExport(), 'data.xlsx', ExcelFormat::XLSX, [
+                'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'Cache-Control' => 'private, no-store',
             ]);
+        } finally {
+            // Laravel Excel installs the custom binder globally while it writes the workbook.
+            Cell::setValueBinder($previousBinder);
         }
-        return $writer->toBrowser(); 
-       
     }
     
 }
