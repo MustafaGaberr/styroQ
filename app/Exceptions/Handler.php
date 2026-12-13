@@ -48,6 +48,7 @@ class Handler extends ExceptionHandler
         'current_password',
         'password',
         'password_confirmation',
+        'token',
     ];
     
     public function render($request, Throwable $exception)

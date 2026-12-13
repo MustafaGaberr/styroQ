@@ -29,9 +29,9 @@
         </h1>
         <div style="color:#000"> 
          @if(app()->getLocale() == 'en') 
-          {!! $post->body_en !!}  
+          {!! \App\Support\StorefrontHtml::clean($post->body_en) !!}
          @else  
-          {!! $post->body !!} 
+          {!! \App\Support\StorefrontHtml::clean($post->body) !!}
          @endif
         </div>
       </article>

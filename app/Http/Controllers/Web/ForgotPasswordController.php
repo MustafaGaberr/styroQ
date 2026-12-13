@@ -17,7 +17,7 @@ class ForgotPasswordController extends Controller
     public function sendResetLink(Request $request)
     {
         $request->validate([
-            'email' => ['bail', 'required', new NoEmailLineBreaks($request), 'email'],
+            'email' => ['bail', 'required', 'string', 'max:254', new NoEmailLineBreaks($request), 'email'],
         ]);
 
         Password::sendResetLink($request->only('email'));

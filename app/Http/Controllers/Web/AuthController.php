@@ -31,7 +31,7 @@ class AuthController extends Controller
     { 
         
         $request->validate([
-            'email' => ['bail', 'required', new NoEmailLineBreaks($request), 'email'],
+            'email' => ['bail', 'required', 'string', 'max:254', new NoEmailLineBreaks($request), 'email'],
             'password' => 'required|string|min:8',
         ]);
 
@@ -60,7 +60,7 @@ class AuthController extends Controller
     public function register(Request $request)
     {
         $request->validate([
-            'email' => ['bail', 'required', new NoEmailLineBreaks($request), 'email', 'unique:users,email'],
+            'email' => ['bail', 'required', 'string', 'max:254', new NoEmailLineBreaks($request), 'email', 'unique:users,email'],
             'name' => 'required|string|max:255',
             'password' => 'required|string|min:8|confirmed',
         ]);

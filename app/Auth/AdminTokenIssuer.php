@@ -3,6 +3,7 @@
 namespace App\Auth;
 
 use App\Models\Admin;
+use DateInterval;
 use Laravel\Passport\Bridge\AccessTokenRepository;
 use Laravel\Passport\Bridge\ClientRepository;
 use Laravel\Passport\Bridge\ScopeRepository;
@@ -36,7 +37,8 @@ class AdminTokenIssuer
             $privateKey,
             app('encrypter')->getKey()
         );
-        $server->enableGrantType(new PersonalAccessGrant(), Passport::personalAccessTokensExpireIn());
+        $ttl = max(1, min(24, (int) config('auth.admin_token_hours', 8)));
+        $server->enableGrantType(new PersonalAccessGrant(), new DateInterval('PT'.$ttl.'H'));
 
         $factory = new PersonalAccessTokenFactory($server, $this->clients, app(TokenRepository::class), app(Parser::class));
 

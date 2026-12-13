@@ -17,7 +17,7 @@ class AuthController extends Controller
     
     public function login(Request $request)
     { 
-        $request->validate(['email' => 'required|email','password' => 'required|min:6']);
+        $request->validate(['email' => ['bail', 'required', 'string', 'max:254', new \App\Rules\NoEmailLineBreaks($request), 'email'],'password' => 'required|min:6']);
         $success = AuthFacade::login($request->email,$request->password);
         if ($success) {
             $request->attributes->set(ThrottleAuthentication::AUTHENTICATED, true);

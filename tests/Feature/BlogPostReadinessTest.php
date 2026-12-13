@@ -169,6 +169,19 @@ class BlogPostReadinessTest extends TestCase
         $this->assertDatabaseCount('posts', 0);
     }
 
+    public function test_legacy_rich_text_keeps_formatting_and_strips_active_content(): void
+    {
+        $html = \App\Support\StorefrontHtml::clean(
+            '<p dir="rtl"><strong>نص تجريبي</strong><a href="https://example.invalid">link</a></p>'
+            .'<img src="/public.png" onerror="fixture()"><a href="javascript:fixture()">bad</a>'
+        );
+
+        $this->assertStringContainsString('<strong>نص تجريبي</strong>', $html);
+        $this->assertStringContainsString('href="https://example.invalid"', $html);
+        $this->assertStringNotContainsString('onerror', $html);
+        $this->assertStringNotContainsString('javascript:', $html);
+    }
+
     private function asWriter(int $id): void
     {
         // This suite exercises blog behavior behind the API guard; the MySQL suite issues real Passport tokens.

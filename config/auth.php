@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'admin_token_hours' => env('PASSPORT_ADMIN_TOKEN_HOURS', 8),
     
     /*
     |--------------------------------------------------------------------------

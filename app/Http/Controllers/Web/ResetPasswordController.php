@@ -29,7 +29,7 @@ class ResetPasswordController extends Controller
     {
         $request->validate([
             'token'    => 'required',
-            'email'    => ['bail', 'required', new NoEmailLineBreaks($request), 'email'],
+            'email'    => ['bail', 'required', 'string', 'max:254', new NoEmailLineBreaks($request), 'email'],
             'password' => 'required|min:8|confirmed',
         ]);
 

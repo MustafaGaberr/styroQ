@@ -35,7 +35,7 @@
                         <img src="{{asset('web_assets/{{asset('storages/images/site/'.$data['header_image'])}}')}}" title="{{$data['home_title_'.$i]}}}" alt="" class="rev-slidebg tp-rs-img rs-lazyload" data-lazyload="{{asset('storages/images/site/'.$data['header_image'])}}" data-no-retina>
                         <rs-bgvideo data-video="w:100%;h:100%;nse:false;l:true;ptimer:true;vfc:true;" data-videowebm="http://themes.styroq.com/metal/wp-content/uploads/2016/01/fire_works.webm"></rs-bgvideo>
                         <h1 id="{{'slider-2-slide-6-layer-'.$i}}" class="rs-layer" data-type="text" data-rsp_ch="on" data-xy="x:c;y:m;yo:-4px,-3px,18px,14px;" data-text="w:normal;s:45,37,28,17;l:45,37,28,17;fw:700;" data-frame_999="o:0;st:w;" style="z-index:6;font-family:'Oswald';">
-                            <div>{!!$data['home_title_'.$i]!!}</div> 
+                            <div>{!! \App\Support\StorefrontHtml::clean($data['home_title_'.$i]) !!}</div>
                         </h1>
                     </rs-slide>
                     @endfor 
@@ -43,7 +43,7 @@
                         <img src="{{asset('web_assets/{{asset('storages/images/site/'.$data['header_image'])}}')}}" title="{{$data['home_title_1']}}}" alt="" class="rev-slidebg tp-rs-img rs-lazyload" data-lazyload="{{asset('storages/images/site/'.$data['header_image'])}}" data-no-retina>
                         <rs-bgvideo data-video="w:100%;h:100%;nse:false;l:true;ptimer:true;vfc:true;" data-videowebm="http://themes.styroq.com/metal/wp-content/uploads/2016/01/fire_works.webm"></rs-bgvideo>
                         <h1 id="slider-2-slide-6-layer-7" class="rs-layer" data-type="text" data-rsp_ch="on" data-xy="x:c;y:m;yo:-4px,-3px,18px,14px;" data-text="w:normal;s:45,37,28,17;l:45,37,28,17;fw:700;" data-frame_999="o:0;st:w;" style="z-index:6;font-family:'Oswald';">
-                            <div>{!!$data['home_title_1']!!}</div> 
+                            <div>{!! \App\Support\StorefrontHtml::clean($data['home_title_1']) !!}</div>
                         </h1>
                     </rs-slide>
                     <rs-slide style="position: absolute;" data-key="rs-57" data-title="Slide" data-thumb="{{asset('storages/images/site/'.$data['header_image'])}}" data-duration="8970" data-anim="ms:600;" data-in="o:0;" data-out="a:false;">
@@ -53,7 +53,7 @@
                         data-videowebm="http://themes.styroq.com/metal/wp-content/uploads/2016/01/fire_works.webm"
                         ></rs-bgvideo>
                         <h1 id="slider-2-slide-6-layer-6" class="rs-layer" data-type="text" data-rsp_ch="on" data-xy="x:c;y:m;yo:-4px,-3px,18px,14px;" data-text="w:normal;s:45,37,28,17;l:45,37,28,17;fw:700;" data-frame_999="o:0;st:w;" style="z-index:6;font-family:'Oswald';">
-                            <div>{!!$data['home_title_2']!!}</div> 
+                            <div>{!! \App\Support\StorefrontHtml::clean($data['home_title_2']) !!}</div>
                         </h1>
                     </rs-slide>
                     <rs-slide style="position: absolute;" data-key="rs-57" data-title="Slide" data-thumb="{{asset('storages/images/site/'.$data['header_image'])}}" data-duration="8970" data-anim="ms:600;" data-in="o:0;" data-out="a:false;">
@@ -63,7 +63,7 @@
                         data-videowebm="http://themes.styroq.com/metal/wp-content/uploads/2016/01/fire_works.webm"
                         ></rs-bgvideo>
                         <h1 id="slider-2-slide-6-layer-5" class="rs-layer" data-type="text" data-rsp_ch="on" data-xy="x:c;y:m;yo:-4px,-3px,18px,14px;" data-text="w:normal;s:45,37,28,17;l:45,37,28,17;fw:700;" data-frame_999="o:0;st:w;" style="z-index:6;font-family:'Oswald';">
-                            <div>{!!$data['home_title_3']!!}</div> 
+                            <div>{!! \App\Support\StorefrontHtml::clean($data['home_title_3']) !!}</div>
                         </h1>
                     </rs-slide>
                 </rs-slides>
@@ -185,7 +185,7 @@
                                 <span class="border-bottom"></span>
                             </div>
                             <div class="ql-snow ql-editor">
-                                {!!$data['about_us_description']!!}
+                                {!! \App\Support\StorefrontHtml::clean($data['about_us_description']) !!}
                             </div>
                         </div>
                         
