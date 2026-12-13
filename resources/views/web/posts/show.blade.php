@@ -21,7 +21,9 @@
       </nav>
 
       <article class="prose lg:prose-lg max-w-none" >
-        <img src="{{ \Str::startsWith($post->image, 'http') ? $post->image : asset('storages/' . $post->image) }}" class="img-fluid mb-3"/>
+        @if($imageUrl = $post->image_url)
+        <img src="{{ $imageUrl }}" class="img-fluid mb-3"/>
+        @endif
         <h1 class="mb-3">
             @if(app()->getLocale() == 'en')  {{  $post->title_en }}  @else  {{  $post->title }} @endif
         </h1>

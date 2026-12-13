@@ -18,7 +18,7 @@ class ProductImagesController extends Controller
     public function store(Request $request)
     { 
         $request->validate([
-            'file' => 'required|mimes:jpeg,png,jpg,gif,svg,pdf',
+            'file' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:10240',
             'product_id' => 'required|exists:products,id',
             'description_en' => 'nullable|string',
             'description_ar' => 'nullable|string',
@@ -26,7 +26,8 @@ class ProductImagesController extends Controller
             'link_en' => 'nullable|string',
         ]);
 
-        $filePath = $request->file->store('images/products/'.$request->product_id, 'public');
+        $filePath = $request->file('file')->store('images/products/'.$request->product_id, 'public');
+        abort_if($filePath === false, 503);
        
         $productImage = ProductImage::create([
             'description_en' => $request->description_en,
@@ -42,33 +43,39 @@ class ProductImagesController extends Controller
     public function update(Request $request, ProductImage $productImage)
     { 
         $request->validate([
-            'file' => 'nullable|mimes:jpeg,png,jpg,gif,svg,pdf',
+            'file' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:10240',
             'description_en' => 'nullable|string',
             'description_ar' => 'nullable|string',
             'link' => 'nullable|string',
             'link_en' => 'nullable|string',
         ]);
 
-        if ($request->file) {
-            $filePath = $request->file->store('images/products/'.$request->product_id, 'public');
-            Storage::disk('public')->delete("images/products/$productImage->product_id/$productImage->image");
-
+        $filePath = null;
+        $previous = $productImage->image;
+        if ($request->hasFile('file')) {
+            $filePath = $request->file('file')->store('images/products/'.$productImage->product_id, 'public');
+            abort_if($filePath === false, 503);
         }
 
         $productImage->update([
             'description_en' => $request->description_en,
             'description_ar' => $request->description_ar,
-            'image' => $filePath??$productImage->image,
+            'image' => $filePath === null ? $previous : basename($filePath),
             'link' => $request->link,
             'link_en' => $request->link_en,
         ]);
+
+        if ($filePath !== null && $previous) {
+            Storage::disk('public')->delete('images/products/'.$productImage->product_id.'/'.basename($previous));
+        }
 
         return response()->json(['success' => true], $this->successStatus);
     }
     
     public function destroy(Request $request, ProductImage $productImage)
     { 
-        Storage::disk('public')->delete("images/products/$productImage->product_id/$productImage->image");
+        $name = basename($productImage->image);
+        Storage::disk('public')->delete('images/products/'.$productImage->product_id.'/'.$name);
 
         $success=$productImage->delete();
         return response()->json(['success' => $success],200);

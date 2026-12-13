@@ -9,7 +9,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\Facades\Image;
-use Illuminate\Support\Str;
 class ProductImagesController extends Controller
 {
     
@@ -18,12 +17,12 @@ class ProductImagesController extends Controller
     public function store(Request $request)
     { 
         $request->validate([
-            'file' => 'required|mimes:jpeg,png,jpg,gif,svg,pdf',
+            'file' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:10240',
             'product_id' => 'required|exists:shop_products,id',
         ]);
 
-        $fileName = Str::uuid() . '.' . $request->file->getClientOriginalExtension();
-        $filePath = $request->file->storeAs('images/shop_products', $fileName, 'public');
+        $filePath = $request->file('file')->store('images/shop_products', 'public');
+        abort_if($filePath === false, 503);
 
         $productImage = DB::table('shop_product_images')->insert([
             'product_id'=> $request->product_id,
@@ -38,7 +37,8 @@ class ProductImagesController extends Controller
         $product_image = DB::table('shop_product_images')->where('id',$product_image_id)->first();
         if (!$product_image) { abort(404); }
         
-        Storage::disk('public')->delete("images/shop_products/$product_image->image");
+        $name = basename($product_image->image);
+        Storage::disk('public')->delete('images/shop_products/'.$name);
         
         $success = DB::table('shop_product_images')->where('id',$product_image_id)->delete();
         return response()->json(['success' => $success],200);

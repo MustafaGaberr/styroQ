@@ -5,9 +5,7 @@ namespace App\Http\Controllers\API\Admin\Blog;
 use App\Http\Controllers\Controller;
 use App\Models\Post;
 use App\Models\PostCategory;
-use App\Repository\Facades\ShopCategoryFacade as CategoryFacade;
 use Illuminate\Http\Request;
-use Exception;
 
 class PostsController extends Controller
 {
@@ -41,124 +39,87 @@ class PostsController extends Controller
 
     public function store(Request $request)
     {
-        try {
-        //$request->filter??[]
         $data = $request->validate([
-            'title' => 'required',
+            'title' => 'required|string',
             'title_en' => 'required|string',
-            //'body' => 'required',
-            //'body_en' => 'required',
-            'image' => 'nullable',
+            'body' => 'required|string',
+            'body_en' => 'nullable|string',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,gif,webp,bmp|max:10240',
             'category_id' => 'required|exists:post_categories,id',
-            //'slug' => 'nullable|string|unique:posts,slug',
-            //'meta_title' => 'nullable',
-            //'meta_description' => 'nullable',
-            //'meta_keyword' => 'nullable',
-            //'meta_title_en' => 'nullable',
-            //'meta_description_en' => 'nullable',
-            //'excerpt' => 'required',
-            //'excerpt_en' => 'required',
-            //'status' => 'required|in:draft,published',
-            //'canonical_url' => 'nullable',
-            //'author_id' => 'nullable|exists:users,id',
+            'status' => 'nullable|in:draft,published',
+            'author_id' => 'nullable|integer|exists:users,id',
         ]);
 
-        $slug = $this->setSlug($request->title_en);
-        $meta_title_en = $request->meta_title_en;
-        $meta_title = $request->meta_title;
-        $meta_description_en = $request->excerpt_en;
-        $meta_description = $request->excerpt;
-
-        $data = [
-            'title' => $request->title,
-            'title_en' => $request->title_en,
-            'body' => $request->body,
-            'body_en' => $request->body_en,
-            'category_id' => $request->category_id,
+        $status = $data['status'] ?? 'draft';
+        $post = Post::create(array_merge($data, [
+            'slug' => $this->setSlug($data['title_en']),
             'excerpt' => $request->excerpt,
             'excerpt_en' => $request->excerpt_en,
-            'status' => $request->status,
-            'author_id' => auth()->id(),
-            'meta_title' => $meta_title,
-            'meta_title_en' => $meta_title_en,
-            'meta_description' => $meta_description,
-            'meta_description_en' => $meta_description_en,
-            'slug' => $slug,
-            'image' => $request->file('image') ? $request->image->store('images/blogs', 'public') : null,
-            'published_at' => $request->status == 'published' ? now() : null,
-        ];
+            'status' => $status,
+            // The API guard authorizes the writer. A post author, when supplied, is a storefront user.
+            'author_id' => $data['author_id'] ?? null,
+            'meta_title' => $request->meta_title,
+            'meta_title_en' => $request->meta_title_en,
+            'meta_description' => $request->excerpt,
+            'meta_description_en' => $request->excerpt_en,
+            'image' => $this->storeImage($request) ?? '',
+            'published_at' => $status === 'published' ? now() : null,
+        ]));
 
-        //dd($data);
-        $category = Post::create($data);
-
-        return response()->json(['success' => $category], 200);
-        
-        } catch (Exception $ex) {
-            return response()->json(['success' => json_encode($ex)], 400);
-        }
+        return response()->json(['success' => $post], 200);
     }
 
     public function update(Request $request, $id)
     {
-        try {
-            
-            //$request->filter??[]
-            $data = $request->validate([
-                'title' => 'required',
-                'title_en' => 'required',
-                'body' => 'required',
-                'body_en' => 'required',
-                'image' => 'nullable',
-                'category_id' => 'required|exists:post_categories,id',
-                'meta_title' => 'nullable',
-                'meta_description' => 'nullable',
-                'meta_keyword' => 'nullable',
-                'meta_title_en' => 'nullable',
-                'meta_description_en' => 'nullable',
-                'slug' => 'nullable',
-                'excerpt' => 'required',
-                'excerpt_en' => 'required',
-                'status' => 'nullable|in:draft,published',
-                'canonical_url' => 'nullable',
-                'author_id' => 'nullable|exists:users,id',
-            ]);
+        $data = $request->validate([
+            'title' => 'required',
+            'title_en' => 'required',
+            'body' => 'required',
+            'body_en' => 'nullable|string',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,gif,webp,bmp|max:10240',
+            'category_id' => 'required|exists:post_categories,id',
+            'meta_title' => 'nullable',
+            'meta_description' => 'nullable',
+            'meta_keyword' => 'nullable',
+            'meta_title_en' => 'nullable',
+            'meta_description_en' => 'nullable',
+            'slug' => 'nullable',
+            'excerpt' => 'nullable|string',
+            'excerpt_en' => 'nullable|string',
+            'status' => 'nullable|in:draft,published',
+            'canonical_url' => 'nullable',
+            'author_id' => 'nullable|integer|exists:users,id',
+        ]);
 
-            $post = Post::findOrFail($id);
-            $url_new = $post->image;
-
-            if ($request->file('image')) {
-                $url_new = $request->image->store('images/blogs', 'public');
-                //dd($url_new);
-            }
-
-            $slug = $post->slug;
-            if ($post->title_en != $request->title_en) {
-                $slug = $this->setSlug($request->title_en);
-            }
-
-            $meta_title_en = $request->title_en;
-            $meta_title = $request->title;
-            $meta_description_en = $request->excerpt_en;
-            $meta_description = $request->excerpt;
-
-            $data = array_merge($data, [
-                'author_id' => auth()->id(),
-                'meta_title' => $meta_title,
-                'meta_title_en' => $meta_title_en,
-                'meta_description' => $meta_description,
-                'meta_description_en' => $meta_description_en,
-                'image' => $url_new,
-                'slug' => $slug,
-                'published_at' => $request->status == 'published' ? now() : null,
-            ]);
-            //dd($data);
-            $category = Post::where("id", "=", $id)->update($data);
-            
-            return response()->json(['success' => $category], 200);
-            
-        } catch (Exception $ex) {
-            return response()->json(['success' => json_encode($ex)], 400);
+        $post = Post::findOrFail($id);
+        if (array_key_exists('excerpt_en', $data)) {
+            $data['meta_description_en'] = $data['excerpt_en'];
         }
+        if (array_key_exists('excerpt', $data)) {
+            $data['meta_description'] = $data['excerpt'];
+        }
+        $data = array_merge($data, [
+            'meta_title' => $request->title,
+            'meta_title_en' => $request->title_en,
+            'image' => $this->storeImage($request) ?? ($post->image ?? ''),
+            'slug' => $post->title_en !== $request->title_en ? $this->setSlug($request->title_en) : $post->slug,
+            'published_at' => $data['status'] === 'published' ? ($post->published_at ?? now()) : null,
+        ]);
+
+        return response()->json(['success' => Post::whereKey($post->id)->update($data)], 200);
+    }
+
+    private function storeImage(Request $request): ?string
+    {
+        $image = $request->file('image');
+        if ($image === null) {
+            return null;
+        }
+
+        $path = $image->store('images/blogs', 'public');
+        abort_if($path === false, 503, 'The blog image could not be saved.');
+
+        return $path;
     }
 
     public function deleteCat(Request $request, $id)

@@ -162,7 +162,7 @@ export default {
             $('#productModal').modal('show');
         },
         update(){
-            this.form.put("blogs_posts_update/"+this.form.id).then(({data}) => {
+            this.form.post("blogs_posts_update/"+this.form.id).then(({data}) => {
                 this.$swal.fire(this.$t('public.done'), "Blog has been update successfully", 'success');
                 this.fetchData();
                 $('#productModal').modal('hide');

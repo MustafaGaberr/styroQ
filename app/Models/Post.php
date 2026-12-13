@@ -63,6 +63,23 @@ class Post extends Model
         return $this->meta_description;
     }
 
+    public function getImageUrlAttribute(): ?string
+    {
+        $image = trim($this->image ?? '');
+
+        if (filter_var($image, FILTER_VALIDATE_URL)
+            && in_array(strtolower(parse_url($image, PHP_URL_SCHEME) ?? ''), ['http', 'https'], true)) {
+            return $image;
+        }
+
+        if ($image === '' || preg_match('~(?:^|/)\.{1,2}(?:/|$)|[\\\\:%?#\x00-\x1f]~', $image)
+            || ! \Illuminate\Support\Facades\Storage::disk('public')->exists($image)) {
+            return null;
+        }
+
+        return asset('storages/'.$image);
+    }
+
     public function category(){ return $this->belongsTo(PostCategory::class,'category_id'); }
     public function tags(){ return $this->belongsToMany(Tag::class); }
     public function author(){ return $this->belongsTo(User::class,'author_id'); }
