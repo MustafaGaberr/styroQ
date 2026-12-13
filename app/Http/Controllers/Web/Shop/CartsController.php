@@ -42,7 +42,7 @@ class CartsController extends Controller
 
        // dd($request);
 
-        ShopCartFacade::create($request);
+        abort_unless(ShopCartFacade::create($request), 422);
 
         return response()->json([
             'status' => true,
@@ -54,7 +54,7 @@ class CartsController extends Controller
     { 
         // dd($request->all());
         $request->validate([
-            'products' => 'required|array',
+            'products' => 'required|array|max:100',
             'products.*.product_id' => 'required|exists:shop_products,id',
             'products.*.qty' => 'required|integer|min:1|max:2147483647',
         ]);

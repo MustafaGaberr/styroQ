@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'allow_legacy_payment_return' => env('MYFATOORAH_ALLOW_LEGACY_PAYMENT_RETURN', false),
     /**
      * API Token Key (string)
      * Accepted value:

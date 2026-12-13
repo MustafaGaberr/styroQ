@@ -12,9 +12,18 @@ class Order extends Model
     protected $table  = 'shop_orders';
     protected $guarded = [];
     protected $appends = ['total'];
+    protected $hidden = ['mf_session', 'mf_invoice_url'];
+    protected $casts = [
+        'payment_shipping' => 'decimal:3',
+        'payment_amount' => 'decimal:3',
+    ];
 
     public function getTotalAttribute()
     {
+        if ($this->payment_amount !== null) {
+            return (float) $this->payment_amount;
+        }
+
         $total = 0;
         foreach ($this->details as $detail) {
             $total += $detail->price * $detail->qty;

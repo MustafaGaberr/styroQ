@@ -158,6 +158,8 @@ class CheckoutEmailValidationTest extends TestCase
         DB::statement('CREATE TABLE shop_products (id INTEGER PRIMARY KEY, name_en TEXT, name_ar TEXT, image TEXT, price NUMERIC, discount NUMERIC)');
         DB::statement('CREATE TABLE shop_carts (id INTEGER PRIMARY KEY, user_id INTEGER, product_id INTEGER, qty INTEGER)');
         DB::statement('CREATE TABLE shop_orders (id INTEGER PRIMARY KEY, user_id INTEGER, country_id INTEGER, shipping_method_id INTEGER, status INTEGER DEFAULT 0, fname TEXT, lname TEXT, email TEXT, phone TEXT, address_1 TEXT, address_2 TEXT, company TEXT, city TEXT, postcode TEXT, notes TEXT, mf_session TEXT, created_at TEXT, updated_at TEXT)');
+        (require database_path('migrations/2026_12_13_120000_add_payment_snapshot_to_shop_orders.php'))->up();
+        config(['myfatoorah.allow_legacy_payment_return' => true]);
         DB::statement('CREATE TABLE shop_order_details (id INTEGER PRIMARY KEY, order_id INTEGER, product_id INTEGER, price NUMERIC, qty INTEGER)');
         DB::table('shop_countries')->insert(['id' => 1]);
         DB::table('shop_shipping_methods')->insert(['id' => 1, 'name_en' => 'Fixture Delivery', 'cost' => 2]);

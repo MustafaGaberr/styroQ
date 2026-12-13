@@ -13,6 +13,8 @@ use MyFatoorah\Library\API\Payment\MyFatoorahPaymentEmbedded;
 use MyFatoorah\Library\API\Payment\MyFatoorahPaymentStatus;
 use App\Mail\OrderSuccessMail;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Exception;
 
 class MyFatoorahController extends Controller {
@@ -43,100 +45,115 @@ class MyFatoorahController extends Controller {
      *
      * @return Response
      */
-    public function index() {
-        // dd(request()->all());
+    public function index(Request $request)
+    {
+        $sessionId = $request->query('sid');
+        $method = $request->query('pmid', '0');
+        abort_unless(is_string($sessionId) && $sessionId !== '' && strlen($sessionId) <= 255, 422);
+        abort_unless(is_string($method) && preg_match('/\\A[0-9]{1,9}\\z/', $method), 422);
+
+        $order = Order::with('details.product', 'shipping_method')->where('mf_session', $sessionId)->firstOrFail();
+        abort_unless((int) $order->status === 0 && $order->payment_amount !== null, 409);
+        if ($order->mf_invoice_url) {
+            return $this->redirectToInvoice($order->mf_invoice_url);
+        }
+
+        // The v2 create endpoint has no verified idempotency key. Never reissue after an ambiguous response.
+        $claimed = Order::whereKey($order->id)->where('status', 0)
+            ->whereNull('mf_invoice_started_at')->update(['mf_invoice_started_at' => now()]);
+        if (! $claimed) {
+            $order->refresh();
+            abort_unless((int) $order->status === 0 && $order->mf_invoice_url, 409);
+
+            return $this->redirectToInvoice($order->mf_invoice_url);
+        }
+
         try {
-            //For example: pmid=0 for MyFatoorah invoice or pmid=1 for Knet in test mode
-            $paymentId = request('pmid') ?: 0;
-            $sessionId = request()->query('sid');
-            if (! is_string($sessionId) || $sessionId === '' || strlen($sessionId) > 255) {
-                return response()->json(['IsSuccess' => false, 'Message' => 'Invalid payment session.'], 422);
+            $gateway = new MyFatoorahPayment($this->mfConfig);
+            $payment = $gateway->getInvoiceURL($this->invoicePayload($order), (int) $method, $order->id,
+                (int) $method === 0 ? $sessionId : null);
+            $invoiceId = $payment['invoiceId'] ?? null;
+            $url = $payment['invoiceURL'] ?? null;
+            if (! $this->validInvoiceId($invoiceId) || ! $this->validInvoiceUrl($url)) {
+                throw new Exception('Invalid payment initiation response.');
             }
 
-            // $orderId  = request('oid') ?: 147;
-            $curlData = $this->getPayLoadData($sessionId);
-            //dd($curlData);
-            $mfObj   = new MyFatoorahPayment($this->mfConfig);
-            $payment = $mfObj->getInvoiceURL($curlData, $paymentId, $curlData['CustomerReference'], null);
+            $order->update(['mf_invoice_id' => (string) $invoiceId, 'mf_invoice_url' => $url]);
 
-            return redirect($payment['invoiceURL']);
-        } catch (Exception $ex) {
-            report($ex);
-            return response()->json(['IsSuccess' => 'false', 'Message' => 'Payment initiation is unavailable.']);
+            return $this->redirectToInvoice($url);
+        } catch (Exception $exception) {
+            report($exception);
+
+            return response()->json(['IsSuccess' => false, 'Message' => 'Payment initiation is unavailable.'], 502);
         }
     }
 
-//-----------------------------------------------------------------------------------------------------------------------------------------
+    private function invoicePayload(Order $order): array
+    {
+        $callback = rtrim(config('app.url'), '/').route('myfatoorah.callback', [], false);
+        $items = [];
+        foreach ($order->details as $detail) {
+            $items[] = [
+                'ItemName' => $detail->product?->name ?? '----',
+                'Quantity' => $detail->qty,
+                'UnitPrice' => $detail->price,
+            ];
+        }
 
-    /**
-     * Example on how to map order data to MyFatoorah
-     * You can get the data using the order object in your system
-     * 
-     * @param int|string $orderId
-     * 
-     * @return array
-     */
-    private function getPayLoadData($mf_session) {
-        $callbackURL = route('myfatoorah.callback');
+        if ((float) $order->payment_shipping > 0) {
+            $items[] = [
+                'ItemName' => 'Shipping - '.($order->shipping_method?->name_en ?? ''),
+                'Quantity' => 1,
+                'UnitPrice' => $order->payment_shipping,
+            ];
+        }
 
-        //You can get the data using the order object in your system
-        $order = Order::with('details.product', 'shipping_method')->where('mf_session', $mf_session)->where('status', 0)->first();
-        if ($order === null) {
-            throw new Exception('Payment session is unavailable.');
-        }
-        $invoiceItems = [];
-        
-        if($order->details){
-            foreach($order->details as $info){
-             $invoiceItems[] = array(
-                 'ItemName' => $info->product?$info->product->name:"----",
-                 'Quantity' => $info->qty,
-                 'UnitPrice' => $info->price
-             );   
-            }
-        }
-        
-        if($order->shipping_method){
-             $ship = $order->shipping_method;
-             $invoiceItems[] = array(
-                 'ItemName' => "Shipping - ".$ship->name_en,
-                 'Quantity' => 1,
-                 'UnitPrice' => $ship->cost
-             );   
-            
-        }
-        
-        //dd($invoiceItems);
-        // $order = $this->getTestOrderData($orderId);
-// dd($mf_session);
         return [
-            'CustomerName'       => $order->fname ." ". $order->lname,
-            'InvoiceValue'       => $order->total,
-            'DisplayCurrencyIso' => 'KWD',
-            'CustomerEmail'      => $order->email,
-            'CallBackUrl'        => $callbackURL,
-            'ErrorUrl'           => $callbackURL,
-            'MobileCountryCode'  => '+965',
-            'CustomerMobile'     => substr($order->phone,0,11),
-            'Language'           => 'en',
-            'CustomerReference'  => $order->id,
-            'InvoiceItems'     => $invoiceItems,
-            'SourceInfo'         => 'Laravel ' . app()::VERSION . ' - MyFatoorah Package ' . MYFATOORAH_LARAVEL_PACKAGE_VERSION
+            'CustomerName' => $order->fname.' '.$order->lname,
+            'InvoiceValue' => $order->payment_amount,
+            'DisplayCurrencyIso' => $order->payment_currency,
+            'CustomerEmail' => $order->email,
+            'CallBackUrl' => $callback,
+            'ErrorUrl' => $callback,
+            'MobileCountryCode' => '+965',
+            'CustomerMobile' => substr($order->phone, 0, 11),
+            'Language' => 'en',
+            'CustomerReference' => $order->id,
+            'InvoiceItems' => $items,
+            'SourceInfo' => 'Laravel '.app()::VERSION.' - MyFatoorah Package '.MYFATOORAH_LARAVEL_PACKAGE_VERSION,
         ];
     }
 
-//-----------------------------------------------------------------------------------------------------------------------------------------
+    private function validInvoiceUrl(mixed $url): bool
+    {
+        if (! is_string($url) || ! filter_var($url, FILTER_VALIDATE_URL) || str_contains($url, chr(92))) {
+            return false;
+        }
+        $parts = parse_url($url);
+        $host = strtolower($parts['host'] ?? '');
 
-    /**
-     * Get MyFatoorah Payment Information
-     * Provide the callback method with the paymentId
-     * 
-     * @return Response
-     */
+        return ($parts['scheme'] ?? null) === 'https'
+            && ! isset($parts['user']) && ! isset($parts['pass'])
+            && ($parts['port'] ?? 443) === 443
+            && ($host === 'myfatoorah.com' || str_ends_with($host, '.myfatoorah.com'));
+    }
+
+    private function redirectToInvoice(string $url)
+    {
+        abort_unless($this->validInvoiceUrl($url), 502);
+
+        return redirect()->away($url, 302, ['Cache-Control' => 'private, no-store']);
+    }
+
+    private function validInvoiceId(mixed $id): bool
+    {
+        return (is_int($id) || is_string($id)) && preg_match('/\\A[1-9][0-9]{0,63}\\z/', (string) $id) === 1;
+    }
+
     public function callback(Request $request)
     {
         $paymentId = $request->query('paymentId');
-        abort_unless(is_string($paymentId) && preg_match('/\A[A-Za-z0-9_-]{1,128}\z/', $paymentId), 422);
+        abort_unless(is_string($paymentId) && preg_match('/\\A[A-Za-z0-9_-]{1,128}\\z/', $paymentId), 422);
 
         try {
             $gateway = new MyFatoorahPaymentStatus($this->mfConfig);
@@ -147,38 +164,63 @@ class MyFatoorahController extends Controller {
             return response()->json(['IsSuccess' => false, 'Message' => 'Payment status is unavailable.'], 502);
         }
 
-        $reference = $invoice->CustomerReference ?? null;
-        abort_unless(
-            (is_int($reference) || is_string($reference))
-                && preg_match('/\A[1-9][0-9]{0,18}\z/', (string) $reference),
-            422
-        );
+        $order = $this->reconcile($invoice);
 
-        $order = Order::with('details', 'shipping_method')->findOrFail($reference);
+        return redirect('/en/th/orders/'.$order->id, 302, ['Cache-Control' => 'private, no-store']);
+    }
+
+    private function minorUnits(string $amount): string
+    {
+        [$units, $fraction] = array_pad(explode('.', str_replace(',', '', $amount), 2), 2, '');
+
+        return ltrim($units.str_pad($fraction, 3, '0'), '0');
+    }
+
+    public function resume(Request $request, Order $order)
+    {
+        abort_unless((string) $order->user_id === (string) $request->user('web')->id, 404);
+        abort_unless((int) $order->status === 0 && $order->mf_invoice_url, 409);
+
+        return $this->redirectToInvoice($order->mf_invoice_url);
+    }
+
+    private function reconcile(object $invoice): Order
+    {
+        $reference = $invoice->CustomerReference ?? null;
+        abort_unless($this->validInvoiceId($reference) && strlen((string) $reference) <= 19, 422);
+        $order = Order::findOrFail($reference);
         $status = $invoice->InvoiceStatus ?? null;
         abort_unless(is_string($status) && $status !== '', 422);
 
+        if ($order->payment_amount !== null) {
+            abort_if($order->mf_invoice_id === null, 409);
+            abort_unless($this->validInvoiceId($invoice->InvoiceId ?? null)
+                && $order->mf_invoice_id === (string) $invoice->InvoiceId, 422);
+        } else {
+            abort_unless(config('myfatoorah.allow_legacy_payment_return'), 409);
+        }
+
         if ($status === 'Paid' && (int) $order->status === 0) {
-            // The legacy v2 library reports the display value as a KWD amount.
             $display = $invoice->InvoiceDisplayValue ?? null;
+            $currency = $order->payment_currency ?? 'KWD';
+            $amount = $order->payment_amount;
+            if ($amount === null) {
+                abort_unless($order->shipping_method, 422);
+                $amount = number_format($order->total, 3, '.', '');
+            }
             abort_unless(
-                $order->shipping_method && is_string($display)
-                    && preg_match('/\A((?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]{1,3})?)\s+KWD\z/', trim($display), $amount)
-                    && number_format((float) str_replace(',', '', $amount[1]), 3, '.', '')
-                        === number_format($order->total, 3, '.', ''),
+                is_string($display)
+                    && preg_match('/\\A((?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\\.[0-9]{1,3})?)\\s+([A-Z]{3})\\z/', trim($display), $parts)
+                    && $parts[2] === $currency
+                    && $this->minorUnits($parts[1]) === $this->minorUnits($amount),
                 422
             );
 
-            // A second callback, including a late failed attempt, must not undo payment.
-            Order::whereKey($order->getKey())->where('status', 0)->update(['status' => 1]);
+            Order::whereKey($order->id)->where('status', 0)->update(['status' => 1]);
         }
 
-        session()->flash('success_message', $this->getTestMessage($status, $invoice->InvoiceError ?? ''));
-
-        return redirect('/en/th/orders/'.$order->getKey());
+        return $order;
     }
-
-//-----------------------------------------------------------------------------------------------------------------------------------------
 
     /**
      * Example on how to Display the enabled gateways at your MyFatoorah account to be displayed on the checkout page
@@ -193,6 +235,8 @@ class MyFatoorahController extends Controller {
             'email' => [
                 'bail',
                 'required',
+                'string',
+                'max:254',
                 static function ($attribute, $value, $fail) use ($request) {
                     if ($request->attributes->get('email_contains_line_break')
                         || (is_string($value) && strpbrk($value, "\r\n") !== false)) {
@@ -204,153 +248,94 @@ class MyFatoorahController extends Controller {
             'phone' => 'required|string',
             'address_1' => 'required|string',
             'company' => 'nullable|string',
-            'country_id' => 'required|exists:shop_countries,id',
-            'shipping_method_id' => 'required|exists:shop_shipping_methods,id',
+            'country_id' => ['bail', 'required', 'regex:/\\A[1-9][0-9]{0,18}\\z/', 'exists:shop_countries,id'],
+            'shipping_method_id' => ['bail', 'required', 'regex:/\\A[1-9][0-9]{0,18}\\z/', 'exists:shop_shipping_methods,id'],
             'address_2' => 'nullable|string',
             'city' => 'required|string',
             'postcode' => 'required|string',
         ]);
         
-        $order = ShopOrderFacade::create($request);
-        //dd($order);
-        // try {
-            //You can get the data using the order object in your system
-            $orderId = $order->id;
+        try {
+            [$order, $mfSession, $paymentMethods, $jsDomain, $userDefinedField] = DB::transaction(function () use ($request) {
+                $order = ShopOrderFacade::create($request);
+                $userDefinedField = config('myfatoorah.save_card') ? 'CK-'.$order->user_id : '';
+                $gateway = new MyFatoorahPaymentEmbedded($this->mfConfig);
+                $paymentMethods = $gateway->getCheckoutGateways($order->total, $order->payment_currency, false);
+                if (empty($paymentMethods['all'])) {
+                    throw new Exception('No payment gateways are available.');
+                }
+                $mfSession = $gateway->getEmbeddedSession($userDefinedField);
+                if (! is_string($mfSession->SessionId ?? null) || $mfSession->SessionId === ''
+                    || strlen($mfSession->SessionId) > 255) {
+                    throw new Exception('Invalid payment session response.');
+                }
+                $order->update(['mf_session' => $mfSession->SessionId]);
 
-            //You can replace this variable with customer Id in your system
-            $customerId = $order->user_id;
+                $countries = MyFatoorah::getMFCountries();
+                $country = $countries[$this->mfConfig['countryCode']] ?? [];
+                $jsDomain = $country[$this->mfConfig['isTest'] ? 'testPortal' : 'portal'] ?? null;
+                if (! is_string($jsDomain) || $jsDomain === '') {
+                    throw new Exception('Payment portal is unavailable.');
+                }
 
-            //You can use the user defined field if you want to save card
-            $userDefinedField = config('myfatoorah.save_card') && $customerId ? "CK-$customerId" : '';
+                return [$order, $mfSession, $paymentMethods, $jsDomain, $userDefinedField];
+            });
+        } catch (HttpExceptionInterface $exception) {
+            throw $exception;
+        } catch (Exception $exception) {
+            report($exception);
 
-            //Get the enabled gateways at your MyFatoorah acount to be displayed on checkout page
-            $mfObj = new MyFatoorahPaymentEmbedded($this->mfConfig);
-            
-            $paymentMethods = $mfObj->getCheckoutGateways($order->total, 'KWD', false);
-            //dd($paymentMethods);
-            // dd($paymentMethods);
+            return redirect()->route('web.cart.index')->withErrors(['payment' => 'Payment is temporarily unavailable.']);
+        }
 
-            if (empty($paymentMethods['all'])) {
-                throw new Exception('noPaymentGateways');
+        // These notices confirm order placement. Payment returns never resend them.
+        foreach ([
+            [$order->email, 'customer'],
+            ['i.ibrahim@styroq.com', 'admin'],
+            ['i.abbas@styroq.com', 'admin'],
+        ] as [$recipient, $type]) {
+            try {
+                Mail::to($recipient)->send(new OrderSuccessMail($order, $type));
+            } catch (Exception $exception) {
+                report($exception);
             }
+        }
 
-            //Generate MyFatoorah session for embedded payment
-            $mfSession = $mfObj->getEmbeddedSession($userDefinedField);
-            $order->update(['mf_session' => $mfSession->SessionId]);   
-            
-                Mail::to($order->email)->send(new OrderSuccessMail($order,'customer'));
-                Mail::to("i.ibrahim@styroq.com")->send(new OrderSuccessMail($order,'admin'));
-                Mail::to("i.abbas@styroq.com")->send(new OrderSuccessMail($order,'admin'));
-            //dd($order);
-            // dd($mfSession->SessionId);
-            
-            //Get Environment url
-            $isTest = $this->mfConfig['isTest'];
-            $vcCode = $this->mfConfig['countryCode'];
-
-            $countries = MyFatoorah::getMFCountries();
-            $jsDomain  = ($isTest) ? $countries[$vcCode]['testPortal'] : $countries[$vcCode]['portal'];
-            return view('myfatoorah.checkout', compact('mfSession', 'paymentMethods', 'jsDomain', 'userDefinedField'));
-        // } catch (Exception $ex) {
-        //     $exMessage = __('myfatoorah.' . $ex->getMessage());
-        //     return view('myfatoorah.error', compact('exMessage'));
-        // }
+        return view('myfatoorah.checkout', compact('mfSession', 'paymentMethods', 'jsDomain', 'userDefinedField'));
     }
-
-//-----------------------------------------------------------------------------------------------------------------------------------------
 
     /**
      * Example on how the webhook is working when MyFatoorah try to notify your system about any transaction status update
      */
-    public function webhook(Request $request) {
+    public function webhook(Request $request)
+    {
+        $secret = config('myfatoorah.webhook_secret_key');
+        $signature = $request->header('MyFatoorah-Signature');
+        $event = json_decode($request->getContent(), true);
+        $data = $event['Data'] ?? null;
+        abort_unless($secret && $signature && is_array($data)
+            && in_array($event['EventType'] ?? null, [1, '1'], true)
+            && $this->validInvoiceId($data['InvoiceId'] ?? null)
+            && $this->validInvoiceId($data['CustomerReference'] ?? null)
+            && is_string($data['TransactionStatus'] ?? null)
+            && MyFatoorah::isSignatureValid($data, $secret, $signature, 1), 404);
+
+        $order = Order::findOrFail($data['CustomerReference']);
+        abort_if($order->mf_invoice_id === null, 409);
+        abort_unless($order->mf_invoice_id === (string) $data['InvoiceId'], 422);
+
         try {
-            //Validate webhook_secret_key
-            $secretKey = config('myfatoorah.webhook_secret_key');
-            if (empty($secretKey)) {
-                return response(null, 404);
-            }
+            $gateway = new MyFatoorahPaymentStatus($this->mfConfig);
+            $invoice = $gateway->getPaymentStatus($order->mf_invoice_id, 'InvoiceId');
+        } catch (Exception $exception) {
+            report($exception);
 
-            //Validate MyFatoorah-Signature
-            $mfSignature = $request->header('MyFatoorah-Signature');
-            if (empty($mfSignature)) {
-                return response(null, 404);
-            }
-
-            //Validate input
-            $body  = $request->getContent();
-            $input = json_decode($body, true);
-            if (! is_array($input['Data'] ?? null) || ! in_array($input['EventType'] ?? null, [1, '1'], true)) {
-                return response(null, 404);
-            }
-
-            //Validate Signature
-            $data = $input['Data'];
-            foreach (['CustomerReference', 'InvoiceId', 'TransactionStatus'] as $field) {
-                if (! isset($data[$field]) || ! is_scalar($data[$field])) {
-                    return response(null, 404);
-                }
-            }
-
-            if (! MyFatoorah::isSignatureValid($data, $secretKey, $mfSignature, 1)) {
-                return response(null, 404);
-            }
-
-            //Update Transaction status on your system
-            $result = $this->changeTransactionStatus($data);
-
-            return response()->json($result);
-        } catch (Exception $ex) {
-            report($ex);
-            return response()->json(['IsSuccess' => false, 'Message' => 'Payment notification could not be processed.']);
-        }
-    }
-
-//-----------------------------------------------------------------------------------------------------------------------------------------
-    private function changeTransactionStatus($inputData) {
-        //1. Check if orderId is valid on your system.
-        $orderId = $inputData['CustomerReference'];
-
-        //2. Get MyFatoorah invoice id
-        $invoiceId = $inputData['InvoiceId'];
-
-        //3. Check order status at MyFatoorah side
-        if ($inputData['TransactionStatus'] == 'SUCCESS') {
-            $status = 'Paid';
-            $error  = '';
-        } else {
-            $mfObj = new MyFatoorahPaymentStatus($this->mfConfig);
-            $data  = $mfObj->getPaymentStatus($invoiceId, 'InvoiceId');
-
-            $status = $data->InvoiceStatus;
-            $error  = $data->InvoiceError;
+            return response()->json(['IsSuccess' => false], 502);
         }
 
-        $message = $this->getTestMessage($status, $error);
+        abort_unless((string) ($invoice->CustomerReference ?? '') === (string) $order->id, 422);
+        $this->reconcile($invoice);
 
-        //4. Update order transaction status on your system
-        return ['IsSuccess' => true, 'Message' => $message, 'Data' => $inputData];
+        return response()->json(['IsSuccess' => true]);
     }
-
-//-----------------------------------------------------------------------------------------------------------------------------------------
-    private function getTestOrderData($orderId) {
-        return [
-            'total'    => 15,
-            'currency' => 'KWD'
-        ];
-    }
-
-//-----------------------------------------------------------------------------------------------------------------------------------------
-    private function getTestMessage($status, $error) {
-        if ($status == 'Paid') {
-            return 'Invoice is paid.';
-        } else if ($status == 'Pending') {
-            return 'Invoice is Pending Payment.';
-        } else if ($status == 'Failed') {
-            return 'Invoice is not paid due to ' . $error;
-        } else if ($status == 'Expired') {
-            return $error;
-        }
-    }
-
-//-----------------------------------------------------------------------------------------------------------------------------------------
 }

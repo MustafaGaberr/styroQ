@@ -206,6 +206,8 @@ Route::group(['as' => 'web.', 'prefix' => LaravelLocalization::setLocale(), 'mid
         Route::post('/cart_update', [CartsController::class, 'update'])->name('cart_update');
         Route::get('/checkout', [CartsController::class, 'checkout'])->name('checkout');
         Route::post('/checkout', [MyFatoorahController::class, 'checkout'])->name('invoice.url');
+        Route::get('/th/orders/{order}/resume-payment', [MyFatoorahController::class, 'resume'])
+            ->name('shop.resume-payment');
     });
 
 

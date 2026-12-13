@@ -36,8 +36,10 @@ class ShopOrderRepository implements ShopOrderRepositoryInterface {
             $q->where('status', $filter['status']);
         })
         ->when(isset($filter['search']), function ($q) use($filter) {
-            $q->where('email', 'like', '%'.$filter['search'].'%')
-            ->orWhere('phone', 'like', '%'.$filter['search'].'%');
+            $q->where(function ($query) use ($filter) {
+                $term = '%'.$filter['search'].'%';
+                $query->where('email', 'like', $term)->orWhere('phone', 'like', $term);
+            });
         })
         ->latest()->paginate(10);
         // $data = DB::table('shop_orders as order')
@@ -55,6 +57,14 @@ class ShopOrderRepository implements ShopOrderRepositoryInterface {
         try {
             DB::beginTransaction();
             $user_id = $request->user()->id;
+            // Serialize checkout for the same customer and preserve the original cart on failure.
+            DB::table('users')->where('id', $user_id)->lockForUpdate()->first();
+            $shipping = DB::table('shop_shipping_methods')->where('id', $request->shipping_method_id)->first();
+            abort_if($shipping === null, 422);
+            $products = ShopCartFacade::index(['user_id' => $user_id]);
+            abort_if($products->isEmpty(), 422);
+            $totalFils = (int) round((float) $shipping->cost * 1000);
+            abort_if($totalFils < 0, 422);
             $order = $this->model->create([
                 'user_id' => $user_id,
                 'fname' => $request->fname,
@@ -69,16 +79,23 @@ class ShopOrderRepository implements ShopOrderRepositoryInterface {
                 'city' => $request->city,
                 'postcode' => $request->postcode,
                 'notes' => $request->notes,
+                'payment_shipping' => $shipping->cost,
+                'payment_currency' => 'KWD',
             ]);
-            $products = ShopCartFacade::index(['user_id'=>$user_id]);
-            $details=[];
+            $details = [];
             foreach ($products as $product) {
+                $unitFils = (int) round((float) $product->final_price * 1000);
+                abort_if($unitFils < 0 || (int) $product->qty < 1, 422);
+                $totalFils += $unitFils * (int) $product->qty;
+                abort_if($totalFils > 999999999999999, 422);
                 $details[] = [
-                    'price' => $product->final_price,
+                    'price' => number_format($unitFils / 1000, 3, '.', ''),
                     'product_id' => $product->product_id,
                     'qty' => $product->qty,
                 ];
             }
+            abort_if($totalFils <= 0, 422);
+            $order->update(['payment_amount' => number_format($totalFils / 1000, 3, '.', '')]);
             ShopCartFacade::destroyAll($user_id);
             $order->details()->createMany($details);
             DB::commit();
@@ -86,7 +103,7 @@ class ShopOrderRepository implements ShopOrderRepositoryInterface {
             
             
             return $this->model->with('details')->find($order->id);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             DB::rollBack();
             throw $e;
         }
@@ -94,6 +111,12 @@ class ShopOrderRepository implements ShopOrderRepositoryInterface {
     
     
     public function updateStatus(Order $order, int $status): bool {
+        if ($order->payment_amount !== null) {
+            abort_unless((int) $order->status === $status, 409);
+
+            return true;
+        }
+
         return $order->update(['status' => $status]);
     }
     
@@ -116,7 +139,11 @@ class ShopOrderRepository implements ShopOrderRepositoryInterface {
     }
     
     public function destroy(Order $order) : bool {
-        return $order->delete();
+        $deleted = $this->model->whereKey($order->id)->whereNull('mf_invoice_started_at')
+            ->whereNull('payment_amount')->delete();
+        abort_unless($deleted === 1, 409);
+
+        return true;
     }
     
     public function destroyAll(int $user_id) : bool {
