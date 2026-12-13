@@ -6,6 +6,7 @@ use App\Auth\AdminClientRepository;
 use App\Auth\AdminTokenGuard;
 use App\Auth\CustomerTokenRepository;
 use App\Auth\PublicOAuthClientRepository;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Auth;
 use Laravel\Passport\Bridge\ClientRepository as OAuthClientRepository;
@@ -45,6 +46,15 @@ class AuthServiceProvider extends ServiceProvider
      */
     public function boot()
     {
+        ResetPassword::createUrlUsing(function ($user, string $token): string {
+            $path = route('password.reset', [
+                'token' => $token,
+                'email' => $user->getEmailForPasswordReset(),
+            ], false);
+
+            return rtrim(config('app.url'), '/').$path;
+        });
+
         Auth::extend('admin-passport', function ($app, $name, array $config) {
             $provider = new PassportUserProvider(Auth::createUserProvider($config['provider']), $config['provider']);
             $guard = new AdminTokenGuard(
