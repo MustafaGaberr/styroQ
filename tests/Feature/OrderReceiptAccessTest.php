@@ -265,6 +265,11 @@ class OrderReceiptAccessTest extends TestCase
         $this->assertGuest('web');
     }
 
+    public function test_payment_initiation_rejects_requests_without_the_storefront_session(): void
+    {
+        $this->getJson('/myfatoorah?sid=fixture')->assertUnauthorized();
+    }
+
     public static function locales(): array
     {
         return ['English' => ['en'], 'Arabic' => ['ar']];

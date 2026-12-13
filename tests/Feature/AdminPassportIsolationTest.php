@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Auth\AdminTokenGuard;
 use App\Models\Admin;
 use App\Models\User;
-use DateInterval;
 use Illuminate\Auth\SessionGuard;
 use Illuminate\Auth\TokenGuard as FrameworkTokenGuard;
 use Illuminate\Contracts\Console\Kernel;
@@ -226,16 +225,12 @@ class AdminPassportIsolationTest extends TestCase
         DB::table('oauth_access_tokens')->update(['revoked' => true]);
         $this->adminRequest('GET', '/api/user', $token)->assertUnauthorized();
 
-        $original = Passport::$personalAccessTokensExpireIn;
-        $past = new DateInterval('PT1M');
-        $past->invert = 1;
-        Passport::$personalAccessTokensExpireIn = $past;
-        try {
-            $expired = $this->issueAdminToken();
-            $this->adminRequest('GET', '/api/user', $expired)->assertUnauthorized();
-        } finally {
-            Passport::$personalAccessTokensExpireIn = $original;
-        }
+        $expired = $this->issueAdminToken();
+        DB::table('oauth_access_tokens')->where('revoked', false)->update([
+            'created_at' => now()->subHours(9),
+        ]);
+        $this->adminRequest('GET', '/api/user', $expired)->assertUnauthorized();
+
     }
 
     private function issueAdminToken(): string

@@ -43,6 +43,9 @@ use App\Models\Shop\Product;
 |
 */
 
+// Use the existing URL with the storefront session; callbacks and webhooks remain public.
+Route::get('myfatoorah', [MyFatoorahController::class, 'index'])->middleware('auth:web')->name('myfatoorah');
+
 Route::get('auth/google', [SocialController::class, 'redirect']);
 Route::get('auth/google/callback', [SocialController::class, 'callback']);
 

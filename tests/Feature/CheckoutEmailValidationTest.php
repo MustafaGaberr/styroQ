@@ -153,6 +153,8 @@ class CheckoutEmailValidationTest extends TestCase
         }
 
         // Minimal recovered checkout schema, in memory only.
+        DB::statement('CREATE TABLE users (id INTEGER PRIMARY KEY)');
+        DB::table('users')->insert(['id' => 42]);
         DB::statement('CREATE TABLE shop_countries (id INTEGER PRIMARY KEY)');
         DB::statement('CREATE TABLE shop_shipping_methods (id INTEGER PRIMARY KEY, name_en TEXT, cost NUMERIC)');
         DB::statement('CREATE TABLE shop_products (id INTEGER PRIMARY KEY, name_en TEXT, name_ar TEXT, image TEXT, price NUMERIC, discount NUMERIC)');
@@ -173,7 +175,7 @@ class CheckoutEmailValidationTest extends TestCase
         $transport = Mail::mailer()->getSymfonyTransport();
         $this->assertInstanceOf(ArrayTransport::class, $transport);
         $gateway = Mockery::mock('overload:MyFatoorah\Library\API\Payment\MyFatoorahPaymentEmbedded');
-        $gateway->shouldReceive('getCheckoutGateways')->with(18, 'KWD', false)->andReturnUsing(function () {
+        $gateway->shouldReceive('getCheckoutGateways')->with(18.0, 'KWD', false)->andReturnUsing(function () {
             $this->gatewayCalls++;
             return ['all' => [['PaymentMethodId' => 1]]];
         });
@@ -183,7 +185,7 @@ class CheckoutEmailValidationTest extends TestCase
             return (object) ['SessionId' => 'fixture-checkout-session'];
         });
         Mockery::mock('alias:MyFatoorah\Library\MyFatoorah')->shouldReceive('getMFCountries')->andReturn([
-            config('myfatoorah.country_iso') => ['testPortal' => 'https://gateway.example.test'],
+            config('myfatoorah.country_iso') => ['testPortal' => 'https://gateway.example.test', 'portal' => 'https://gateway.example.test'],
         ]);
 
         return $transport;

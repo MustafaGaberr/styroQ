@@ -52,7 +52,8 @@ class MyFatoorahController extends Controller {
         abort_unless(is_string($sessionId) && $sessionId !== '' && strlen($sessionId) <= 255, 422);
         abort_unless(is_string($method) && preg_match('/\\A[0-9]{1,9}\\z/', $method), 422);
 
-        $order = Order::with('details.product', 'shipping_method')->where('mf_session', $sessionId)->firstOrFail();
+        $order = Order::with('details.product', 'shipping_method')->where('mf_session', $sessionId)
+            ->where('user_id', $request->user('web')->id)->firstOrFail();
         abort_unless((int) $order->status === 0 && $order->payment_amount !== null, 409);
         if ($order->mf_invoice_url) {
             return $this->redirectToInvoice($order->mf_invoice_url);
