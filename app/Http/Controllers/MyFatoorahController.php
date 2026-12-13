@@ -279,17 +279,24 @@ class MyFatoorahController extends Controller {
             //Validate input
             $body  = $request->getContent();
             $input = json_decode($body, true);
-            if (empty($input['Data']) || empty($input['EventType']) || $input['EventType'] != 1) {
+            if (! is_array($input['Data'] ?? null) || ! in_array($input['EventType'] ?? null, [1, '1'], true)) {
                 return response(null, 404);
             }
 
             //Validate Signature
-            if (!MyFatoorah::isSignatureValid($input['Data'], $secretKey, $mfSignature, $input['EventType'])) {
+            $data = $input['Data'];
+            foreach (['CustomerReference', 'InvoiceId', 'TransactionStatus'] as $field) {
+                if (! isset($data[$field]) || ! is_scalar($data[$field])) {
+                    return response(null, 404);
+                }
+            }
+
+            if (! MyFatoorah::isSignatureValid($data, $secretKey, $mfSignature, 1)) {
                 return response(null, 404);
             }
 
             //Update Transaction status on your system
-            $result = $this->changeTransactionStatus($input['Data']);
+            $result = $this->changeTransactionStatus($data);
 
             return response()->json($result);
         } catch (Exception $ex) {
