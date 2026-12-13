@@ -5,6 +5,7 @@ namespace App\Repository;
 use App\Models\Resource;
 use App\Repository\Interfaces\ResourceRepositoryInterface;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -44,7 +45,8 @@ class ResourceRepository implements ResourceRepositoryInterface {
     }
     
     public function create(Request $request): bool {
-        $filePath = $request->image->store('resources', 'public');
+        $filePath = $request->file('file')->store('resources', 'public');
+        abort_if($filePath === false, 503);
 
         $this->model->create([
             'name_en' => $request->name_en,
@@ -62,22 +64,33 @@ class ResourceRepository implements ResourceRepositoryInterface {
             'name_ar' => $request->name_ar,            
             'category_id' => $request->category_id,
         ];
-        if ($request->file) {
-            $filePath = $request->image->store('resources', 'public');
-            $data = array_merge($data,['path' => basename($filePath)]);
-            Storage::disk('public')->delete('resources/'.$resource->file);
+        $previous = $resource->path;
+        if ($request->hasFile('file')) {
+            $filePath = $request->file('file')->store('resources', 'public');
+            abort_if($filePath === false, 503);
+            $data['path'] = basename($filePath);
         }
-        return $resource->update($data);
+
+        $updated = $resource->update($data);
+        if ($updated && isset($data['path']) && $previous) {
+            Storage::disk('public')->delete('resources/'.basename($previous));
+        }
+
+        return $updated;
     }
-    
-    public function destroy(Resource $resource) : bool {
-        $file = $resource->file;
-        DB::beginTransaction();
-        DB::table('sections')->where('resource_id','=',$resource->id)->delete();
-        $resource->delete();
-        DB::commit();
-        if ($file) {
-            Storage::disk('public')->delete('resources/'.$file);
+
+    public function destroy(Resource $resource): bool {
+        DB::transaction(function () use ($resource) {
+            // Some legacy installations have this association; the verified production schema does not.
+            if (Schema::hasColumn('sections', 'resource_id')) {
+                DB::table('sections')->where('resource_id', $resource->id)->delete();
+            }
+
+            $resource->delete();
+        });
+
+        if ($resource->path) {
+            Storage::disk('public')->delete('resources/'.basename($resource->path));
         }
         return true;
     }

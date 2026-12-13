@@ -38,7 +38,7 @@ class ResourcesController extends Controller
             'category_id' => 'nullable|exists:categories,id',
             'file' => 'required|file|mimes:jpeg,png,jpg,gif,webp,pdf|max:20480',
         ]);
-        $resource = Resource::find($resource_id);
+        $resource = Resource::findOrFail($resource_id);
         $success=ResourceFacade::update($request,$resource);
 
         return response()->json(['success' => $success],200);
