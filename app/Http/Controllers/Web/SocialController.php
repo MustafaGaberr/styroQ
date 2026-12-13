@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\OrderReceiptAccess;
 use App\Models\User;
 use Exception;
 use Illuminate\Http\Request;
@@ -38,7 +39,7 @@ class SocialController extends Controller
 
         Auth::guard('web')->login($user);
 
-        return redirect($request->session()->pull('url.intended_receipt', route('web.shop')));
+        return OrderReceiptAccess::redirectAfterLogin($request);
     }
 
     private function resolveGoogleUser(GoogleUser $identity, ?User $signedIn): ?User

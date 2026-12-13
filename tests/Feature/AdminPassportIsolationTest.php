@@ -2,9 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Auth\AdminTokenGuard;
 use App\Models\Admin;
 use App\Models\User;
 use DateInterval;
+use Illuminate\Auth\SessionGuard;
+use Illuminate\Auth\TokenGuard as FrameworkTokenGuard;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Bootstrap\LoadConfiguration;
 use Illuminate\Foundation\Bootstrap\SetRequestForConsole;
@@ -89,6 +92,20 @@ class AdminPassportIsolationTest extends TestCase
             'auth.guards.api.client_id' => (string) $this->adminClient->id,
             'auth.guards.api.client_secret' => $this->adminClient->secret,
         ]);
+    }
+
+    public function test_http_authentication_resolves_session_and_admin_passport_guards(): void
+    {
+        $this->assertSame('web', Auth::getDefaultDriver());
+        $this->assertInstanceOf(SessionGuard::class, Auth::guard());
+        $this->assertInstanceOf(AdminTokenGuard::class, Auth::guard('api'));
+
+        foreach (array_keys(config('auth.guards')) as $guard) {
+            $this->assertNotInstanceOf(FrameworkTokenGuard::class, Auth::guard($guard), $guard);
+        }
+
+        $this->getJson('/api/user')->assertUnauthorized();
+        $this->getJson('/api/export-messages')->assertUnauthorized();
     }
 
     public function test_admin_login_uses_the_dedicated_client_and_logout_invalidates_only_that_token(): void

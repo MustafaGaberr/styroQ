@@ -198,8 +198,7 @@ Route::group(['as' => 'web.', 'prefix' => LaravelLocalization::setLocale(), 'mid
     Route::get('/shop/{shop_product}', [ProductsController::class, 'show'])->name('shop.show');
 
     Route::get('/th/orders/{order_id}', [ProductsController::class, 'showOrders'])
-        ->middleware('auth:web')
-        ->whereNumber('order_id')
+        ->middleware(\App\Http\Middleware\OrderReceiptAccess::class)
         ->name('shop.showorder');
 
     Route::group(["middleware" => ["auth"]], function () {

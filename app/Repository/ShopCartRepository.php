@@ -69,8 +69,6 @@ class ShopCartRepository implements ShopCartRepositoryInterface {
     public function update(Request $request): bool {
         $userId = auth()->id();
         
-        $this->model->where('user_id', $userId)->delete();
-        
         $data = [];
         foreach ($request->products as $product) {
             $data[] = [
@@ -80,7 +78,11 @@ class ShopCartRepository implements ShopCartRepositoryInterface {
             ];
         }
         
-        $this->model->insert($data);
+        DB::transaction(function () use ($userId, $data) {
+            $this->model->where('user_id', $userId)->delete();
+            $this->model->insert($data);
+        });
+
         return true;
     }
     

@@ -56,7 +56,7 @@ class CartsController extends Controller
         $request->validate([
             'products' => 'required|array',
             'products.*.product_id' => 'required|exists:shop_products,id',
-            'products.*.qty' => 'required|numeric',
+            'products.*.qty' => 'required|integer|min:1|max:2147483647',
         ]);
         
         ShopCartFacade::update($request);
@@ -66,7 +66,8 @@ class CartsController extends Controller
 
     public function destroy (Request $request,Cart $cart)
     { 
-        ShopCartFacade::destroy($cart->id);
+        abort_unless((string) $cart->user_id === (string) $request->user()->getAuthIdentifier(), 404);
+        ShopCartFacade::destroy($cart);
         return redirect()->back()->with('success_message', true);
     }
 
