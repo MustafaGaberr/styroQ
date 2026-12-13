@@ -164,7 +164,8 @@ class MyFatoorahController extends Controller {
             abort_unless(
                 $order->shipping_method && is_string($display)
                     && preg_match('/\A((?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]{1,3})?)\s+KWD\z/', trim($display), $amount)
-                    && bccomp(str_replace(',', '', $amount[1]), number_format($order->total, 3, '.', ''), 3) === 0,
+                    && number_format((float) str_replace(',', '', $amount[1]), 3, '.', '')
+                        === number_format($order->total, 3, '.', ''),
                 422
             );
 

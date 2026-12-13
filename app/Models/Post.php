@@ -73,7 +73,7 @@ class Post extends Model
         }
 
         if ($image === '' || preg_match('~(?:^|/)\.{1,2}(?:/|$)|[\\\\:%?#\x00-\x1f]~', $image)
-            || ! \Illuminate\Support\Facades\Storage::disk('public')->exists($image)) {
+            || ! \Illuminate\Support\Facades\Storage::disk('public')->fileExists($image)) {
             return null;
         }
 
