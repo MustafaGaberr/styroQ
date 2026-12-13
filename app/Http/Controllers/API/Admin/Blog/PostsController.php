@@ -92,6 +92,10 @@ class PostsController extends Controller
         ]);
 
         $post = Post::findOrFail($id);
+        $data['status'] = $data['status'] ?? $post->status;
+        if (($data['author_id'] ?? null) === null) {
+            unset($data['author_id']);
+        }
         if (array_key_exists('excerpt_en', $data)) {
             $data['meta_description_en'] = $data['excerpt_en'];
         }
