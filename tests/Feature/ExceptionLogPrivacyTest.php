@@ -183,7 +183,10 @@ class ExceptionLogPrivacyTest extends TestCase
         $ignoreArgs = ini_set('zend.exception_ignore_args', '0');
         try {
             $this->get('/myfatoorah/callback?paymentId=fixture-sensitive-payment-id')
-                ->assertOk()->assertContent('');
+                ->assertStatus(502)->assertExactJson([
+                    'IsSuccess' => false,
+                    'Message' => 'Payment status is unavailable.',
+                ]);
         } finally {
             ini_set('zend.exception_ignore_args', $ignoreArgs);
         }
