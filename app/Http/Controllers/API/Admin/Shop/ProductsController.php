@@ -34,7 +34,7 @@ class ProductsController extends Controller
         $request->validate([
             'name_en' => 'required|string',
             'name_ar' => 'required|string',
-            'price' => 'required|numeric|min:0.001',
+            'price' => ['bail', 'required', 'regex:/\A(?:[0-9]{1,7}(?:\.[0-9]{1,3})?|\.[0-9]{1,3})\z/', 'numeric', 'min:0.001'],
             'description_ar' => 'nullable|string',
             'description_ar' => 'nullable|string',
             'category_id' => 'required|exists:shop_categories,id',
@@ -49,7 +49,7 @@ class ProductsController extends Controller
         $request->validate([
             'name_en' => 'nullable|string',
             'name_ar' => 'nullable|string',
-            'price' => 'required|numeric|min:0.001',
+            'price' => ['bail', 'required', 'regex:/\A(?:[0-9]{1,7}(?:\.[0-9]{1,3})?|\.[0-9]{1,3})\z/', 'numeric', 'min:0.001'],
             'description_en' => 'nullable|string',
             'description_ar' => 'nullable|string',
             'category_id' => 'required|exists:shop_categories,id',
