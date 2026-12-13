@@ -89,7 +89,7 @@ class ExceptionLogPrivacyTest extends TestCase
 
         $route = Route::getRoutes()->match(Request::create($path, $method));
         $route->middleware(ExceptionLogFixtureMiddleware::class);
-        if ($path === '/'.$locale.'/checkout') {
+        if ($path === '/'.$locale.'/checkout' || $routeName === 'myfatoorah') {
             $this->actingAs(new User(['id' => 27]), 'web');
         }
 

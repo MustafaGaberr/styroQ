@@ -38,7 +38,7 @@ class ProductsController extends Controller
             'description_ar' => 'nullable|string',
             'description_ar' => 'nullable|string',
             'category_id' => 'required|exists:shop_categories,id',
-            'image' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'image' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
         ]);
 
         $success = ProductFacade::create($request);
@@ -53,7 +53,7 @@ class ProductsController extends Controller
             'description_en' => 'nullable|string',
             'description_ar' => 'nullable|string',
             'category_id' => 'required|exists:shop_categories,id',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
         ]);
         $product = Product::find($product_id);
         $success=ProductFacade::update($request,$product);
