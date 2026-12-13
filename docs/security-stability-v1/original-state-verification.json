@@ -1,0 +1,55 @@
+{
+  "worktrees": [
+    {
+      "worktree": "phase2",
+      "head": true,
+      "index": true,
+      "status": true,
+      "bytes_of_local_changes": true
+    },
+    {
+      "worktree": "phase3",
+      "head": true,
+      "index": true,
+      "status": true,
+      "bytes_of_local_changes": true
+    },
+    {
+      "worktree": "phase3-stack",
+      "head": true,
+      "index": true,
+      "status": true,
+      "bytes_of_local_changes": true
+    },
+    {
+      "worktree": "primary",
+      "head": true,
+      "index": true,
+      "status": true,
+      "bytes_of_local_changes": true
+    },
+    {
+      "worktree": "security-followups",
+      "head": true,
+      "index": true,
+      "status": true,
+      "bytes_of_local_changes": true
+    },
+    {
+      "worktree": "staging-readiness",
+      "head": true,
+      "index": true,
+      "status": true,
+      "bytes_of_local_changes": true
+    },
+    {
+      "worktree": "staging-v3",
+      "head": true,
+      "index": true,
+      "status": true,
+      "bytes_of_local_changes": true
+    }
+  ],
+  "refs": true,
+  "registrations": true
+}

@@ -1,0 +1,66 @@
+﻿status	path	reason
+M	.env.example	أسماء إعدادات المصادقة ومزوّد الدفع دون قيم اعتماد
+M	.htaccess	حجب مسارات وملفات جذر Laravel القديم ومنع تنفيذ الشيفرة في الوسائط
+A	app/Auth/AdminClientRepository.php	فصل إصدار وإدارة توكن Passport ومعزل حسابات الإدارة والعملاء
+A	app/Auth/AdminTokenGuard.php	فصل إصدار وإدارة توكن Passport ومعزل حسابات الإدارة والعملاء
+A	app/Auth/AdminTokenIssuer.php	فصل إصدار وإدارة توكن Passport ومعزل حسابات الإدارة والعملاء
+A	app/Auth/CustomerTokenRepository.php	فصل إصدار وإدارة توكن Passport ومعزل حسابات الإدارة والعملاء
+A	app/Auth/PublicOAuthClientRepository.php	فصل إصدار وإدارة توكن Passport ومعزل حسابات الإدارة والعملاء
+M	app/Exceptions/Handler.php	حدود بيانات سجلات الاستثناءات وno-store لأخطاء الإيصالات
+A	app/Exports/ContactMessagesExport.php	تصدير XLSX نصي ومرتب لحماية الصيغ والأصفار البادئة
+M	app/Http/Controllers/API/Admin/AuthController.php	تدفق اعتماد الإدارة وحدوده
+M	app/Http/Controllers/API/Admin/Blog/PostsController.php	اتساق نشر المدونة وصورها وفصل هوية المشرف عن الكاتب
+M	app/Http/Controllers/API/Admin/ImagesController.php	حصر رفع وحذف ملفات الشعارات والسلايدر في المسارات المستخدمة
+M	app/Http/Controllers/API/Admin/ProductImagesController.php	التحقق من الصور وحفظها تحت هوية المنتج الصحيحة
+M	app/Http/Controllers/API/Admin/PublicController.php	تنزيل XLSX ضمن المسار الإداري القائم
+M	app/Http/Controllers/API/Admin/ResourcesController.php	حد لحجم الموارد واستبعاد SVG النشط من الرفع الجديد مع إبقاء PDF
+M	app/Http/Controllers/API/Admin/Shop/ProductImagesController.php	امتداد خاضع للتحقق على الخادم وتقييد رفع صور المتجر
+M	app/Http/Controllers/MyFatoorahController.php	خصوصية الإشعار والتحقق من مدخلات الدفع والاستعلام وتحديث الطلب بشروط
+M	app/Http/Controllers/Web/AuthController.php	حدود الحساب واستئناف الإيصال بعد تسجيل الدخول
+M	app/Http/Controllers/Web/ForgotPasswordController.php	استجابة عامة للاسترداد وتحقق البريد
+M	app/Http/Controllers/Web/ResetPasswordController.php	تحقق المدخلات وتقييد التخزين وإفشاء رابط الاسترداد في Referrer
+M	app/Http/Controllers/Web/Shop/CartsController.php	حدود نوع الكمية وملكية حذف صف السلة
+M	app/Http/Controllers/Web/Shop/ProductsController.php	حصر عرض الإيصال بمالكه وبلا تخزين مشترك
+M	app/Http/Controllers/Web/SocialController.php	Google موثوق وربط الحساب واستئناف الإيصال
+A	app/Http/Middleware/OrderReceiptAccess.php	تحقق معرّف الإيصال ومسار الاستئناف المحلي وسياسة no-store
+A	app/Http/Middleware/ThrottleAuthentication.php	حدود منفصلة لحساب العميل والمشرف والاسترداد
+M	app/Http/Middleware/TrimStrings.php	رصد CR/LF قبل تنظيف الحقول
+M	app/Models/Post.php	إبقاء روابط الصور الحالية وإسقاط الصورة غير القابلة للعرض
+M	app/Providers/AuthServiceProvider.php	تسجيل حارس الإدارة وتحديد أصل رابط استرداد كلمة المرور
+M	app/Repository/AuthRepository.php	إصدار وإبطال توكن إدارة مستقل
+M	app/Repository/ResourceRepository.php	مواءمة رفع وحذف الموارد مع المسار المثبت ومخطط الإنتاج
+M	app/Repository/ShopCartRepository.php	استبدال السلة في عملية ذرّية
+A	app/Rules/NoEmailLineBreaks.php	رفض CR/LF في عناوين البريد
+M	composer.lock	إقفال تحديثات HTTP وSymfony وLaravel وXLSX والحزم المضيفة وأدوات الاختبار
+M	config/app.php	إزالة تسجيل Debugbar الصريح لتثبيت تشغيل حزمة الإنتاج
+M	config/auth.php	فصل موفر إدارة Passport وحسابات العملاء
+M	config/cache.php	مخزن حدود المصادقة
+M	config/debugbar.php	تعطيل Debugbar افتراضياً
+M	config/logging.php	وجهات تشخيص محدودة البيانات
+M	config/myfatoorah.php	نقل خيارات MyFatoorah إلى إعدادات البيئة مع نفس القيم الافتراضية
+A	docs/authentication-rate-limiting.md	توثيق الأثر والتحقق والتشغيل المحلي
+A	docs/exception-log-incident-response.md	توثيق الأثر والتحقق والتشغيل المحلي
+A	docs/exception-observability.md	توثيق الأثر والتحقق والتشغيل المحلي
+A	docs/passport-admin-cutover.md	توثيق الأثر والتحقق والتشغيل المحلي
+M	lang/ar/passwords.php	رسالة عامة مترجمة تمنع تعداد حسابات الاسترداد
+M	lang/en/passwords.php	رسالة عامة مترجمة تمنع تعداد حسابات الاسترداد
+M	package-lock.json	ترقية تبعيات البناء المعرضة ضمن النطاقات المعلنة
+M	public/.htaccess	السياسة المقابلة لجذر public مع تمرير Authorization والمحافظة على التوجيه
+M	resources/js/Components/Modals/Blog/Posts/Add.vue	إرسال multipart عبر POST في تعديل المقال دون تغيير الواجهة
+M	resources/views/web/categories/show.blade.php	الإبقاء على قالب المدونة وإخفاء عنصر الصورة المعطّلة فقط
+M	resources/views/web/posts/index.blade.php	الإبقاء على قالب المدونة وإخفاء عنصر الصورة المعطّلة فقط
+M	resources/views/web/posts/show.blade.php	الإبقاء على قالب المدونة وإخفاء عنصر الصورة المعطّلة فقط
+M	resources/views/web/tags/show.blade.php	الإبقاء على قالب المدونة وإخفاء عنصر الصورة المعطّلة فقط
+M	routes/api.php	ضبط مصادقة الإدارة ومسار تحديث المدونة مع دعم عميل PUT الحالي وPOST للرفع
+M	routes/web.php	تقييد الإيصالات والعودة للمسار المقصود وحدود تسجيل الدخول والاسترداد
+A	tests/Feature/AccountEmailValidationTest.php	اختبار محلي اصطناعي للسلوك المستهدف AccountEmailValidationTest
+A	tests/Feature/AdminContactExportTest.php	اختبار محلي اصطناعي للسلوك المستهدف AdminContactExportTest
+A	tests/Feature/AdminPassportIsolationTest.php	اختبار محلي اصطناعي للسلوك المستهدف AdminPassportIsolationTest
+A	tests/Feature/AuthenticationRateLimitTest.php	اختبار محلي اصطناعي للسلوك المستهدف AuthenticationRateLimitTest
+A	tests/Feature/BlogPostReadinessTest.php	اختبار محلي اصطناعي للسلوك المستهدف BlogPostReadinessTest
+A	tests/Feature/CheckoutEmailValidationTest.php	اختبار محلي اصطناعي للسلوك المستهدف CheckoutEmailValidationTest
+A	tests/Feature/ExceptionLogPrivacyTest.php	اختبار محلي اصطناعي للسلوك المستهدف ExceptionLogPrivacyTest
+A	tests/Feature/GoogleAccountLinkingTest.php	اختبار محلي اصطناعي للسلوك المستهدف GoogleAccountLinkingTest
+A	tests/Feature/OrderNotificationPrivacyTest.php	اختبار محلي اصطناعي للسلوك المستهدف OrderNotificationPrivacyTest
+A	tests/Feature/OrderReceiptAccessTest.php	اختبار محلي اصطناعي للسلوك المستهدف OrderReceiptAccessTest
+A	tests/Feature/PaymentReturnCompatibilityTest.php	اختبار محلي اصطناعي للسلوك المستهدف PaymentReturnCompatibilityTest
