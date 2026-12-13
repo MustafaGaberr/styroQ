@@ -48,7 +48,10 @@ class MyFatoorahController extends Controller {
         try {
             //For example: pmid=0 for MyFatoorah invoice or pmid=1 for Knet in test mode
             $paymentId = request('pmid') ?: 0;
-            $sessionId = request('sid') ?: null;
+            $sessionId = request()->query('sid');
+            if (! is_string($sessionId) || $sessionId === '' || strlen($sessionId) > 255) {
+                return response()->json(['IsSuccess' => false, 'Message' => 'Invalid payment session.'], 422);
+            }
 
             // $orderId  = request('oid') ?: 147;
             $curlData = $this->getPayLoadData($sessionId);
@@ -59,8 +62,7 @@ class MyFatoorahController extends Controller {
             return redirect($payment['invoiceURL']);
         } catch (Exception $ex) {
             report($ex);
-            $exMessage = __('myfatoorah.' . $ex->getMessage());
-            return response()->json(['IsSuccess' => 'false', 'Message' => $exMessage]);
+            return response()->json(['IsSuccess' => 'false', 'Message' => 'Payment initiation is unavailable.']);
         }
     }
 
@@ -78,7 +80,10 @@ class MyFatoorahController extends Controller {
         $callbackURL = route('myfatoorah.callback');
 
         //You can get the data using the order object in your system
-        $order = Order::with("details.product","shipping_method")->where('mf_session', $mf_session)->first();
+        $order = Order::with('details.product', 'shipping_method')->where('mf_session', $mf_session)->where('status', 0)->first();
+        if ($order === null) {
+            throw new Exception('Payment session is unavailable.');
+        }
         $invoiceItems = [];
         
         if($order->details){
@@ -128,36 +133,48 @@ class MyFatoorahController extends Controller {
      * 
      * @return Response
      */
-    public function callback(Request $request) {
-        try {
-            $paymentId = request('paymentId');
-            
-            $mfObj = new MyFatoorahPaymentStatus($this->mfConfig);
-            $data  = $mfObj->getPaymentStatus($paymentId, 'PaymentId');
-            //dd($data);
-            $message = $this->getTestMessage($data->InvoiceStatus, $data->InvoiceError);
-            // dd($data,$message);
-            
-            ShopOrderFacade::updateStatus(Order::find($data->CustomerReference),$data->InvoiceStatus== 'Paid'?1:0);
+    public function callback(Request $request)
+    {
+        $paymentId = $request->query('paymentId');
+        abort_unless(is_string($paymentId) && preg_match('/\A[A-Za-z0-9_-]{1,128}\z/', $paymentId), 422);
 
-            // $response = ['IsSuccess' => true, 'Message' => $message, 'Data' => $data];
-            $products=[];
-            $success_message=$message;
-            session()->flash('success_message', $message);
-            
-            //$order = Order::where("id","=",$data->CustomerReference)->first();
-            
-            return redirect("/en/th/orders/".$data->CustomerReference);
-            
-            //return redirect()->route('web.cart.index');
-            // return view('web.shop.cart',compact('products','success_message'))->with('success_message', true);;
-        } catch (Exception $ex) {
-            report($ex);
-            $exMessage = __('myfatoorah.' . $ex->getMessage());
-            $response  = ['IsSuccess' => 'false', 'Message' => $exMessage];
+        try {
+            $gateway = new MyFatoorahPaymentStatus($this->mfConfig);
+            $invoice = $gateway->getPaymentStatus($paymentId, 'PaymentId');
+        } catch (Exception $exception) {
+            report($exception);
+
+            return response()->json(['IsSuccess' => false, 'Message' => 'Payment status is unavailable.'], 502);
         }
 
-        // return response()->json($response);
+        $reference = $invoice->CustomerReference ?? null;
+        abort_unless(
+            (is_int($reference) || is_string($reference))
+                && preg_match('/\A[1-9][0-9]{0,18}\z/', (string) $reference),
+            422
+        );
+
+        $order = Order::with('details', 'shipping_method')->findOrFail($reference);
+        $status = $invoice->InvoiceStatus ?? null;
+        abort_unless(is_string($status) && $status !== '', 422);
+
+        if ($status === 'Paid' && (int) $order->status === 0) {
+            // The legacy v2 library reports the display value as a KWD amount.
+            $display = $invoice->InvoiceDisplayValue ?? null;
+            abort_unless(
+                $order->shipping_method && is_string($display)
+                    && preg_match('/\A((?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]{1,3})?)\s+KWD\z/', trim($display), $amount)
+                    && bccomp(str_replace(',', '', $amount[1]), number_format($order->total, 3, '.', ''), 3) === 0,
+                422
+            );
+
+            // A second callback, including a late failed attempt, must not undo payment.
+            Order::whereKey($order->getKey())->where('status', 0)->update(['status' => 1]);
+        }
+
+        session()->flash('success_message', $this->getTestMessage($status, $invoice->InvoiceError ?? ''));
+
+        return redirect('/en/th/orders/'.$order->getKey());
     }
 
 //-----------------------------------------------------------------------------------------------------------------------------------------
@@ -276,8 +293,7 @@ class MyFatoorahController extends Controller {
             return response()->json($result);
         } catch (Exception $ex) {
             report($ex);
-            $exMessage = __('myfatoorah.' . $ex->getMessage());
-            return response()->json(['IsSuccess' => false, 'Message' => $exMessage]);
+            return response()->json(['IsSuccess' => false, 'Message' => 'Payment notification could not be processed.']);
         }
     }
 

@@ -150,9 +150,9 @@ class OrderReceiptAccessTest extends TestCase
                 'InvoiceStatus' => $invoiceStatus,
                 'InvoiceError' => $invoiceError,
                 'CustomerReference' => 37,
+                'InvoiceDisplayValue' => '2.000 KWD',
             ]);
-            // Start from the opposite status to prove the callback persisted the result.
-            DB::table('shop_orders')->where('id', 37)->update(['status' => 1 - $orderStatus]);
+            DB::table('shop_orders')->where('id', 37)->update(['status' => 0]);
 
             $this->get('/myfatoorah/callback?paymentId='.$paymentId)->assertRedirect('/en'.self::RECEIPT);
             $this->assertGuest('web');
