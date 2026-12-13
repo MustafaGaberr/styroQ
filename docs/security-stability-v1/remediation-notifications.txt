@@ -1,0 +1,1 @@
+811 tracked runtime files checked. Former unauthorized notification address occurrences: 0. The PHPUnit privacy test confirms one customer and two approved operational recipients, with no additional notification on payment returns.

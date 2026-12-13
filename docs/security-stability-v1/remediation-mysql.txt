@@ -1,0 +1,2 @@
+MySQL 8.4.3 - schema tables and columns ['32', '223']
+PASS: migration up/down, legacy preservation, unique invoice, settlement, webhook replay, late failure, association mismatch
