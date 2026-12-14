@@ -6,6 +6,7 @@ use App\Auth\AdminClientRepository;
 use App\Auth\AdminTokenGuard;
 use App\Auth\CustomerTokenRepository;
 use App\Auth\PublicOAuthClientRepository;
+use App\Auth\PublicOAuthClientBridge;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Auth;
@@ -13,6 +14,7 @@ use Laravel\Passport\Bridge\ClientRepository as OAuthClientRepository;
 use Laravel\Passport\ClientRepository;
 use Laravel\Passport\Http\Controllers\AuthorizedAccessTokenController;
 use Laravel\Passport\Http\Controllers\PersonalAccessTokenController;
+use Laravel\Passport\Passport;
 use Laravel\Passport\PassportUserProvider;
 use Laravel\Passport\TokenRepository;
 use League\OAuth2\Server\ResourceServer;
@@ -30,9 +32,13 @@ class AuthServiceProvider extends ServiceProvider
 
     public function register()
     {
-        $this->app->when(OAuthClientRepository::class)
+        $this->app->bind(OAuthClientRepository::class, PublicOAuthClientBridge::class);
+        $this->app->when(PublicOAuthClientBridge::class)
             ->needs(ClientRepository::class)
             ->give(PublicOAuthClientRepository::class);
+
+        Passport::$clientUuids = false;
+        Passport::$registersJsonApiRoutes = true;
 
         $this->app->when([AuthorizedAccessTokenController::class, PersonalAccessTokenController::class])
             ->needs(TokenRepository::class)
@@ -46,6 +52,7 @@ class AuthServiceProvider extends ServiceProvider
      */
     public function boot()
     {
+        Passport::authorizationView('auth.oauth.authorize');
         ResetPassword::createUrlUsing(function ($user, string $token): string {
             $path = route('password.reset', [
                 'token' => $token,
@@ -60,7 +67,6 @@ class AuthServiceProvider extends ServiceProvider
             $guard = new AdminTokenGuard(
                 $app->make(ResourceServer::class),
                 $provider,
-                $app->make(TokenRepository::class),
                 $app->make(AdminClientRepository::class),
                 $app['encrypter'],
                 $app['request']

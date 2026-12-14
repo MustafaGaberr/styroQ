@@ -39,9 +39,11 @@ class ContactMessagesExport extends StringValueBinder implements FromGenerator, 
         }
     }
 
-    public function styles(Worksheet $sheet): void
+    public function styles(Worksheet $sheet): ?array
     {
         $sheet->getDefaultColumnDimension()->setWidth(25);
         $sheet->getDefaultRowDimension()->setRowHeight(15);
+
+        return null;
     }
 }

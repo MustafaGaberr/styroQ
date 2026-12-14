@@ -1,0 +1,40 @@
+status	path	reason
+M	app/Auth/AdminClientRepository.php	الحفاظ على عميل الإدارة المخصص وإصدار توكن شخصي آمن بمعرّف رقمي قديم
+M	app/Auth/AdminTokenGuard.php	التحقق من توكن Passport 13 وعمره مع إبقاء فصل الجلسات
+M	app/Auth/AdminTokenIssuer.php	تكييف إصدار توكن الإدارة ومفتاح التوقيع مع Passport وOAuth2 المحدّثين
+M	app/Auth/CustomerTokenRepository.php	الحفاظ على عزل إدارة توكنات العملاء وأحكام الصلاحية في Passport الجديد
+A	app/Auth/OAuthClientSecrets.php	التحقق من الأسرار المجزأة والأسرار القديمة القياسية دون تغيير القيم المخزنة
+A	app/Auth/PublicOAuthClientBridge.php	استخدام التحقق المتوافق للأسرار في منصة OAuth العامة
+M	app/Auth/PublicOAuthClientRepository.php	عزل عميل الإدارة عند البحث وإصدار توكنات العملاء
+M	app/Exports/ContactMessagesExport.php	تكييف توقيع تنسيق XLSX مع Excel 4 والحفاظ على خلايا النص والأعمدة
+M	app/Exports/ExportFullRefunds.php	تكييف نوع القيمة المرتجعة مع واجهة Excel 4
+M	app/Http/Kernel.php	تحديث أسماء وسطاء نطاقات Passport
+M	app/Http/Middleware/VerifyCsrfToken.php	اعتماد وسيط منع تزوير الطلبات في Laravel 13 مع بقاء حدود المسارات
+M	app/Models/Admin.php	تطبيق عقد Passport الجديد وإبقاء مزود الإدارة منفصلاً
+M	app/Models/User.php	تطبيق عقد Passport الجديد وإبقاء مزود العملاء منفصلاً
+M	app/Providers/AuthServiceProvider.php	تسجيل الحارس والعزل ومعرّفات Passport الرقمية وواجهات OAuth الحالية
+M	app/Repository/AuthRepository.php	إبطال توكن الإدارة بالواجهة الجديدة عند الخروج
+M	composer.json	تحديد PHP 8.4 واعتماديات الخادم المدعومة وتعريف HTMLPurifier مباشرة
+M	composer.lock	تثبيت اعتماديات الخادم المحلولة والمدققة
+A	docs/security-stability-v1/platform-assets.tsv	جرد ملفات الأصول النهائية وبصماتها ومراجعها
+A	docs/security-stability-v1/platform-checks.txt	أدلة الاختبار والتوافق والتدقيق والمقارنة البصرية
+A	docs/security-stability-v1/platform-files.tsv	جرد الترقية وسبب كل تغيير
+A	docs/security-stability-v1/platform-upgrade.md	تقرير الترقية وحدود التحقق ومتطلبات اعتماد الاستضافة
+M	package-lock.json	تثبيت اعتماديات الواجهة المحلولة والمدققة
+M	package.json	تحديث Vite وIntlify وVue وVueQuill ضمن سلسلة متوافقة
+M	phpunit.xml	تكييف تعريف ملفات التطبيق مع إعداد PHPUnit 13
+M	resources/js/Components/Modals/Setting/Add.vue	استخدام المحرر المتوافق من شاشة الإعدادات دون تغيير بنية العرض
+A	resources/js/Components/StorefrontEditor.vue	تحميل النص السابق وحفظ HTML دلالي من Quill 2 مع إبقاء الإعدادات الحالية
+M	resources/js/pages/Products/Add.vue	استخدام المحرر المتوافق من شاشة أقسام المنتج
+A	resources/views/auth/oauth/authorize.blade.php	الحفاظ على شاشة الموافقة الأصلية بعد انتقال Passport إلى واجهة headless
+M	tests/Feature/AccountEmailValidationTest.php	نقل موفري البيانات وعزل العمليات إلى سمات PHPUnit المدعومة مع إبقاء التغطية
+M	tests/Feature/AdminPassportIsolationTest.php	تغطية التوكنات على جداول OAuth القديمة وفصل الهوية وتراكب المعرّفات
+M	tests/Feature/BlogPostReadinessTest.php	ترحيل موفري البيانات واستبدال محاكاة دون توقعات بـstub مكافئ
+M	tests/Feature/CheckoutEmailValidationTest.php	نقل موفري البيانات وعزل العمليات إلى سمات PHPUnit المدعومة مع إبقاء التغطية
+M	tests/Feature/ExceptionLogPrivacyTest.php	نقل موفري البيانات وعزل العمليات إلى سمات PHPUnit المدعومة مع إبقاء التغطية
+M	tests/Feature/GoogleAccountLinkingTest.php	نقل موفري البيانات وعزل العمليات إلى سمات PHPUnit المدعومة مع إبقاء التغطية
+M	tests/Feature/OrderNotificationPrivacyTest.php	نقل موفري البيانات وعزل العمليات إلى سمات PHPUnit المدعومة مع إبقاء التغطية
+M	tests/Feature/OrderReceiptAccessTest.php	نقل موفري البيانات وعزل العمليات إلى سمات PHPUnit المدعومة مع إبقاء التغطية
+M	tests/Feature/PaymentReturnCompatibilityTest.php	نقل موفري البيانات وعزل العمليات إلى سمات PHPUnit المدعومة مع إبقاء التغطية
+D	vite.config.js	نقل إعداد Vite إلى ملف ESM
+A	vite.config.mjs	إعداد Vite بصيغة ESM مع الإبقاء على مدخلي البناء واستهداف المتصفحات

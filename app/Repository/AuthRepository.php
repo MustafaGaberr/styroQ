@@ -40,7 +40,7 @@ class AuthRepository implements AuthRepositoryInterface
    
    public function logout(Admin $model)
    {
-      $model->token()->delete();
+      $model->token()?->revoke();
       return true;
    }
    

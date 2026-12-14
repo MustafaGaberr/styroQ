@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use App\Models\User;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Bootstrap\LoadConfiguration;
@@ -52,9 +55,7 @@ class PaymentReturnCompatibilityTest extends TestCase
         return $app;
     }
 
-    /**
-     * @dataProvider locales
-     */
+    #[DataProvider('locales')]
     public function test_owner_can_view_the_existing_receipt(string $locale): void
     {
         $owner = $this->prepareOrder($locale);
@@ -71,10 +72,8 @@ class PaymentReturnCompatibilityTest extends TestCase
         $this->post('/en/login', $this->credentials())->assertRedirect('/en/shop');
     }
 
-    /**
-     * @runInSeparateProcess
-     * @preserveGlobalState disabled
-     */
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
     public function test_payment_returns_update_the_order_even_without_a_customer_session(): void
     {
         $this->prepareOrder();

@@ -57,10 +57,10 @@
                         <!-- Tab panes -->
                         <div class="tab-content p-3 text-muted">
                             <div class="tab-pane active" :id="'tab-en'+index" role="tabpane">
-                                <QuillEditor :toolbar="toolbarOptions" v-model:content="form.value_en"  contentType="html"/>
+                                <QuillEditor :toolbar="toolbarOptions" v-model:content="form.value_en"/>
                             </div>
                             <div class="tab-pane" :id="'tab-ar'+index" role="tabpane">
-                                <QuillEditor :toolbar="toolbarOptions" v-model:content="form.value_ar"  contentType="html"/>
+                                <QuillEditor :toolbar="toolbarOptions" v-model:content="form.value_ar"/>
                             </div>
                         </div>
                     </template>
@@ -93,8 +93,7 @@
 import {Form} from 'vform'
 import {HasError,AlertErrors} from 'vform/src/components/bootstrap5'
 import "vue-select/dist/vue-select.css";
-import { QuillEditor } from '@vueup/vue-quill'
-import '@vueup/vue-quill/dist/vue-quill.snow.css';
+import QuillEditor from '@/Components/StorefrontEditor.vue'
 
 export default {
     components: {HasError,AlertErrors,QuillEditor},

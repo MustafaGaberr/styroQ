@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use App\Models\Admin;
 use App\Models\User;
 use Illuminate\Contracts\Console\Kernel;
@@ -59,9 +62,7 @@ class OrderReceiptAccessTest extends TestCase
         return $app;
     }
 
-    /**
-     * @dataProvider locales
-     */
+    #[DataProvider('locales')]
     public function test_owner_can_view_the_existing_receipt_without_caching(string $locale): void
     {
         $owner = $this->prepareOrder($locale);
@@ -72,9 +73,7 @@ class OrderReceiptAccessTest extends TestCase
         $this->assertPrivateNoStore($response);
     }
 
-    /**
-     * @dataProvider locales
-     */
+    #[DataProvider('locales')]
     public function test_guest_signs_in_and_returns_to_the_same_receipt(string $locale): void
     {
         $this->prepareOrder($locale);
@@ -143,7 +142,7 @@ class OrderReceiptAccessTest extends TestCase
             ->assertRedirect($path)->assertSessionMissing(self::CONTINUATION);
     }
 
-    /** @dataProvider invalidContinuations */
+    #[DataProvider('invalidContinuations')]
     public function test_login_discards_invalid_continuations($value): void
     {
         $this->prepareOrder();
@@ -172,9 +171,7 @@ class OrderReceiptAccessTest extends TestCase
         $this->post('/en/login', $this->credentials())->assertRedirect('/en/shop');
     }
 
-    /**
-     * @dataProvider locales
-     */
+    #[DataProvider('locales')]
     public function test_google_sign_in_resumes_the_receipt_in_its_original_locale(string $locale): void
     {
         $owner = $this->prepareOrder($locale);
@@ -194,10 +191,8 @@ class OrderReceiptAccessTest extends TestCase
         $this->get('/'.$locale.self::RECEIPT)->assertOk()->assertSee(self::EMAIL);
     }
 
-    /**
-     * @runInSeparateProcess
-     * @preserveGlobalState disabled
-     */
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
     public function test_payment_returns_update_the_order_even_without_a_customer_session(): void
     {
         $this->prepareOrder();

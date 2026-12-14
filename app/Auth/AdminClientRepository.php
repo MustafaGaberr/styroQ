@@ -18,7 +18,7 @@ class AdminClientRepository extends ClientRepository
             && (string) $id === (string) $configuredId;
     }
 
-    public function findActive($id): ?Client
+    public function findActive(string|int $id): ?Client
     {
         if (! self::isReserved($id)) {
             return null;
@@ -27,22 +27,30 @@ class AdminClientRepository extends ClientRepository
         $client = parent::findActive($id);
 
         if ($client && self::isReserved($client->getKey()) && $client->provider === 'admins'
-            && $client->user_id === null && $client->personal_access_client
-            && ! $client->password_client && $client->confidential()) {
-            return $client;
+            && $client->user_id === null && $client->owner_id === null
+            && $client->hasGrantType('personal_access') && ! $client->hasGrantType('password')) {
+            // The reserved client can issue only personal tokens. Keep legacy integer IDs
+            // usable even when an administrator happens to have the same numeric ID.
+            $personalClient = clone $client;
+            $personalClient->grant_types = ['personal_access'];
+
+            return $personalClient;
         }
 
         return null;
     }
 
-    public function personalAccessClient(): Client
+    public function personalAccessClient(string $provider): Client
     {
-        return $this->findActive(config('auth.guards.api.client_id'))
-            ?? throw new ServiceUnavailableHttpException(null, 'Administrator token issuance is unavailable.');
-    }
+        $id = config('auth.guards.api.client_id');
+        $client = $provider === 'admins' && self::isReserved($id) ? $this->findActive($id) : null;
 
-    public function getPersonalAccessClientSecret(): ?string
-    {
-        return config('auth.guards.api.client_secret');
+        // Passport 13's personal grant no longer checks a configured client secret.
+        $secret = config('auth.guards.api.client_secret');
+        if (! $client || ! OAuthClientSecrets::matches($client, $secret, allowImplicitLegacy: true)) {
+            throw new ServiceUnavailableHttpException(null, 'Administrator token issuance is unavailable.');
+        }
+
+        return $client;
     }
 }

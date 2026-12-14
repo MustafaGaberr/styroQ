@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use App\Models\User;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Bootstrap\LoadConfiguration;
@@ -14,10 +17,8 @@ use Mockery;
 use Monolog\Handler\NullHandler;
 use Tests\TestCase;
 
-/**
- * @runTestsInSeparateProcesses
- * @preserveGlobalState disabled
- */
+#[RunTestsInSeparateProcesses]
+#[PreserveGlobalState(false)]
 class OrderNotificationPrivacyTest extends TestCase
 {
     private const CUSTOMER_EMAIL = 'customer@example.test';
@@ -57,9 +58,7 @@ class OrderNotificationPrivacyTest extends TestCase
         return $app;
     }
 
-    /**
-     * @dataProvider locales
-     */
+    #[DataProvider('locales')]
     public function test_valid_checkout_creates_an_order_and_notifies_the_approved_recipients(string $locale): void
     {
         $transport = $this->prepareCheckout($locale);

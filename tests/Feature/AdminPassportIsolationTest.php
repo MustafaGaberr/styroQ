@@ -18,7 +18,6 @@ use Illuminate\Testing\TestResponse;
 use Laravel\Passport\Bridge\ClientRepository as OAuthClients;
 use Laravel\Passport\Client;
 use Laravel\Passport\ClientRepository;
-use Laravel\Passport\Passport;
 use Monolog\Handler\NullHandler;
 use Tests\TestCase;
 
@@ -84,12 +83,11 @@ class AdminPassportIsolationTest extends TestCase
         ]);
 
         $clients = $this->app->make(ClientRepository::class);
-        $this->adminClient = $clients->create(null, 'Admin fixture', 'http://localhost', 'admins', true);
-        $this->customerClient = $clients->createPersonalAccessClient(null, 'Customer fixture', 'http://localhost');
-        $this->customerClient->forceFill(['provider' => 'users'])->save();
+        $this->adminClient = $clients->createPersonalAccessGrantClient('Admin fixture', 'admins');
+        $this->customerClient = $clients->createPersonalAccessGrantClient('Customer fixture', 'users');
         config([
             'auth.guards.api.client_id' => (string) $this->adminClient->id,
-            'auth.guards.api.client_secret' => $this->adminClient->secret,
+            'auth.guards.api.client_secret' => $this->adminClient->plainSecret,
         ]);
     }
 
@@ -147,8 +145,8 @@ class AdminPassportIsolationTest extends TestCase
 
     public function test_preexisting_admin_token_with_no_provider_is_rejected(): void
     {
+        $legacy = $this->customer->createToken('Legacy token for the same numeric identity');
         $this->customerClient->forceFill(['provider' => null])->save();
-        $legacy = $this->admin->createToken('Legacy admin fixture');
 
         $this->adminRequest('GET', '/api/user', $legacy->accessToken)->assertUnauthorized();
     }
@@ -160,32 +158,51 @@ class AdminPassportIsolationTest extends TestCase
         $adminId = (string) $this->adminClient->id;
         $this->assertNull($clients->getClientEntity($adminId));
         $this->assertNull($clients->getClientEntity('0'.$adminId));
-        $this->assertFalse($clients->validateClient($adminId, $this->adminClient->secret, 'personal_access'));
-        $this->assertFalse($clients->validateClient('0'.$adminId, $this->adminClient->secret, 'client_credentials'));
+        $this->assertFalse($clients->validateClient($adminId, $this->adminClient->plainSecret, 'personal_access'));
+        $this->assertFalse($clients->validateClient('0'.$adminId, $this->adminClient->plainSecret, 'client_credentials'));
         $this->assertNotNull($clients->getClientEntity((string) $this->customerClient->id));
     }
 
     public function test_hashed_admin_client_requires_its_own_configured_secret(): void
     {
-        $hashesClientSecrets = Passport::$hashesClientSecrets;
-        Passport::hashClientSecrets();
-        try {
-            $client = $this->app->make(ClientRepository::class)
-                ->create(null, 'Hashed admin fixture', 'http://localhost', 'admins', true);
-            config([
-                'auth.guards.api.client_id' => (string) $client->id,
-                'auth.guards.api.client_secret' => null,
-            ]);
+        $client = $this->app->make(ClientRepository::class)
+            ->createPersonalAccessGrantClient('Hashed admin fixture', 'admins');
+        config([
+            'auth.guards.api.client_id' => (string) $client->id,
+            'auth.guards.api.client_secret' => null,
+        ]);
 
-            $this->postJson('/api/login', ['email' => self::ADMIN_EMAIL, 'password' => self::PASSWORD])
-                ->assertStatus(503);
-            $this->assertDatabaseCount('oauth_access_tokens', 0);
+        $this->postJson('/api/login', ['email' => self::ADMIN_EMAIL, 'password' => self::PASSWORD])
+            ->assertStatus(503);
+        $this->assertDatabaseCount('oauth_access_tokens', 0);
 
-            config(['auth.guards.api.client_secret' => $client->plainSecret]);
-            $this->adminRequest('GET', '/api/user', $this->issueAdminToken())->assertOk();
-        } finally {
-            Passport::$hashesClientSecrets = $hashesClientSecrets;
-        }
+        config(['auth.guards.api.client_secret' => $client->plainSecret]);
+        $this->adminRequest('GET', '/api/user', $this->issueAdminToken())->assertOk();
+    }
+
+    public function test_existing_passport_client_ids_and_legacy_secrets_keep_working(): void
+    {
+        $adminSecret = str_repeat('A', 40);
+        $customerSecret = str_repeat('B', 40);
+        DB::table('oauth_clients')->where('id', $this->adminClient->id)->update(['secret' => $adminSecret]);
+        DB::table('oauth_clients')->where('id', $this->customerClient->id)->update(['secret' => $customerSecret]);
+
+        config(['auth.guards.api.client_secret' => null]);
+        $this->adminRequest('GET', '/api/user', $this->issueAdminToken())->assertOk();
+        $this->assertDatabaseHas('oauth_access_tokens', ['client_id' => $this->adminClient->id]);
+
+        $clients = $this->app->make(OAuthClients::class);
+        $this->assertTrue($clients->validateClient((string) $this->customerClient->id, $customerSecret, 'client_credentials'));
+        $this->assertFalse($clients->validateClient((string) $this->customerClient->id, $adminSecret, 'client_credentials'));
+        $this->assertFalse($clients->validateClient((string) $this->adminClient->id, $adminSecret, 'client_credentials'));
+    }
+
+    public function test_an_admin_can_sign_in_when_their_id_matches_the_reserved_client(): void
+    {
+        DB::table('admins')->where('id', $this->admin->id)->update(['id' => $this->adminClient->id]);
+
+        $this->adminRequest('GET', '/api/user', $this->issueAdminToken())
+            ->assertOk()->assertJsonPath('success.user.email', self::ADMIN_EMAIL);
     }
 
     public function test_missing_or_misbound_admin_client_fails_closed(): void

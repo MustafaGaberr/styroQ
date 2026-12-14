@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use App\Models\User;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Bootstrap\LoadConfiguration;
@@ -14,10 +17,8 @@ use Mockery;
 use Monolog\Handler\NullHandler;
 use Tests\TestCase;
 
-/**
- * @runTestsInSeparateProcesses
- * @preserveGlobalState disabled
- */
+#[RunTestsInSeparateProcesses]
+#[PreserveGlobalState(false)]
 class CheckoutEmailValidationTest extends TestCase
 {
     private const CUSTOMER_EMAIL = 'customer@example.test';
@@ -57,9 +58,7 @@ class CheckoutEmailValidationTest extends TestCase
         return $app;
     }
 
-    /**
-     * @dataProvider malformedAddresses
-     */
+    #[DataProvider('malformedAddresses')]
     public function test_email_line_breaks_are_rejected_before_checkout_side_effects(string $locale, string $email): void
     {
         $transport = $this->prepareCheckout($locale);
@@ -93,9 +92,7 @@ class CheckoutEmailValidationTest extends TestCase
         $this->assertCount(0, $transport->messages());
     }
 
-    /**
-     * @dataProvider locales
-     */
+    #[DataProvider('locales')]
     public function test_valid_checkout_creates_an_order_and_notifies_the_approved_recipients(string $locale): void
     {
         $transport = $this->prepareCheckout($locale);

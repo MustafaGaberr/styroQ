@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use App\Models\User;
 use Closure;
 use Illuminate\Contracts\Console\Kernel;
@@ -71,9 +74,7 @@ class ExceptionLogPrivacyTest extends TestCase
         return $app;
     }
 
-    /**
-     * @dataProvider requestPaths
-     */
+    #[DataProvider('requestPaths')]
     public function test_exception_logs_exclude_sensitive_values_from_real_routes(
         string $locale,
         string $method,
@@ -164,10 +165,8 @@ class ExceptionLogPrivacyTest extends TestCase
         }
     }
 
-    /**
-     * @runInSeparateProcess
-     * @preserveGlobalState disabled
-     */
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
     public function test_handled_payment_failure_logs_a_safe_application_call_site(): void
     {
         $gateway = Mockery::mock('overload:MyFatoorah\Library\API\Payment\MyFatoorahPaymentStatus');

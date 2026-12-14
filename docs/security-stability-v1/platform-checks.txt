@@ -1,0 +1,15 @@
+Fallback source: 29075d6ef68bd7b14c3fa58e03b0b33865ca9701.
+Composer audit, locked graph: 42 advisories before. zero after. PHP 8.4.28, Composer 2.11.4.
+npm audit, locked graph: 10 affected packages before. zero after. Node 24.11.1, npm 11.6.2.
+Composer strict validation and actual platform requirements: PASS.
+PHPUnit 13.5.2: 186 tests, 1539 assertions. XLSX subset at 128 MB: 3 tests, 25 assertions.
+MySQL 8.4.3 - schema tables and columns ['32', '223']
+PASS: migration up/down, legacy preservation, unique invoice, settlement, webhook replay, late failure, association mismatch
+Vite 8.4.3: locked npm ci. production build. 27 manifest entries. 36 files. 2 entry points. all references, JS syntax and ZIP CRC verified.
+Final asset bytes match the local fixture build used in the browser comparison.
+Asset ZIP SHA-256: 4de8fe4a7eb27663d352ec98ae58e1aa996a2500d038cb3aff876243fb0b9ea9
+Browser shop comparisons with matching synthetic fixtures: EN and AR at 1366x900 and 390x844. Text, sampled geometry, visible layout and filter direction matched.
+Browser admin comparisons: EN at 1366x900 and AR at 390x844. Sampled geometry, visible text and input types matched.
+Browser editor fixture: loaded RTL text and unordered list, preserved both in published semantic HTML, and cleared on an external form update.
+Screenshots may differ at the byte level with animation and simulated media. Remote resources were blocked by the fixture.
+MyFatoorah, Google and email use mocks or disabled outbound transport. No deployment or online data modification.

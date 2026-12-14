@@ -1,0 +1,37 @@
+public_build_relative_path	bytes	sha256	fallback_candidate	manifest_keys
+assets/Add-BioCSEUg.js	10044	a647722a98266e6e95e604fbe04c4551657664b220f250938b5868d131b912b7	new path	resources/js/pages/Products/Add.vue
+assets/AlertErrors-7Oy5oxLE.js	6312	3920054355182bd105229eb3955a3864c2ee3e5fe8d4ba7be23ea7e2e4a3b7b1	new path	_AlertErrors-7Oy5oxLE.js
+assets/App-CGBX-WLy.js	10098	20171ed24a98eece444df8d5681f547ffd7b90765d284a24ff2d658377881641	new path	_App-CGBX-WLy.js
+assets/App-CWakKOm0.css	79	24d8639272b8ee2ce2892909a105b2b30695562ea2494a2f427443151cb78b1b	new path	_App-CGBX-WLy.js, _App-CWakKOm0.css
+assets/Categories-C7JSnnKS.js	7906	4e6e06c188f216cd390ec587c1003dd2f1213d74e921080845d660dcb8197ea0	new path	resources/js/pages/Shop/Categories.vue
+assets/Categories-CCTiAbjc.js	9220	a529fd05625a69b4fa35116bad19e797d469b89e0181ce5e72ce3bbea5079562	new path	resources/js/pages/Blogs/Categories.vue
+assets/Home-BDDbIikc.js	7863	25f442013436db5f68b56ca68dccd850a22abea7413e6dad0f1e2967d846792e	new path	resources/js/pages/Home/Home.vue
+assets/Index-85tq2RYp.js	6000	f158ae7bfb53ea4b32a640805b745dce00ab839c45bdcee93232b156b800fd8a	new path	resources/js/pages/Settings/Index.vue
+assets/Index-B6J-M1pp.js	9549	7dbad332d76526921e3d0878d49d9c89bdd8ac58823520c4f02739a823aaf541	new path	resources/js/pages/ProductCategories/Index.vue
+assets/Index-C4W1M5tR.css	81	66a48b51e9fee4ed934209e3dbb7c66220a0939d584012a9d640a07000ef3fce	new path	resources/js/pages/Messages/Index.vue
+assets/Index-CDtL96DY.js	10162	46646bba4b77a6f7af037844b2fb2bcb9b9bc268382644095b05fe467400a3f0	new path	resources/js/pages/Resources/Index.vue
+assets/Index-CJV9l_hA.js	4222	bcbbce18c3c57565616692f35364790a5db98039d871c072d1d16ec8b97a4cbf	new path	resources/js/pages/Logos/Index.vue
+assets/Index-D2TxWgqu.css	247	74928a4fc475658f462d5ce386c346f3e49347e0fe40f65c7d3ecbc7d2b1f8f9	new path	resources/js/pages/Resources/Index.vue
+assets/Index-DU322f1R.css	81	80812f5149e6e5d6b4af2d9775147650ee3258672ce81ae128a2abcf4bb179a0	new path	resources/js/pages/Products/Index.vue
+assets/Index-DuzGagWo.js	11034	f6862e65086faef1ce55f4b6b3d2ae225c365788362c4425422af5e9aa4edd3b	new path	resources/js/pages/Products/Index.vue
+assets/Index-SfoOVCy3.js	3122	8e23dcb9ad6b527811f15d69e648b6da873ea6d7a211f8fda1269face63c25c1	new path	resources/js/pages/Messages/Index.vue
+assets/Index-e7dMdGbu.js	7699	4c01c1b1b3b6eed94763b4e0628ae61590ad8c943be5cbeeeb58be7e00068954	new path	resources/js/pages/Categories/Index.vue
+assets/Orders-BagPUBCr.css	81	d2ad7806bbeaa10b42d02cbbac32025fb39db43968093a316c3f80f50548e753	new path	resources/js/pages/Shop/Orders.vue
+assets/Orders-CjAMVYND.js	13193	8a51fafd27f3ef6c70325756a4047fec29eacd5a55dd08c816f255893ac84e46	new path	resources/js/pages/Shop/Orders.vue
+assets/Posts-BGC7XuNz.css	81	0a173eeb2eafcbcb1483b2e2b91a535943f7d686404c200adc2efa1a8afe463d	new path	resources/js/pages/Blogs/Posts.vue
+assets/Posts-XkBnD1OI.js	14017	d59c81b2f267c4608182900ba6ab6fe49a22d7fa25fd9d36ff9ee36ae5955120	new path	resources/js/pages/Blogs/Posts.vue
+assets/Product-Bk9N0c-a.js	4617	e5ddf2ad5de059d0fe5bdf81a30606b1cecc2e5ae627ec6bb6312ef7e8700fce	new path	resources/js/pages/Shop/Product.vue
+assets/Products-BYZjJa6g.css	81	53dfd7e3b5450c446db6d67193e5168e3c4c2c5613590e79a981b5bb468e2c49	new path	resources/js/pages/Shop/Products.vue
+assets/Products-eYyMBZPq.js	12589	b57e11d398c600a85d0ed71c6aaf88175a1ffacf7b4eccf4d8d8962e382cca51	new path	resources/js/pages/Shop/Products.vue
+assets/SignIn-BOdjPuis.css	1636922	443f51bbe7acdb6246ec4df59de7abff1644067a9fb29b375e5dcd40c56a3536	new path	resources/js/pages/login/SignIn.vue
+assets/SignIn-hD3cjUNA.js	5907	4fd01d111db7fa965bce9a97b87233645cfdb6ea5a722fdafbd7dc5e4e988b4d	new path	resources/js/pages/login/SignIn.vue
+assets/Sliders-CMh-LGNE.js	4226	9328d2e797ad6a04afa05e189353d835d84fae73b8ec05495dacf95969d22280	new path	resources/js/pages/Sliders/index.vue
+assets/StorefrontEditor-xSzev4b3.js	42132	d37a76b21dc074ec7214ae4502682029af46e7321886a89dcc45766d1c16f429	new path	_StorefrontEditor-xSzev4b3.js
+assets/app-B_SY1GJM.css	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	new path	resources/css/app.css
+assets/app-BgH1uB6R.js	1185867	63628e4aa8eb0a26843acf5c9b5873a01ee6682f58b9788154fc409dc0974042	new path	resources/js/app.js
+assets/app-D3fGiM8l.css	7373	f3558a0c4289bdeff84e7f09f5601868cf7781d2fda0b8f68c6420265b59b9e7	new path	resources/js/app.js
+assets/quill-bDOfrhjh.js	165498	efceb8a6c69a89de8774e2e7d7ce2ceec26297c5f66db1f2e369a12e2d8e6253	new path	node_modules/quill/quill.js
+assets/style-CHgHJNNM.js	25453	971678c9f0dba35c46150967cd1487228b67c123768fd95af990e07c16bae300	new path	_style-CHgHJNNM.js
+assets/style-DVMV0laq.css	12881	44a0e3c4d5e62125f2f72f60f799a60559f274727f96a267fe17682acc9e8c1a	new path	_style-CHgHJNNM.js, _style-DVMV0laq.css
+assets/vue-quill-D_l7QDvQ.css	22575	c0771a240240af5df3a8ac9916fde44c81fc9e95233577876df1f93d1bd3bfda	new path	_StorefrontEditor-xSzev4b3.js, _vue-quill-D_l7QDvQ.css, resources/js/pages/Shop/Product.vue
+manifest.json	8495	2f8fb5feccbfde33ea7acd7c84ca0d83fcc17b2fa6117458551ab1d2c7f1532a	changed	(manifest)

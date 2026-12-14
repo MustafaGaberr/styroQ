@@ -88,10 +88,10 @@
                                 <!-- Tab panes -->
                                 <div class="tab-content p-3 text-muted">
                                     <div class="tab-pane active" :id="'tab-en'+index" role="tabpane">
-                                        <QuillEditor :toolbar="toolbarOptions" v-model:content="form.sections[index].content_en"  contentType="html"/>
+                                        <QuillEditor :toolbar="toolbarOptions" v-model:content="form.sections[index].content_en"/>
                                     </div>
                                     <div class="tab-pane" :id="'tab-ar'+index" role="tabpane">
-                                        <QuillEditor :toolbar="toolbarOptions" v-model:content="form.sections[index].content_ar"  contentType="html"/>
+                                        <QuillEditor :toolbar="toolbarOptions" v-model:content="form.sections[index].content_ar"/>
                                     </div>
                                 </div>
                             </div>
@@ -107,8 +107,7 @@
 </template>
 <script>
 import LayoutDefault from '../../layouts/App.vue';
-import { QuillEditor } from '@vueup/vue-quill'
-import '@vueup/vue-quill/dist/vue-quill.snow.css';
+import QuillEditor from '@/Components/StorefrontEditor.vue'
 import ImageModal from '../../Components/Modals/Product/Image.vue';
 import {Form} from 'vform'
 

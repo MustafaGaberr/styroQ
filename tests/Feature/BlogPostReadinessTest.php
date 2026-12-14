@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use App\Models\Admin;
 use App\Models\Post;
 use Illuminate\Contracts\Console\Kernel;
@@ -59,7 +60,7 @@ class BlogPostReadinessTest extends TestCase
         View::share('categories', []);
     }
 
-    /** @dataProvider missingImages */
+    #[DataProvider('missingImages')]
     public function test_creates_post_without_image(array $image): void
     {
         $this->asWriter(70);
@@ -83,7 +84,7 @@ class BlogPostReadinessTest extends TestCase
         $this->assertDatabaseCount('posts', 0);
     }
 
-    /** @dataProvider writerIds */
+    #[DataProvider('writerIds')]
     public function test_admin_id_does_not_supply_a_storefront_author(int $adminId): void
     {
         $this->asWriter($adminId);
@@ -128,7 +129,7 @@ class BlogPostReadinessTest extends TestCase
     public function test_blog_writes_require_the_admin_guard(): void
     {
         $post = Post::create($this->payload() + ['slug' => 'fixture-post', 'author_id' => 9, 'image' => '']);
-        $this->app->instance(ResourceServer::class, $this->createMock(ResourceServer::class));
+        $this->app->instance(ResourceServer::class, $this->createStub(ResourceServer::class));
         $this->actingAs(new \App\Models\User(['id' => 7]), 'web');
 
         $this->postJson('/api/blogs_posts_save', $this->payload())->assertUnauthorized();
@@ -185,7 +186,7 @@ class BlogPostReadinessTest extends TestCase
     private function asWriter(int $id): void
     {
         // This suite exercises blog behavior behind the API guard; the MySQL suite issues real Passport tokens.
-        $this->app->instance(ResourceServer::class, $this->createMock(ResourceServer::class));
+        $this->app->instance(ResourceServer::class, $this->createStub(ResourceServer::class));
         $this->actingAs(new Admin(['id' => $id, 'name' => 'Fixture Writer']), 'api');
     }
 
