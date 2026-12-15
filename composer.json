@@ -52,6 +52,9 @@
         }
     },
     "scripts": {
+        "pre-autoload-dump": [
+            "@php bootstrap/disable-payment-sdk-updates.php"
+        ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php artisan package:discover --ansi"

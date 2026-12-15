@@ -93,7 +93,7 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
 </script>
 <script type="application/ld+json">
 {!! json_encode([
-    "@context" => "https://schema.org",
+    "\x40context" => "https://schema.org",
     "@type" => "Product",
     "name" => $product->name,
     "image" => ['https://www.styroq.com/storages/images/shop/'.$product->image],
