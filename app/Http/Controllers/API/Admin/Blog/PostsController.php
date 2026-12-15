@@ -31,7 +31,8 @@ class PostsController extends Controller
 
 
 
-        $success['posts'] = $query->with("category")->latest()->paginate(10);
+        $success['posts'] = $query->with('category')->latest()->paginate(10)
+            ->through(static fn (Post $post) => $post->append('image_url'));
         $success['categories'] = PostCategory::latest()->get();
         return response()->json(['success' => $success], 200);
     }

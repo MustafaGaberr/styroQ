@@ -57,8 +57,8 @@
                                     </template>
                                     <template #tbody="{row}">
                                         <TableBody>
-                                            <a v-if="row.image" href="javascript:;" @click="$swal.fire({imageUrl:'/'+STORAGE_PATH+'/images/shop/'+row.image})">
-                                                <img :src="row.image" :alt="row.title" width="70">
+                                            <a v-if="row.image_url" href="javascript:;" @click="$swal.fire({imageUrl: row.image_url})">
+                                                <img :src="row.image_url" :alt="row.title" width="70">
                                             </a>
                                         </TableBody>
                                         <TableBody>
