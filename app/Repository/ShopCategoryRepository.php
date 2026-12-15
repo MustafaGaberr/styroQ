@@ -54,15 +54,10 @@ class ShopCategoryRepository implements ShopCategoryRepositoryInterface {
     }
     
     public function update(Request $request,Category $category): bool { 
-        $data=[
-            'name_en' => $request->name_en,
-            'name_ar' => $request->name_ar,            
-        ];
-        // if ($request->image) {
-        //     $filePath = $request->image->store('images/categories', 'public');
-        //     $data = array_merge($data,['image' => basename($filePath)]);
-        //     Storage::disk('public')->delete('images/categories/'.$category->image);
-        // }
+        $data = array_filter(
+            $request->only('name_en', 'name_ar'),
+            static fn ($name) => $name !== null,
+        );
         return $category->update($data);
     }
     
