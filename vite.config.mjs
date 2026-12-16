@@ -1,10 +1,8 @@
-import { fileURLToPath, URL } from 'node:url'
-import { resolve, dirname } from 'node:path'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import VueI18nPlugin from '@intlify/unplugin-vue-i18n/vite'
 import laravel from 'laravel-vite-plugin';
-import path from 'path'
+import path from 'node:path'
 
 export default defineConfig({
     plugins: [
@@ -17,18 +15,16 @@ export default defineConfig({
             refresh: true,
         }),
         VueI18nPlugin({
-            // runtimeOnly: false,
-            include: resolve(dirname(fileURLToPath(import.meta.url)), './resources/js/src/i18n/locales/**'), 
-            // include: path.resolve(__dirname, './resources/js/src/i18n/locales'),
+            include: path.resolve(import.meta.dirname, './resources/js/src/i18n/locales/**'),
         })
     ],
     resolve: {
         alias: {
-            // '@': fileURLToPath(new URL('./src', import.meta.url)),
-            '@': path.resolve(__dirname, './resources/js'),
+            '@': path.resolve(import.meta.dirname, './resources/js'),
         }
     },
     build: {
+        target: ['es2020', 'edge88', 'firefox78', 'chrome87', 'safari14'],
         chunkSizeWarningLimit: 1600
     }
 })

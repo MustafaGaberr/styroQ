@@ -1,0 +1,10 @@
+Warning: Kindly install and enable PHP cURL extension in your server. in [isolated-release]\vendor\myfatoorah\library\autoload.php on line 24
+PHPUnit 9.6.39 by Sebastian Bergmann and contributors.
+
+...............................................................  63 / 180 ( 35%)
+............................................................... 126 / 180 ( 70%)
+......................................................          180 / 180 (100%)
+
+Time: 01:30.549, Memory: 80.00 MB
+
+OK (180 tests, 1521 assertions)

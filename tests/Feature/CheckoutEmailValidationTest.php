@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use App\Models\User;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Bootstrap\LoadConfiguration;
@@ -14,10 +17,8 @@ use Mockery;
 use Monolog\Handler\NullHandler;
 use Tests\TestCase;
 
-/**
- * @runTestsInSeparateProcesses
- * @preserveGlobalState disabled
- */
+#[RunTestsInSeparateProcesses]
+#[PreserveGlobalState(false)]
 class CheckoutEmailValidationTest extends TestCase
 {
     private const CUSTOMER_EMAIL = 'customer@example.test';
@@ -57,9 +58,7 @@ class CheckoutEmailValidationTest extends TestCase
         return $app;
     }
 
-    /**
-     * @dataProvider malformedAddresses
-     */
+    #[DataProvider('malformedAddresses')]
     public function test_email_line_breaks_are_rejected_before_checkout_side_effects(string $locale, string $email): void
     {
         $transport = $this->prepareCheckout($locale);
@@ -93,9 +92,7 @@ class CheckoutEmailValidationTest extends TestCase
         $this->assertCount(0, $transport->messages());
     }
 
-    /**
-     * @dataProvider locales
-     */
+    #[DataProvider('locales')]
     public function test_valid_checkout_creates_an_order_and_notifies_the_approved_recipients(string $locale): void
     {
         $transport = $this->prepareCheckout($locale);
@@ -153,11 +150,15 @@ class CheckoutEmailValidationTest extends TestCase
         }
 
         // Minimal recovered checkout schema, in memory only.
+        DB::statement('CREATE TABLE users (id INTEGER PRIMARY KEY)');
+        DB::table('users')->insert(['id' => 42]);
         DB::statement('CREATE TABLE shop_countries (id INTEGER PRIMARY KEY)');
         DB::statement('CREATE TABLE shop_shipping_methods (id INTEGER PRIMARY KEY, name_en TEXT, cost NUMERIC)');
         DB::statement('CREATE TABLE shop_products (id INTEGER PRIMARY KEY, name_en TEXT, name_ar TEXT, image TEXT, price NUMERIC, discount NUMERIC)');
         DB::statement('CREATE TABLE shop_carts (id INTEGER PRIMARY KEY, user_id INTEGER, product_id INTEGER, qty INTEGER)');
         DB::statement('CREATE TABLE shop_orders (id INTEGER PRIMARY KEY, user_id INTEGER, country_id INTEGER, shipping_method_id INTEGER, status INTEGER DEFAULT 0, fname TEXT, lname TEXT, email TEXT, phone TEXT, address_1 TEXT, address_2 TEXT, company TEXT, city TEXT, postcode TEXT, notes TEXT, mf_session TEXT, created_at TEXT, updated_at TEXT)');
+        (require database_path('migrations/2026_12_13_120000_add_payment_snapshot_to_shop_orders.php'))->up();
+        config(['myfatoorah.allow_legacy_payment_return' => true]);
         DB::statement('CREATE TABLE shop_order_details (id INTEGER PRIMARY KEY, order_id INTEGER, product_id INTEGER, price NUMERIC, qty INTEGER)');
         DB::table('shop_countries')->insert(['id' => 1]);
         DB::table('shop_shipping_methods')->insert(['id' => 1, 'name_en' => 'Fixture Delivery', 'cost' => 2]);
@@ -171,7 +172,7 @@ class CheckoutEmailValidationTest extends TestCase
         $transport = Mail::mailer()->getSymfonyTransport();
         $this->assertInstanceOf(ArrayTransport::class, $transport);
         $gateway = Mockery::mock('overload:MyFatoorah\Library\API\Payment\MyFatoorahPaymentEmbedded');
-        $gateway->shouldReceive('getCheckoutGateways')->with(18, 'KWD', false)->andReturnUsing(function () {
+        $gateway->shouldReceive('getCheckoutGateways')->with(18.0, 'KWD', false)->andReturnUsing(function () {
             $this->gatewayCalls++;
             return ['all' => [['PaymentMethodId' => 1]]];
         });
@@ -181,7 +182,7 @@ class CheckoutEmailValidationTest extends TestCase
             return (object) ['SessionId' => 'fixture-checkout-session'];
         });
         Mockery::mock('alias:MyFatoorah\Library\MyFatoorah')->shouldReceive('getMFCountries')->andReturn([
-            config('myfatoorah.country_iso') => ['testPortal' => 'https://gateway.example.test'],
+            config('myfatoorah.country_iso') => ['testPortal' => 'https://gateway.example.test', 'portal' => 'https://gateway.example.test'],
         ]);
 
         return $transport;

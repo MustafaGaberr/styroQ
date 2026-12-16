@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Contracts\Console\Kernel;
@@ -54,9 +55,7 @@ class AccountEmailValidationTest extends TestCase
         return $app;
     }
 
-    /**
-     * @dataProvider malformedEmails
-     */
+    #[DataProvider('malformedEmails')]
     public function test_malformed_emails_are_rejected_before_account_actions(
         string $locale,
         string $flow,
@@ -100,9 +99,7 @@ class AccountEmailValidationTest extends TestCase
         Notification::assertNothingSent();
     }
 
-    /**
-     * @dataProvider accountFlows
-     */
+    #[DataProvider('accountFlows')]
     public function test_valid_account_email_behavior_is_preserved(string $locale, string $flow): void
     {
         $user = $this->prepareAccount($locale, $flow === 'register' ? null : self::EMAIL);

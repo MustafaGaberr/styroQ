@@ -93,7 +93,7 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
 </script>
 <script type="application/ld+json">
 {!! json_encode([
-    "@context" => "https://schema.org",
+    "\x40context" => "https://schema.org",
     "@type" => "Product",
     "name" => $product->name,
     "image" => ['https://www.styroq.com/storages/images/shop/'.$product->image],
@@ -110,7 +110,7 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
         "availability" => "https://schema.org/InStock",
         "url" => url()->current()
     ]
-], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
+], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_HEX_TAG | JSON_HEX_AMP) !!}
 </script>
 
 
@@ -238,7 +238,7 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
                                 <div class="blog-wrap pb-3">
                                     <!-- blog-info-wrap -->
                                     <h2 class="blog-title text-info mb-3">{{__('web.description')}}</h2>
-                                    <div class="blog-info-wrap b-radius-8" style="white-space: pre-wrap">{!!$product->description!!}</div>
+                                    <div class="blog-info-wrap b-radius-8" style="white-space: pre-wrap">{!! \App\Support\StorefrontHtml::clean($product->description) !!}</div>
                                     <!-- blog-info-wrap -->
                                 </div>
                                 <!-- blog-wrap -->

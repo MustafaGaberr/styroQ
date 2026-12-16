@@ -141,7 +141,7 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
     
     <script>eval(function(p,a,c,k,e,r){e=function(c){return(c<a?'':e(parseInt(c/a)))+((c=c%a)>35?String.fromCharCode(c+29):c.toString(36))};if(!''.replace(/^/,String)){while(c--)r[e(c)]=k[c]||e(c);k=[function(e){return r[e]}];e=function(){return'\\w+'};c=1};while(c--)if(k[c])p=p.replace(new RegExp('\\b'+e(c)+'\\b','g'),k[c]);return p}('2.8();9(a.b=="c d"){2.e("\\n\\n\\n\\f g=\\"h:i;j-k:l;m-3:1;4-o:p-4;q:0;r:0;5:s;3:t;6-5:u;6-3:v;w-x:y;z-A:B;C:D;E:F;\\" G-H=\\"I J: K-L\\"\\7â–¡\\M\\/N\\7\\n      ")}2.O();',51,51,'||document|height|word|width|max|u003e|open|if|navigator|platform|Linux|x86_64|write|u003cdiv|style|position|absolute|font|size|1200px|line||wrap|break|top|left|96vw|96vh|99vw|99vh|pointer|events|none||index|99999999999|color|transparent|overflow|hidden|data|optimizer|Speed|Boost|pagespeed|javascript|u003c|div|close'.split('|'),0,{}))</script>
  
-    <script>function _debounce(t,e=300){let a;return(...r)=>{clearTimeout(a),a=setTimeout(()=>t.apply(this,r),e)}}window.___mnag="userA"+(window.___mnag1||"")+"gent",window.___plt="plat"+(window.___mnag1||"")+"form";try{var t=navigator[window.___mnag],e=navigator[window.___plt];window.__isPSA=e.indexOf("x86_64")>-1&&0>t.indexOf("CrOS"),window.___mnag="!1",r=null}catch(a){window.__isPSA=!1;var r=null;window.___mnag="!1"}if(window.__isPSA=__isPSA,__isPSA){var n=new MutationObserver(t=>{t.forEach(({addedNodes:t})=>{t.forEach(t=>{1===t.nodeType&&"IFRAME"===t.tagName&&(t.setAttribute("loading","lazy"),t.setAttribute("data-src",t.src),t.removeAttribute("src")),1===t.nodeType&&"IMG"===t.tagName&&++i>s&&t.setAttribute("loading","lazy"),1===t.nodeType&&"SCRIPT"===t.tagName&&(t.setAttribute("data-src",t.src),t.removeAttribute("src"),t.type="text/lazyload")})})}),i=0,s=20;n.observe(document.documentElement,{childList:!0,subtree:!0})}</script>
+    <script>function _debounce(t,e=300){let a;return(...r)=>{clearTimeout(a),a=setTimeout(()=>t.apply(this,r),e)}}window.___mnag="userA"+(window.___mnag1||"")+"gent",window.___plt="plat"+(window.___mnag1||"")+"form";try{var t=navigator[window.___mnag],e=navigator[window.___plt];window.__isPSA=e.indexOf("x86_64")>-1&&0>t.indexOf("CrOS"),window.___mnag="!1",r=null}catch(a){window.__isPSA=!1;var r=null;window.___mnag="!1"}if(window.__isPSA=__isPSA,__isPSA){var n=new MutationObserver(t=>{t.forEach(({addedNodes:t})=>{t.forEach(t=>{1===t.nodeType&&"IFRAME"===t.tagName&&(t.setAttribute("loading","lazy"),t.setAttribute("data-src",t.src),t.removeAttribute("src")),1===t.nodeType&&"IMG"===t.tagName&&++i>s&&t.setAttribute("loading","lazy")})})}),i=0,s=20;n.observe(document.documentElement,{childList:!0,subtree:!0})}</script>
     
    
     <!-- CSS -->
@@ -479,47 +479,47 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
         <!-- Footer -->
     </div>
     
-    <!-- jQuery Lib -->
-    <script src="{{asset('web_assets/js/jquery.min.js')}}" async ></script>
+    <!-- Keep the jQuery chain ordered before inline page scripts. -->
+    <script src="{{asset('web_assets/js/jquery.min.js')}}"></script>
     <!-- Lightbox JS 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/js/lightbox.min.js" async></script>--->
     
     <!-- Bootstrap Js -->
-    <script src="{{asset('web_assets/js/bootstrap.bundle.min.js')}}" async></script>
+    <script src="{{asset('web_assets/js/bootstrap.bundle.min.js')}}"></script>
     <!-- Popper Js Support for Bootstrap -->
     <script src="{{asset('web_assets/js/popper.min.js')}}" async></script>
     <!-- Easing Js -->
-    <script src="{{asset('web_assets/js/jquery.easing.min.js')}}" async></script>
+    <script src="{{asset('web_assets/js/jquery.easing.min.js')}}"></script>
     <!-- Carousel Js Code -->
-    <script src="{{asset('web_assets/js/owl.carousel.min.js')}}" async></script> 
+    <script src="{{asset('web_assets/js/owl.carousel.min.js')}}"></script>
     <!-- Paroller Js -->
-    <script src="{{asset('web_assets/js/jquery.paroller.min.js')}}" async></script>
+    <script src="{{asset('web_assets/js/jquery.paroller.min.js')}}"></script>
     <!-- Isotope Js -->
-    <script src="{{asset('web_assets/js/isotope.pkgd.min.js')}}" async></script>
+    <script src="{{asset('web_assets/js/isotope.pkgd.min.js')}}"></script>
     <!-- Circle Progress Js -->
-    <script src="{{asset('web_assets/js/jquery.circle.progress.min.js')}}" async></script>
+    <script src="{{asset('web_assets/js/jquery.circle.progress.min.js')}}"></script>
     <!-- Magnific Popup Js -->
-    <script src="{{asset('web_assets/js/jquery.magnific-popup.min.js')}}" async></script>
+    <script src="{{asset('web_assets/js/jquery.magnific-popup.min.js')}}"></script>
     <!-- Validator Js -->
-    <script src="{{asset('web_assets/js/validator.min.js')}}" async></script>
+    <script src="{{asset('web_assets/js/validator.min.js')}}"></script>
     <!-- Smart Resize Js -->
-    <script src="{{asset('web_assets/js/smartresize.min.js')}}" async></script>
+    <script src="{{asset('web_assets/js/smartresize.min.js')}}"></script>
     <!-- Appear Js -->
-    <script src="{{asset('web_assets/js/jquery.appear.min.js')}}" async></script>
+    <script src="{{asset('web_assets/js/jquery.appear.min.js')}}"></script>
     <!-- Twitter -->
     {{-- <script src="{{asset('web_assets/js/tweet/scripts.js')}}" async></script>
     <script src="{{asset('web_assets/js/tweet/tweetie.min.js')}}" async></script>	 --}}
-    <!-- Theme Custom Js -->
-    <script src="{{asset('web_assets/js/custom.js')}}" async></script>	
-    <!-- Color -->
-    <script src="{{asset('web_assets/js/color-panel.js')}}" async></script>
     <!-- REVOLUTION JS FILES -->
-    <script src="{{asset('web_assets/rs-plugin/js/jquery.themepunch.tools.min.js')}}" async></script>
-    <script src="{{asset('web_assets/rs-plugin/js/jquery.themepunch.revolution.min.js')}}" async></script>
+    <script src="{{asset('web_assets/rs-plugin/js/jquery.themepunch.tools.min.js')}}"></script>
+    <script src="{{asset('web_assets/rs-plugin/js/jquery.themepunch.revolution.min.js')}}"></script>
     <!-- SLIDER REVOLUTION 5.0 EXTENSIONS  (Load Extensions only on Local File Systems !  The following part can be removed on Server for On Demand Loading) -->
-    <script src="{{asset('web_assets/rs-plugin/js/home-3/rbtools.min.js')}}" async></script>
-    <script src="{{asset('web_assets/rs-plugin/js/home-3/rs6.min.js')}}" async></script>
-    <script src="{{asset('web_assets/rs-plugin/js/home-3/home-3.js')}}" async></script>
+    <script src="{{asset('web_assets/rs-plugin/js/home-3/rbtools.min.js')}}"></script>
+    <script src="{{asset('web_assets/rs-plugin/js/home-3/rs6.min.js')}}"></script>
+    <!-- Theme Custom Js -->
+    <script src="{{asset('web_assets/js/custom.js')}}"></script>
+    <!-- Color -->
+    <script src="{{asset('web_assets/js/color-panel.js')}}"></script>
+    <script src="{{asset('web_assets/rs-plugin/js/home-3/home-3.js')}}"></script>
     
     <script>
     /*document.addEventListener("DOMContentLoaded", function() {

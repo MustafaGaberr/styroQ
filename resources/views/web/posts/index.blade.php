@@ -149,7 +149,9 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
         <!-- Blog Card 1 -->
         <div class="col-lg-6 col-lg-offset-0 col-md-6 col-md-offset-0 col-sm-10 col-sm-offset-1 col-xs-12 mb-3">
             <div class="card">
-            <img src="{{ \Str::startsWith($post->image, 'http') ? $post->image : asset('storages/' . $post->image) }}" alt="city">
+            @if($imageUrl = $post->image_url)
+            <img src="{{ $imageUrl }}" alt="city">
+            @endif
             <div class="content">
               <h2>
                   @if(app()->getLocale() == 'en')
@@ -172,7 +174,9 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
         </div>
        <!-- <div class="col-md-4"> 
         <div class="card h-100 shadow-sm border-0">
-        <img src="{{ \Str::startsWith($post->image, 'http') ? $post->image : asset('storages/' . $post->image) }}" class="card-img-top" alt="Blog Title">
+        @if($imageUrl = $post->image_url)
+        <img src="{{ $imageUrl }}" class="card-img-top" alt="Blog Title">
+        @endif
         <div class="card-body">
         <span class="badge bg-primary mb-2">
           {{ $post->category ? $post->category->name : 'Uncategorized' }}

@@ -12,6 +12,7 @@ use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Illuminate\Http\Request;
 
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class ExportFullRefunds implements FromCollection,WithHeadings,ShouldAutoSize
@@ -115,7 +116,7 @@ class ExportFullRefunds implements FromCollection,WithHeadings,ShouldAutoSize
         // dd($paymentRequests->get()->toArray());
         // return $RefundOrders;
     }
-    public function collection()
+    public function collection(): Collection
 {
     $filter=$this->request->filter;
     // dd($filter);

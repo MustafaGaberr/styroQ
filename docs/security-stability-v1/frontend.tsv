@@ -1,0 +1,10 @@
+﻿status	path	reason
+M	lang/ar/passwords.php	رسالة عامة مترجمة تمنع تعداد حسابات الاسترداد
+M	lang/en/passwords.php	رسالة عامة مترجمة تمنع تعداد حسابات الاسترداد
+M	package-lock.json	ترقية تبعيات البناء المعرضة ضمن النطاقات المعلنة
+M	public/.htaccess	السياسة المقابلة لجذر public مع تمرير Authorization والمحافظة على التوجيه
+M	resources/js/Components/Modals/Blog/Posts/Add.vue	إرسال multipart عبر POST في تعديل المقال دون تغيير الواجهة
+M	resources/views/web/categories/show.blade.php	الإبقاء على قالب المدونة وإخفاء عنصر الصورة المعطّلة فقط
+M	resources/views/web/posts/index.blade.php	الإبقاء على قالب المدونة وإخفاء عنصر الصورة المعطّلة فقط
+M	resources/views/web/posts/show.blade.php	الإبقاء على قالب المدونة وإخفاء عنصر الصورة المعطّلة فقط
+M	resources/views/web/tags/show.blade.php	الإبقاء على قالب المدونة وإخفاء عنصر الصورة المعطّلة فقط

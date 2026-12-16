@@ -23,7 +23,7 @@ class ResourcesController extends Controller
             'name_en' => 'required|string',
             'name_ar' => 'required|string',
             'category_id' => 'nullable|exists:categories,id',
-            'file' => 'required|mimes:jpeg,png,jpg,gif,svg,pdf',
+            'file' => 'required|file|mimes:jpeg,png,jpg,gif,webp,pdf|max:20480',
         ]);
 
         $success = ResourceFacade::create($request);
@@ -36,9 +36,9 @@ class ResourcesController extends Controller
             'name_en' => 'nullable|string',
             'name_ar' => 'nullable|string',
             'category_id' => 'nullable|exists:categories,id',
-            'file' => 'required|mimes:jpeg,png,jpg,gif,svg,pdf',
+            'file' => 'required|file|mimes:jpeg,png,jpg,gif,webp,pdf|max:20480',
         ]);
-        $resource = Resource::find($resource_id);
+        $resource = Resource::findOrFail($resource_id);
         $success=ResourceFacade::update($request,$resource);
 
         return response()->json(['success' => $success],200);

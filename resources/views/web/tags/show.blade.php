@@ -56,7 +56,9 @@
           <!-- Blog Card 1 -->
           <div class="col-md-4">
             <div class="card h-100 shadow-sm border-0">
-              <img src="{{ \Str::startsWith($post->image, 'http') ? $post->image : asset('storages/' . $post->image) }}" class="card-img-top" alt="Blog Title">
+              @if($imageUrl = $post->image_url)
+              <img src="{{ $imageUrl }}" class="card-img-top" alt="Blog Title">
+              @endif
               <div class="card-body">
                 <span class="badge bg-primary mb-2">
                   {{ $post->category ? $post->category->name : 'Uncategorized' }}

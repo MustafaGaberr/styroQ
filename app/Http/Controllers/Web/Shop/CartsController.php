@@ -42,7 +42,7 @@ class CartsController extends Controller
 
        // dd($request);
 
-        ShopCartFacade::create($request);
+        abort_unless(ShopCartFacade::create($request), 422);
 
         return response()->json([
             'status' => true,
@@ -54,9 +54,9 @@ class CartsController extends Controller
     { 
         // dd($request->all());
         $request->validate([
-            'products' => 'required|array',
+            'products' => 'required|array|max:100',
             'products.*.product_id' => 'required|exists:shop_products,id',
-            'products.*.qty' => 'required|numeric',
+            'products.*.qty' => 'required|integer|min:1|max:2147483647',
         ]);
         
         ShopCartFacade::update($request);
@@ -66,7 +66,8 @@ class CartsController extends Controller
 
     public function destroy (Request $request,Cart $cart)
     { 
-        ShopCartFacade::destroy($cart->id);
+        abort_unless((string) $cart->user_id === (string) $request->user()->getAuthIdentifier(), 404);
+        ShopCartFacade::destroy($cart);
         return redirect()->back()->with('success_message', true);
     }
 

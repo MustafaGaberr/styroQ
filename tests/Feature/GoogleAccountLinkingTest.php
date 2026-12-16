@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use App\Models\User;
 use GuzzleHttp\Client;
 use GuzzleHttp\Handler\MockHandler;
@@ -61,9 +62,7 @@ class GoogleAccountLinkingTest extends TestCase
         DB::statement('CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL COLLATE NOCASE UNIQUE, password TEXT, google_id TEXT, created_at TEXT, updated_at TEXT)');
     }
 
-    /**
-     * @dataProvider linkedEmailClaims
-     */
+    #[DataProvider('linkedEmailClaims')]
     public function test_linked_subject_signs_in_without_rewriting_profile(?string $email, array $claims): void
     {
         $user = $this->customer(['google_id' => self::SUBJECT]);
@@ -113,9 +112,7 @@ class GoogleAccountLinkingTest extends TestCase
         $this->assertDatabaseCount('users', 1);
     }
 
-    /**
-     * @dataProvider unverifiedEmails
-     */
+    #[DataProvider('unverifiedEmails')]
     public function test_unverified_or_missing_email_cannot_link_even_with_a_local_session(?string $email, array $claims): void
     {
         $user = $this->customer();
@@ -195,9 +192,7 @@ class GoogleAccountLinkingTest extends TestCase
         $this->assertDatabaseCount('users', 0);
     }
 
-    /**
-     * @dataProvider authoritativeEmails
-     */
+    #[DataProvider('authoritativeEmails')]
     public function test_new_google_customer_can_register(string $email, array $claims): void
     {
         $this->googleCallback(self::SUBJECT, $email, $claims)->assertRedirect('/en/shop');

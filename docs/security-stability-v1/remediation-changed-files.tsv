@@ -1,0 +1,56 @@
+status	path	reason
+M	app/Auth/AdminTokenGuard.php	فرض العمر الفعلي لتوكن الإدارة القديم والجديد عند التفويض
+M	app/Auth/AdminTokenIssuer.php	إصدار توكن الإدارة بعمر محدد حسب إعدادات التطبيق
+M	app/Console/Commands/Install.php	إغلاق أمر التثبيت القديم الذي يمكن أن يغيّر بيانات التشغيل
+M	app/Console/Commands/Test.php	إغلاق أمر تشخيص يطبع بيانات التطبيق
+M	app/Exceptions/Handler.php	استبعاد توكن الاسترداد من flash عند فشل التحقق
+M	app/Http/Controllers/API/Admin/AuthController.php	تقييد مدخلات البريد في مصادقة الإدارة
+M	app/Http/Controllers/API/Admin/ProductCategoriesController.php	قصر رفع صور التصنيفات الجديدة على صيغ raster
+M	app/Http/Controllers/API/Admin/ProductsController.php	قصر رفع صور المنتجات وتنقية محرر الأقسام والتحقق منها وحفظها في معاملة
+M	app/Http/Controllers/API/Admin/Shop/OrdersController.php	حماية الطلبات المدارة من البوابة من تعديل الحالة والحذف اليدوي العام
+M	app/Http/Controllers/API/Admin/Shop/ProductsController.php	قصر رفع صور منتجات المتجر على raster وتقييد صيغة السعر قبل التحقق الرقمي
+M	app/Http/Controllers/API/Admin/SiteDataController.php	تنقية نصوص الإعدادات الغنية في المحرر وقصر رفع الصور على صيغ raster
+M	app/Http/Controllers/MyFatoorahController.php	ربط فاتورة واحدة بالطلب والتحقق من المبلغ والمرجع والتوقيع وحالة الدفع
+M	app/Http/Controllers/Web/AuthController.php	تقييد مدخلات البريد ومنع فواصل الأسطر
+M	app/Http/Controllers/Web/ForgotPasswordController.php	التحقق من مدخلات البريد عند إرسال رابط الاسترداد
+M	app/Http/Controllers/Web/PublicController.php	تقييد بريد النماذج العامة
+M	app/Http/Controllers/Web/ResetPasswordController.php	التحقق من البريد عند تغيير كلمة المرور
+M	app/Http/Controllers/Web/Shop/CartsController.php	تسلسل تحديثات السلة وفرض الملكية والكمية
+M	app/Http/Middleware/TrustProxies.php	إيقاف الثقة برأس المضيف الممرّر عند توليد الروابط
+M	app/Models/Shop/Order.php	تمثيل لقطة مبلغ الدفع وبيانات ربط الفاتورة
+M	app/Repository/ShopCartRepository.php	استخدام قفل العميل نفسه في تغيير السلة والدفع
+M	app/Repository/ShopOrderRepository.php	حفظ المبلغ والشحن والعملة وإرسال الرسائل بعد نجاح المعاملة
+A	app/Support/StorefrontHtml.php	سياسة مشتركة لتنقية HTML الموروث والجديد مع السماح بتضمين فيديو معتمد
+M	config/auth.php	تحديد عمر توكن الإدارة القابل للتهيئة ضمن الحدود
+M	config/myfatoorah.php	تقييد مهلة توافق رجوع الفواتير السابقة بمفتاح مغلق افتراضياً
+A	database/migrations/2026_12_13_120000_add_payment_snapshot_to_shop_orders.php	إضافة لقطة الدفع والربط الفريد مع إبقاء الطلبات الموجودة
+M	docs/security-stability-v1/changed-files-recovered.tsv	الجرد التراكمي من الأساس المسترد مع سبب كل تغيير
+M	docs/security-stability-v1/closure.md	الحالة النهائية لكل بند في التدقيق الأصلي
+A	docs/security-stability-v1/remediation-asset-check.txt	التحقق من مخرجات بناء Vite وصلاحيتها
+A	docs/security-stability-v1/remediation-assets.tsv	جرد أصول Vite وبصماتها ومطابقة الإنتاج
+A	docs/security-stability-v1/remediation-changed-files.tsv	جرد ملفات هذه المرحلة مع سبب كل تغيير
+A	docs/security-stability-v1/remediation-composer-audit.json	مخرجات Composer audit الحالية
+A	docs/security-stability-v1/remediation-composer-review.tsv	تقييم تنبيهات Composer الفردية
+A	docs/security-stability-v1/remediation-mysql.txt	خلاصة اختبار MySQL المعزول
+A	docs/security-stability-v1/remediation-notifications.txt	تحقق محلي من عدم وجود العنوان السابق في ملفات التشغيل
+A	docs/security-stability-v1/remediation-npm-audit.json	مخرجات npm audit الحالية
+A	docs/security-stability-v1/remediation-npm-review.tsv	تقييم حزم npm المتأثرة
+A	docs/security-stability-v1/remediation-phpunit.txt	خلاصة مجموعة PHPUnit المعزولة
+A	docs/security-stability-v1/remediation.md	نتائج المعالجة وحدود التوافق والتشغيل
+M	package-lock.json	ترقيات أمنية متوافقة وإزالة شجرة Firebase غير المستخدمة من npm
+M	package.json	إزالة Firebase من تبعيات الواجهة بعد التحقق من عدم استيراده
+M	resources/views/web/blogs.blade.php	تنقية المحتوى الغني للمدونة مع الحفاظ على التنسيق الآمن
+M	resources/views/web/home.blade.php	تنقية المحتوى المخزّن المعروض في الصفحة الرئيسية
+M	resources/views/web/posts/show.blade.php	تنقية HTML المقالات بالعربية والإنجليزية
+M	resources/views/web/product.blade.php	تنقية HTML أقسام المنتجات بالعربية والإنجليزية
+M	resources/views/web/shop/product.blade.php	ترميز بيانات JSON-LD للمنتج بأمان
+M	resources/views/web/shop/thankyou.blade.php	إظهار استئناف الدفع لصاحب الطلب غير المدفوع في الإيصال القائم
+M	routes/web.php	تقييد بدء الفاتورة بالجلسة وإضافة استئناف خاص بمالك الطلب
+M	tests/Feature/AdminPassportIsolationTest.php	تغطية انتهاء توكن الإدارة وفصل هويات Passport
+M	tests/Feature/BlogPostReadinessTest.php	تغطية تنقية HTML وتوافق التنسيق الآمن
+M	tests/Feature/CheckoutEmailValidationTest.php	تغطية التحقق من المدخلات باستخدام حسابات اصطناعية
+M	tests/Feature/ExceptionLogPrivacyTest.php	تشغيل اختبار تسجيل بدء الدفع بجلسة مصادق عليها
+M	tests/Feature/OrderNotificationPrivacyTest.php	التحقق من المستلمين المعتمدين وتوقيت البريد في معاملة الدفع
+M	tests/Feature/OrderReceiptAccessTest.php	تغطية استئناف الدفع وملكية الإيصال
+M	tests/Feature/PaymentReturnCompatibilityTest.php	تغطية تسوية الفاتورة وإعادة الإشعارات والفشل ومطابقة المبلغ
+A	tests/Integration/verify-payment-mysql.php	اختبار الترحيل وتسوية الدفع على MySQL محلي اصطناعي

@@ -145,6 +145,11 @@
         <div><b>Invoice #:</b> INV-{{$order->id}}</div>
         <div><b>Date:</b> {{$order->created_at->format('Y-m-d')}}</div>
         <div><b>Status:</b> {{$order->status == 1 ? "Paid":"Not Paid"}}</div>
+        @if((int) $order->status === 0 && $order->mf_invoice_url)
+            <a href="{{ route('web.shop.resume-payment', $order) }}" rel="noreferrer">
+                {{ app()->getLocale() === 'ar' ? 'متابعة الدفع' : 'Resume payment' }}
+            </a>
+        @endif
         <div><b>Shipping:</b> {{$order->shipping_method->name_en}}</div>
       </div>
     </div>

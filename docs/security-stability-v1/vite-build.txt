@@ -1,0 +1,49 @@
+vite v3.2.11 building for production...
+transforming...
+
+../page-error-404.html referenced in C:/Users/Musta/Desktop/temp/alqatami/StyroQ security-stability release v1/resources/js/pages/login/SignIn.vue?vue&type=style&index=0&scoped=12ad2c1e&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+../images/profile/cover.jpg referenced in C:/Users/Musta/Desktop/temp/alqatami/StyroQ security-stability release v1/resources/js/pages/login/SignIn.vue?vue&type=style&index=0&scoped=12ad2c1e&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+../images/svg/check.svg referenced in C:/Users/Musta/Desktop/temp/alqatami/StyroQ security-stability release v1/resources/js/pages/login/SignIn.vue?vue&type=style&index=0&scoped=12ad2c1e&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+../images/1.jpg referenced in C:/Users/Musta/Desktop/temp/alqatami/StyroQ security-stability release v1/resources/js/pages/login/SignIn.vue?vue&type=style&index=0&scoped=12ad2c1e&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+
+../images/like.png referenced in C:/Users/Musta/Desktop/temp/alqatami/StyroQ security-stability release v1/resources/js/pages/login/SignIn.vue?vue&type=style&index=0&scoped=12ad2c1e&lang.css didn't resolve at build time, it will remain unchanged to be resolved at runtime
+✓ 201 modules transformed.
+rendering chunks...
+.git/vite-verification/manifest.json                              8.52 KiB
+.git/vite-verification/assets/app.7c3c19f8.js                     0.00 KiB / gzip: 0.02 KiB
+.git/vite-verification/assets/SignIn.d59297e2.js                  5.80 KiB / gzip: 2.05 KiB
+.git/vite-verification/assets/AlertErrors.ea4e82e4.js             6.17 KiB / gzip: 2.40 KiB
+.git/vite-verification/assets/Home.7b8251fc.js                    7.84 KiB / gzip: 2.95 KiB
+.git/vite-verification/assets/Index.6b477631.js                   5.93 KiB / gzip: 2.35 KiB
+.git/vite-verification/assets/App.f666e1d8.js                     9.88 KiB / gzip: 3.00 KiB
+.git/vite-verification/assets/Index.144c6f03.js                   10.86 KiB / gzip: 3.48 KiB
+.git/vite-verification/assets/Index.ffc870ce.js                   3.11 KiB / gzip: 1.42 KiB
+.git/vite-verification/assets/Index.e322c853.js                   9.32 KiB / gzip: 3.03 KiB
+.git/vite-verification/assets/Add.b1a06884.js                     9.89 KiB / gzip: 3.36 KiB
+.git/vite-verification/assets/index.7b90c7d0.js                   4.11 KiB / gzip: 1.85 KiB
+.git/vite-verification/assets/Index.50413ddb.js                   4.10 KiB / gzip: 1.84 KiB
+.git/vite-verification/assets/style.3c466fe3.js                   25.01 KiB / gzip: 7.92 KiB
+.git/vite-verification/assets/Index.18d6d6c8.js                   7.55 KiB / gzip: 2.68 KiB
+.git/vite-verification/assets/Products.a6a1f9f7.js                12.36 KiB / gzip: 3.83 KiB
+.git/vite-verification/assets/Product.646a5a4f.js                 4.51 KiB / gzip: 1.97 KiB
+.git/vite-verification/assets/Index.7a971367.js                   9.96 KiB / gzip: 3.42 KiB
+.git/vite-verification/assets/Categories.8ddf30e0.js              7.74 KiB / gzip: 2.71 KiB
+.git/vite-verification/assets/Categories.2e9c1a95.js              8.99 KiB / gzip: 2.91 KiB
+.git/vite-verification/assets/Posts.b70979c5.css                  0.08 KiB / gzip: 0.09 KiB
+.git/vite-verification/assets/App.15631759.css                    0.08 KiB / gzip: 0.09 KiB
+.git/vite-verification/assets/Posts.f45e28fe.js                   13.72 KiB / gzip: 4.05 KiB
+.git/vite-verification/assets/Index.edac6c48.css                  0.08 KiB / gzip: 0.09 KiB
+.git/vite-verification/assets/Orders.519410c8.css                 0.08 KiB / gzip: 0.09 KiB
+.git/vite-verification/assets/Orders.ede66211.js                  12.92 KiB / gzip: 3.91 KiB
+.git/vite-verification/assets/Index.fccb5076.css                  0.73 KiB / gzip: 0.22 KiB
+.git/vite-verification/assets/app.0254e84a.css                    7.97 KiB / gzip: 1.92 KiB
+.git/vite-verification/assets/Products.75c73664.css               0.08 KiB / gzip: 0.09 KiB
+.git/vite-verification/assets/Index.fdf8d405.css                  0.08 KiB / gzip: 0.09 KiB
+.git/vite-verification/assets/style.7352c8b8.css                  13.22 KiB / gzip: 3.20 KiB
+.git/vite-verification/assets/vue-quill.4b19cd39.css              19.91 KiB / gzip: 3.25 KiB
+.git/vite-verification/assets/vue-quill.esm-bundler.8b1f8989.js   250.58 KiB / gzip: 67.24 KiB
+.git/vite-verification/assets/app.d6a08824.js                     1144.14 KiB / gzip: 165.84 KiB
+.git/vite-verification/assets/SignIn.b510343c.css                 1577.54 KiB / gzip: 148.82 KiB

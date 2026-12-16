@@ -19,7 +19,7 @@ class OrdersController extends Controller
     public function update(Request $request,Order $order)
     { 
         $request->validate([
-            'status' => 'required|numeric|min:0',
+            'status' => 'required|integer|in:0,1',
         ]);
         $success=OrderFacade::updateStatus($order,$request->status);
         return response()->json(['success' => $success],200);

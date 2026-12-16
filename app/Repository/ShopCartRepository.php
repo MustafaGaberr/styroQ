@@ -43,33 +43,29 @@ class ShopCartRepository implements ShopCartRepositoryInterface {
         return $data;
     }
     
-    public function create(Request $request): bool {
-        $userId = auth()->id();
-        
-        if (DB::table('shop_carts')->where('user_id', $userId)->count() > 100) { return false; }
-        
-        $model = $this->model
-        ->where('product_id', $request->product_id)
-        ->where('user_id', $userId)
-        ->first();
-        
-        if ($model){
-            $model->increment('qty', $request->qty);
-        }else{
-            $this->model->create([
-                'user_id' => $userId,
-                'product_id' => $request->product_id,
-                'qty' => $request->qty,
-            ]);
-        }
-        return true;
+    public function create(Request $request): bool
+    {
+        $userId = $request->user()->id;
+
+        return DB::transaction(function () use ($request, $userId) {
+            DB::table('users')->where('id', $userId)->lockForUpdate()->first();
+            $query = $this->model->where('user_id', $userId);
+            $item = (clone $query)->where('product_id', $request->product_id)->first();
+            if ($item !== null) {
+                return $item->qty < 2147483647 && $item->increment('qty') === 1;
+            }
+            if ($query->count() >= 100) {
+                return false;
+            }
+
+            $this->model->create(['user_id' => $userId, 'product_id' => $request->product_id, 'qty' => 1]);
+
+            return true;
+        });
     }
-    
-    
+
     public function update(Request $request): bool {
         $userId = auth()->id();
-        
-        $this->model->where('user_id', $userId)->delete();
         
         $data = [];
         foreach ($request->products as $product) {
@@ -80,15 +76,28 @@ class ShopCartRepository implements ShopCartRepositoryInterface {
             ];
         }
         
-        $this->model->insert($data);
+        DB::transaction(function () use ($userId, $data) {
+            DB::table('users')->where('id', $userId)->lockForUpdate()->first();
+            $this->model->where('user_id', $userId)->delete();
+            $this->model->insert($data);
+        });
+
         return true;
     }
     
     public function destroy(Cart $cart) : bool {
-        return $cart->delete();
+        return DB::transaction(function () use ($cart) {
+            DB::table('users')->where('id', $cart->user_id)->lockForUpdate()->first();
+
+            return $this->model->whereKey($cart->id)->where('user_id', $cart->user_id)->delete() === 1;
+        });
     }
     
     public function destroyAll(int $user_id) : bool {
-        return $this->model->where('user_id', $user_id)->delete();
+        return DB::transaction(function () use ($user_id) {
+            DB::table('users')->where('id', $user_id)->lockForUpdate()->first();
+
+            return $this->model->where('user_id', $user_id)->delete() > 0;
+        });
     }
 }

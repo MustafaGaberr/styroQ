@@ -1,0 +1,9 @@
+Node 24.11.1, npm 11.6.2, Vite 3.2.11. Clean locked install with lifecycle scripts disabled.
+Production build uses recovered public values: STYROQ, en fallback en, en/ar, storages.
+PASS: 34 manifest entries, 2 entry points, every emitted file and graph reference verified.
+PASS: JS syntax for 23 modules; 11 stylesheets accounted for; release ZIP passed CRC and file-list checks.
+Recovered build roots: 35/35 matching referenced paths and bytes.
+Release files including manifest: 35. Match recovered public build: {'new path': 28, 'identical': 6, 'changed bytes': 1}.
+28 old referenced paths are superseded; do not include them in the replacement set.
+Existing relative URL warnings in SignIn CSS require a route and media smoke test on the target layout.
+Visual parity in a browser is pending staging validation.

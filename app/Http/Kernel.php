@@ -67,8 +67,8 @@ class Kernel extends HttpKernel
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         // 'AppAuthorizor'    => \App\Http\Middleware\AppAuthorizor::class,
         'RequestAcceptJson'    => \App\Http\Middleware\RequestAcceptJson::class,
-        'scopes' => \Laravel\Passport\Http\Middleware\CheckScopes::class,
-        'scope' => \Laravel\Passport\Http\Middleware\CheckForAnyScope::class,
+        'scopes' => \Laravel\Passport\Http\Middleware\CheckToken::class,
+        'scope' => \Laravel\Passport\Http\Middleware\CheckTokenForAnyScope::class,
 
         'localize'                => \Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRoutes::class,
         'localizationRedirect'    => \Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter::class,

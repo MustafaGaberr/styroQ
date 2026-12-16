@@ -1,0 +1,64 @@
+relative_to_build	bytes	sha256	recovered_root_build	recovered_public_build	manifest_keys
+assets/Add.97916e9a.js	10184	a7e640588a3598aedc9a5fc4c391ad2f4e5d8042c114ab1151bfbe9e47d38a49	new path	new path	resources/js/pages/Products/Add.vue
+assets/AlertErrors.1ea3a3d4.js	6318	fefc48af95840dbfb1feb73aa8537921f11ee5b2e15f8fdab707e429399db87f	new path	new path	_AlertErrors.1ea3a3d4.js
+assets/App.15631759.css	79	15631759b28e1b05d3ec873951ff38b1efbfc291f09eaa36b60004c971070041	identical	identical	App.css, _App.ea2394da.js
+assets/App.ea2394da.js	10153	94e9137f5adce2579d5fd06138f67615de2345a1554b681b594a470063bdb9a2	new path	new path	_App.ea2394da.js
+assets/Categories.b649efe1.js	9270	fbfbaa3fbe4e5cf9b30ba52285a85511f8a622b4d9600b4d6b34ea654e6451ed	new path	new path	resources/js/pages/Blogs/Categories.vue
+assets/Categories.d35116a1.js	7956	6a8e2e916ca275183b719bdb015884ae09c01f7536bed6a3c3d66320e35ac013	new path	new path	resources/js/pages/Shop/Categories.vue
+assets/Home.56f22ac8.js	8011	8b7f1a41bdf68cc61c021f8efcbb0f60fbe1fd19c9608dd43d9ebfd3207d435a	new path	new path	resources/js/pages/Home/Home.vue
+assets/Index.13dfce6d.js	9594	77cd9e5310864c2d5f9788cabc1a49e063f727b1713a117b98e2e9bd2ac7bddc	new path	new path	resources/js/pages/ProductCategories/Index.vue
+assets/Index.1e57fd46.js	6120	6d2417127f716da6f0ffbfd6f30fc14eca451202eda166e31282a86e60808c4f	new path	new path	resources/js/pages/Settings/Index.vue
+assets/Index.75254076.js	10236	b5e8e04417fb4c2a66ec6c2a42e48b3163fd7796d9d1f4a9329aa422b60fe136	new path	new path	resources/js/pages/Resources/Index.vue
+assets/Index.83a5a4da.js	3126	6927ff00ac16e9dcd07dba6b022311ecc36844ca95e7df6169ceba3f7a396d8b	new path	new path	resources/js/pages/Messages/Index.vue
+assets/Index.bbea86bc.js	11119	80dd4350ca14e57f92fa8bfbdd41fa9f58a86e9d63f01c383ad67a9e8ce3c336	new path	new path	resources/js/pages/Products/Index.vue
+assets/Index.ea48c605.js	4236	3fc7cf03eaa94e28ce72cd533587863dbd67c12e7ef8574d2048b94eccf5ac21	new path	new path	resources/js/pages/Logos/Index.vue
+assets/Index.edac6c48.css	81	edac6c484f993eeece4c6d29ba78df9ecf839549aea9c8840eacfc94ec3377b6	new path	new path	resources/js/pages/Messages/Index.css, resources/js/pages/Messages/Index.vue
+assets/Index.f4e149f1.js	7756	20d54c2f04214422b0738ad3c6b7e596c1daea5e3baec32de4c4682fbefb3961	new path	new path	resources/js/pages/Categories/Index.vue
+assets/Index.fccb5076.css	750	fccb5076978fe6371c1480dc7c92d61d60a7043ca1d8376a3f39939f50bf324d	identical	identical	resources/js/pages/Resources/Index.css, resources/js/pages/Resources/Index.vue
+assets/Index.fdf8d405.css	81	fdf8d40580ca3fb0d8306addd311c94e8c466fbfd971e527e5c4bd40d29da6f2	new path	new path	resources/js/pages/Products/Index.css, resources/js/pages/Products/Index.vue
+assets/Orders.519410c8.css	81	519410c84b972afa3366bdb68774911b7b4040ceb911f08ab118e6b0516e8db9	new path	new path	resources/js/pages/Shop/Orders.css, resources/js/pages/Shop/Orders.vue
+assets/Orders.ceccefd9.js	13257	283595e224e814bcdd517d85a545ddd25a4fb632249e625db0c5addf887f4194	new path	new path	resources/js/pages/Shop/Orders.vue
+assets/Posts.748bfb83.js	14103	a871a994fffe7510ff080a97da3544da0c2174ab28d0904b27b0a7424c97103a	new path	new path	resources/js/pages/Blogs/Posts.vue
+assets/Posts.b70979c5.css	81	b70979c5ea6a78c1c9f58808bfd1c123f0d211afdf6928e24be82258bdd95d49	new path	new path	resources/js/pages/Blogs/Posts.css, resources/js/pages/Blogs/Posts.vue
+assets/Product.d24f7091.js	4637	c3c872f37a801f938a00af90c2137f9ecb153eb997e0dfdc18900a0c4c624d19	new path	new path	resources/js/pages/Shop/Product.vue
+assets/Products.75c73664.css	81	75c7366419d95f7e4175c8213d2c9e1f802238f109e85dbac8dd5409e0173d6f	new path	new path	resources/js/pages/Shop/Products.css, resources/js/pages/Shop/Products.vue
+assets/Products.8a4f0d18.js	12674	223fee765b781ae26596e9e2056db79f8e06210676b69a9b2c52c6880e0cf78f	new path	new path	resources/js/pages/Shop/Products.vue
+assets/SignIn.8017841f.css	1615393	8017841feeb83811dc7ff3ef2caee895ab0de818414e1fc5d11fc6338c37b0f0	new path	new path	resources/js/pages/login/SignIn.css, resources/js/pages/login/SignIn.vue
+assets/SignIn.86aa7ebc.js	5919	e4c9ced13925fca6c0a8498b12ca80c37f27bc86d1cf8bc74ac784cb3e8542bc	new path	new path	resources/js/pages/login/SignIn.vue
+assets/app.0254e84a.css	8163	0254e84a98a7e3261f3efefa0148a812e334eefba858ce99e21d21757269d0cd	identical	identical	resources/js/app.css, resources/js/app.js
+assets/app.3a3c236b.js	1189502	8db0b496cf61b95d3094461e0996d4e4d537d97807491e8153a924cdc9987fd2	new path	new path	resources/js/app.js
+assets/app.7c3c19f8.js	1	01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b	identical	identical	resources/css/app.css
+assets/index.c138954f.js	4240	dd07e16a94587aabfb4282e9363f1493e29c6ac031c0c9520ed94eaec88269b6	new path	new path	resources/js/pages/Sliders/index.vue
+assets/style.095a0b6a.js	25605	3208e0d16938ab598d72fec689fad789fc438412bb5541af237b4c9b41f28e81	new path	new path	_style.095a0b6a.js
+assets/style.7352c8b8.css	13538	7352c8b8487b9e40c9d0057e95673f07cee4a7743c4c9759737170c16df7d2d2	identical	identical	_style.095a0b6a.js, style.css
+assets/vue-quill.4b19cd39.css	20388	4b19cd39b6174f1caeb357bafebf692006de5afdfe634cae8c28ced213de78e3	identical	identical	resources/js/pages/Products/Add.vue, resources/js/pages/Settings/Index.vue, resources/js/pages/Shop/Product.vue, vue-quill.css
+assets/vue-quill.esm-bundler.295cd595.js	256589	6d65f4b080d8aa8bb49511e8af7597c470b7c81a3d9c296edbb222cd94877956	new path	new path	_vue-quill.esm-bundler.295cd595.js
+manifest.json	8723	f0aa549074261685d53ee97b46a55f45a8d4f82e14c5bf0255d1fb63c5794230	changed bytes	changed bytes	(manifest)
+assets/Add.e23ac38f.js	-	-	old path	old path	resources/js/pages/Products/Add.vue
+assets/AlertErrors.4b5cd32a.js	-	-	old path	old path	_AlertErrors.4b5cd32a.js
+assets/App.723c12ee.js	-	-	old path	old path	_App.723c12ee.js
+assets/Categories.464bd998.js	-	-	old path	old path	resources/js/pages/Blogs/Categories.vue
+assets/Categories.8507d5a5.js	-	-	old path	old path	resources/js/pages/Shop/Categories.vue
+assets/Home.0cebd20e.js	-	-	old path	old path	resources/js/pages/Home/Home.vue
+assets/Index.0a10ca94.js	-	-	old path	old path	resources/js/pages/Logos/Index.vue
+assets/Index.2663b0d7.css	-	-	old path	old path	resources/js/pages/Products/Index.css, resources/js/pages/Products/Index.vue
+assets/Index.2bd01cf3.js	-	-	old path	old path	resources/js/pages/Messages/Index.vue
+assets/Index.3329e34c.js	-	-	old path	old path	resources/js/pages/ProductCategories/Index.vue
+assets/Index.39c3f3d9.js	-	-	old path	old path	resources/js/pages/Resources/Index.vue
+assets/Index.4fd9b85e.css	-	-	old path	old path	resources/js/pages/Messages/Index.css, resources/js/pages/Messages/Index.vue
+assets/Index.8fc414f8.js	-	-	old path	old path	resources/js/pages/Settings/Index.vue
+assets/Index.96d8cb7b.js	-	-	old path	old path	resources/js/pages/Categories/Index.vue
+assets/Index.f7a92b3e.js	-	-	old path	old path	resources/js/pages/Products/Index.vue
+assets/Orders.3cf1aedf.js	-	-	old path	old path	resources/js/pages/Shop/Orders.vue
+assets/Orders.a971ca50.css	-	-	old path	old path	resources/js/pages/Shop/Orders.css, resources/js/pages/Shop/Orders.vue
+assets/Posts.7baa5737.css	-	-	old path	old path	resources/js/pages/Blogs/Posts.css, resources/js/pages/Blogs/Posts.vue
+assets/Posts.9149bd1d.js	-	-	old path	old path	resources/js/pages/Blogs/Posts.vue
+assets/Product.e3c0002a.js	-	-	old path	old path	resources/js/pages/Shop/Product.vue
+assets/Products.ceb8660f.css	-	-	old path	old path	resources/js/pages/Shop/Products.css, resources/js/pages/Shop/Products.vue
+assets/Products.d091961b.js	-	-	old path	old path	resources/js/pages/Shop/Products.vue
+assets/SignIn.38a4ebc1.css	-	-	old path	old path	resources/js/pages/login/SignIn.css, resources/js/pages/login/SignIn.vue
+assets/SignIn.8fbe2c9c.js	-	-	old path	old path	resources/js/pages/login/SignIn.vue
+assets/app.75818ae5.js	-	-	old path	old path	resources/js/app.js
+assets/index.f92655de.js	-	-	old path	old path	resources/js/pages/Sliders/index.vue
+assets/style.8a10275d.js	-	-	old path	old path	_style.8a10275d.js
+assets/vue-quill.esm-bundler.5386139d.js	-	-	old path	old path	_vue-quill.esm-bundler.5386139d.js

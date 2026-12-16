@@ -43,6 +43,9 @@ use App\Models\Shop\Product;
 |
 */
 
+// Use the existing URL with the storefront session; callbacks and webhooks remain public.
+Route::get('myfatoorah', [MyFatoorahController::class, 'index'])->middleware('auth:web')->name('myfatoorah');
+
 Route::get('auth/google', [SocialController::class, 'redirect']);
 Route::get('auth/google/callback', [SocialController::class, 'callback']);
 
@@ -198,8 +201,7 @@ Route::group(['as' => 'web.', 'prefix' => LaravelLocalization::setLocale(), 'mid
     Route::get('/shop/{shop_product}', [ProductsController::class, 'show'])->name('shop.show');
 
     Route::get('/th/orders/{order_id}', [ProductsController::class, 'showOrders'])
-        ->middleware('auth:web')
-        ->whereNumber('order_id')
+        ->middleware(\App\Http\Middleware\OrderReceiptAccess::class)
         ->name('shop.showorder');
 
     Route::group(["middleware" => ["auth"]], function () {
@@ -207,6 +209,8 @@ Route::group(['as' => 'web.', 'prefix' => LaravelLocalization::setLocale(), 'mid
         Route::post('/cart_update', [CartsController::class, 'update'])->name('cart_update');
         Route::get('/checkout', [CartsController::class, 'checkout'])->name('checkout');
         Route::post('/checkout', [MyFatoorahController::class, 'checkout'])->name('invoice.url');
+        Route::get('/th/orders/{order}/resume-payment', [MyFatoorahController::class, 'resume'])
+            ->name('shop.resume-payment');
     });
 
 

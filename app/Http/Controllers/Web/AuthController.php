@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\OrderReceiptAccess;
 use App\Http\Middleware\ThrottleAuthentication;
 use App\Models\User;
 use App\Rules\NoEmailLineBreaks;
@@ -30,7 +31,7 @@ class AuthController extends Controller
     { 
         
         $request->validate([
-            'email' => ['bail', 'required', new NoEmailLineBreaks($request), 'email'],
+            'email' => ['bail', 'required', 'string', 'max:254', new NoEmailLineBreaks($request), 'email'],
             'password' => 'required|string|min:8',
         ]);
 
@@ -39,7 +40,7 @@ class AuthController extends Controller
             Auth::login($user);
             $request->attributes->set(ThrottleAuthentication::AUTHENTICATED, true);
 
-            return redirect($request->session()->pull('url.intended_receipt', route('web.shop')));
+            return OrderReceiptAccess::redirectAfterLogin($request);
         }
         throw ValidationException::withMessages([
             'email' => ['Your email Or Password is wrong.'],
@@ -59,7 +60,7 @@ class AuthController extends Controller
     public function register(Request $request)
     {
         $request->validate([
-            'email' => ['bail', 'required', new NoEmailLineBreaks($request), 'email', 'unique:users,email'],
+            'email' => ['bail', 'required', 'string', 'max:254', new NoEmailLineBreaks($request), 'email', 'unique:users,email'],
             'name' => 'required|string|max:255',
             'password' => 'required|string|min:8|confirmed',
         ]);

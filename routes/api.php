@@ -72,7 +72,7 @@ Route::group(["middleware" => ["auth:api"]], function () {
     //blogs_posts
     Route::get('blogs_posts', [PostsController::class, 'index'])->name('blogs_posts');
     Route::post('blogs_posts_save', [PostsController::class, 'store'])->name('blogs_posts_save');
-    Route::post('blogs_posts_update/{id}', [PostsController::class, 'update'])->name('blogs_posts_update');
+    Route::match(['post', 'put'], 'blogs_posts_update/{id}', [PostsController::class, 'update'])->name('blogs_posts_update');
     Route::delete('blogs_posts_delete/{id}', [PostsController::class, 'deleteCat'])->name('blogs_posts_delete');
 
 

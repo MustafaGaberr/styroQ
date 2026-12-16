@@ -19,14 +19,17 @@ class ResetPasswordController extends Controller
             $email = $request->query('email');
         }
         
-        return view('auth.reset-password', ['token' => $token, 'email' => $email]);
+        return response()->view('auth.reset-password', ['token' => $token, 'email' => $email], 200, [
+            'Cache-Control' => 'private, no-store',
+            'Referrer-Policy' => 'no-referrer',
+        ]);
     }
 
     public function reset(Request $request)
     {
         $request->validate([
             'token'    => 'required',
-            'email'    => ['bail', 'required', new NoEmailLineBreaks($request), 'email'],
+            'email'    => ['bail', 'required', 'string', 'max:254', new NoEmailLineBreaks($request), 'email'],
             'password' => 'required|min:8|confirmed',
         ]);
 

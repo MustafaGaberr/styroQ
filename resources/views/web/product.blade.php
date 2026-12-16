@@ -114,7 +114,7 @@
                             
                             @foreach ($product->sections as $section)
                             <div class="col-12 {{$section->class}} ql-editor dfdf">
-                                {!! $section->content !!}
+                                {!! \App\Support\StorefrontHtml::clean($section->content) !!}
                             </div>
                             @endforeach   
                             

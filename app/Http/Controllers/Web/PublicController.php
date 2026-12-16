@@ -73,7 +73,7 @@ class PublicController extends Controller
         $request->validate([
             'name' => 'required',
             'phone' => 'required|min:5|max:15',
-            'email' => 'required|email',
+            'email' => ['bail', 'required', 'string', 'max:254', new \App\Rules\NoEmailLineBreaks($request), 'email'],
             'message' => 'required|min:5|max:200',
         ]);
         ContactUsFacade::create($request);
