@@ -116,6 +116,65 @@ class PaymentReturnCompatibilityTest extends TestCase
         Mail::assertNothingSent();
     }
 
+    #[DataProvider('kuwaitiPaymentReturns')]
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function test_payment_return_checks_the_invoice_against_the_order_snapshot(
+        string $merchantCountry,
+        array $invoiceOverrides,
+        int $expectedResponse,
+        int $expectedOrderStatus,
+        string $orderCurrency = 'KWD',
+    ): void {
+        $this->prepareOrder();
+        config([
+            'myfatoorah.allow_legacy_payment_return' => false,
+            'myfatoorah.country_iso' => $merchantCountry,
+        ]);
+        DB::table('shop_orders')->where('id', 37)->update([
+            'payment_amount' => '0.510',
+            'payment_currency' => $orderCurrency,
+            'mf_invoice_id' => '730001',
+        ]);
+        Mail::fake();
+
+        // Keep the verified response shape and currency label with synthetic IDs and amount.
+        $invoice = (object) array_replace([
+            'InvoiceId' => 730001,
+            'InvoiceStatus' => 'Paid',
+            'CustomerReference' => '37',
+            'InvoiceValue' => 0.510,
+            'InvoiceDisplayValue' => '0.510 KD',
+        ], $invoiceOverrides);
+        Mockery::mock('overload:MyFatoorah\Library\API\Payment\MyFatoorahPaymentStatus')
+            ->shouldReceive('getPaymentStatus')->once()->with('fixture-payment', 'PaymentId')->andReturn($invoice);
+
+        $response = $this->get('/myfatoorah/callback?paymentId=fixture-payment')->assertStatus($expectedResponse);
+        if ($expectedResponse === 302) {
+            $response->assertRedirect('/en'.self::RECEIPT);
+        }
+
+        $this->assertDatabaseHas('shop_orders', ['id' => 37, 'status' => $expectedOrderStatus]);
+        Mail::assertNothingSent();
+    }
+
+    public static function kuwaitiPaymentReturns(): array
+    {
+        return [
+            'verified KD label' => ['KWT', [], 302, 1],
+            'standard KWD label' => ['KWT', ['InvoiceDisplayValue' => '0.510 KWD'], 302, 1],
+            'KD from a different merchant country' => ['BHR', [], 422, 0],
+            'KD for a different order currency' => ['KWT', [], 422, 0, 'BHD'],
+            'another currency' => ['KWT', ['InvoiceDisplayValue' => '0.510 USD'], 422, 0],
+            'one fils mismatch' => ['KWT', ['InvoiceDisplayValue' => '0.511 KD'], 422, 0],
+            'invalid fractional precision' => ['KWT', ['InvoiceDisplayValue' => '0.5100 KD'], 422, 0],
+            'another invoice' => ['KWT', ['InvoiceId' => 730002], 422, 0],
+            'invalid order reference' => ['KWT', ['CustomerReference' => '037'], 422, 0],
+            'another order reference' => ['KWT', ['CustomerReference' => '38'], 404, 0],
+            'pending payment' => ['KWT', ['InvoiceStatus' => 'Pending'], 302, 0],
+        ];
+    }
+
     public function test_webhook_with_empty_secret_returns_404_without_updating_order(): void
     {
         $this->prepareOrder();

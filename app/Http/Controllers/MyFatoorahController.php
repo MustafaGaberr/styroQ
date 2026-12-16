@@ -211,9 +211,19 @@ class MyFatoorahController extends Controller {
             }
             abort_unless(
                 is_string($display)
-                    && preg_match('/\\A((?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\\.[0-9]{1,3})?)\\s+([A-Z]{3})\\z/', trim($display), $parts)
-                    && $parts[2] === $currency
-                    && $this->minorUnits($parts[1]) === $this->minorUnits($amount),
+                    && preg_match('/\\A((?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\\.[0-9]{1,3})?)\\s+([A-Z]{3}|KD)\\z/', trim($display), $parts),
+                422
+            );
+
+            $invoiceCurrency = $parts[2];
+            if ($invoiceCurrency === 'KD') {
+                // GetPaymentStatus uses KD as the display label for Kuwaiti invoices.
+                abort_unless($this->mfConfig['countryCode'] === 'KWT', 422);
+                $invoiceCurrency = 'KWD';
+            }
+
+            abort_unless(
+                $invoiceCurrency === $currency && $this->minorUnits($parts[1]) === $this->minorUnits($amount),
                 422
             );
 
