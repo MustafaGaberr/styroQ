@@ -284,11 +284,21 @@ class CartItemRemovalTest extends TestCase
         $response = $this->actingAs($user)->get('/en/cart');
 
         $response->assertOk();
+        $response->assertSee(':key="item.product_id"', false);
         $response->assertSee('removeItem(item, index)', false);
         $response->assertSee('changeQty(item, 1)', false);
         $response->assertSee('changeQty(item, -1)', false);
+        $response->assertSee('onQuantityTyping(item)', false);
+        $response->assertSee('confirmedCart', false);
+        $response->assertSee('desiredRevision', false);
+        $response->assertSee('syncedRevision', false);
+        $response->assertSee('pendingRemovals', false);
+        $response->assertSee('applyServerSnapshot', false);
+        $response->assertSee('flushSync', false);
         $response->assertSee('proceedToCheckout', false);
         $response->assertSee('updateHeaderCartCount', false);
+        $response->assertDontSee('name="update_cart"', false);
+        $response->assertDontSee('updateCart()', false);
         $response->assertDontSee('@click="cart.splice(index, 1)"', false);
     }
 

@@ -76,29 +76,61 @@
     createApp({
         data() {
             return {
-                cart: JSON.parse(JSON.stringify(initialCart)), // بيانات المنتجات داخل السلة
-                lastSyncedCart: JSON.parse(JSON.stringify(initialCart)),
+                cart: JSON.parse(JSON.stringify(initialCart)), // Desired displayed state
+                confirmedCart: JSON.parse(JSON.stringify(initialCart)), // Last confirmed server state
+                desiredRevision: 0,
+                syncedRevision: 0,
+                pendingRemovals: [],
                 busy: false,
+                flushing: false,
+                checkoutPending: false,
+                lastSyncFailed: false,
                 saveTimer: null,
-                pendingRequest: null
+                syncLoopPromise: null
             };
         },
         computed: {
             subtotal() {
-                return this.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+                return this.cart.reduce((sum, item) => sum + Number(item.price) * this.safeDisplayQty(item.qty), 0);
             },
             total() {
-                return this.cart.reduce((sum, item) => sum + item.final_price * item.qty, 0);
+                return this.cart.reduce((sum, item) => sum + Number(item.final_price) * this.safeDisplayQty(item.qty), 0);
             }
         },
         methods: {
+            normalizeQty(val) {
+                const parsed = parseInt(val, 10);
+                if (!Number.isFinite(parsed) || parsed < 1) {
+                    return 1;
+                }
+                return Math.min(2147483647, parsed);
+            },
+            safeDisplayQty(val) {
+                if (val === '' || val === null || typeof val === 'undefined') {
+                    return 0;
+                }
+                return this.normalizeQty(val);
+            },
+            desiredCartCount() {
+                return this.cart.reduce((sum, item) => sum + this.normalizeQty(item.qty), 0);
+            },
             syncHeaderCount(count) {
                 if (typeof window.updateHeaderCartCount === 'function' && typeof count !== 'undefined') {
                     window.updateHeaderCartCount(count);
                 }
             },
-            snapshotCart() {
-                return JSON.parse(JSON.stringify(this.cart));
+            matchesConfirmedState(payload) {
+                if (payload.length !== this.confirmedCart.length) {
+                    return false;
+                }
+                const confirmedMap = new Map();
+                this.confirmedCart.forEach(entry => {
+                    confirmedMap.set(Number(entry.product_id), this.normalizeQty(entry.qty));
+                });
+                return payload.every(entry => {
+                    const pid = Number(entry.product_id);
+                    return confirmedMap.has(pid) && confirmedMap.get(pid) === this.normalizeQty(entry.qty);
+                });
             },
             showCartError(messageEn, messageAr) {
                 Swal.fire({
@@ -108,185 +140,302 @@
                 });
             },
             changeQty(item, delta) {
-                const currentQty = parseInt(item.qty, 10) || 1;
-                const nextQty = Math.max(1, currentQty + delta);
+                const currentQty = this.normalizeQty(item.qty);
+                const nextQty = Math.min(2147483647, Math.max(1, currentQty + delta));
                 if (nextQty === currentQty) {
                     return;
                 }
                 item.qty = nextQty;
-                this.schedulePersist();
+                this.desiredRevision += 1;
+                this.lastSyncFailed = false;
+                this.syncHeaderCount(this.desiredCartCount());
+                this.schedulePersist(180);
+            },
+            onQuantityTyping(item) {
+                if (item.qty === '' || item.qty === null || typeof item.qty === 'undefined') {
+                    return;
+                }
+                const parsed = parseInt(item.qty, 10);
+                if (!Number.isFinite(parsed) || parsed < 1) {
+                    return;
+                }
+                this.desiredRevision += 1;
+                this.lastSyncFailed = false;
+                this.syncHeaderCount(this.desiredCartCount());
+                this.schedulePersist(250);
             },
             onQuantityInput(item) {
-                const normalizedQty = Math.max(1, parseInt(item.qty, 10) || 1);
-                item.qty = normalizedQty;
-                this.persistCart(false);
+                item.qty = this.normalizeQty(item.qty);
+                this.desiredRevision += 1;
+                this.lastSyncFailed = false;
+                this.syncHeaderCount(this.desiredCartCount());
+                if (this.saveTimer) {
+                    clearTimeout(this.saveTimer);
+                    this.saveTimer = null;
+                }
+                this.ensureSyncLoop();
             },
-            schedulePersist() {
+            schedulePersist(delay = 180) {
                 if (this.saveTimer) {
                     clearTimeout(this.saveTimer);
                 }
                 this.saveTimer = setTimeout(() => {
                     this.saveTimer = null;
-                    this.persistCart(false);
-                }, 200);
+                    this.ensureSyncLoop();
+                }, delay);
             },
-            persistCart(showSuccess = false) {
-                if (this.saveTimer) {
-                    clearTimeout(this.saveTimer);
-                    this.saveTimer = null;
+            applyServerSnapshot(data, requestRevision, isFullQuantitySync = true) {
+                if (Array.isArray(data?.products)) {
+                    this.confirmedCart = JSON.parse(JSON.stringify(data.products));
                 }
 
-                const run = () => {
-                    this.busy = true;
-                    const productsPayload = this.cart.map(item => ({
-                        product_id: item.product_id,
-                        qty: Math.max(1, parseInt(item.qty, 10) || 1),
-                    }));
+                // Refresh server-assigned metadata (including fresh cart row id) on matching products.
+                const confirmedByProduct = new Map();
+                this.confirmedCart.forEach(entry => {
+                    confirmedByProduct.set(Number(entry.product_id), entry);
+                });
 
-                    return axios.post(cartUpdateUrl, {
-                        _token: csrfToken,
-                        products: productsPayload,
-                    }, {
-                        headers: {
-                            'X-CSRF-TOKEN': csrfToken,
-                            'Accept': 'application/json',
-                        },
-                    })
-                    .then(response => {
-                        if (Array.isArray(response.data?.products)) {
-                            this.cart = response.data.products;
-                        }
-                        this.lastSyncedCart = this.snapshotCart();
-                        this.syncHeaderCount(response.data?.cart_count);
-                        if (this.cart.length === 0) {
-                            window.location.reload();
-                            return false;
-                        }
-                        if (showSuccess) {
-                            Swal.fire({
-                                icon: 'success',
-                                title: "{{__('web.thank_you')}}",
-                                text: "{{__('web.success_message')}}",
-                            });
-                        }
-                        return true;
-                    })
-                    .catch(error => {
-                        console.error("خطأ في تحديث الكمية:", error);
-                        this.cart = JSON.parse(JSON.stringify(this.lastSyncedCart));
-                        this.syncHeaderCount(this.cart.reduce((sum, item) => sum + (parseInt(item.qty, 10) || 0), 0));
-                        this.showCartError(
-                            'Unable to update cart. Please try again.',
-                            'تعذر تحديث السلة. يرجى المحاولة مرة أخرى.'
-                        );
-                        return false;
-                    })
-                    .finally(() => {
-                        this.busy = false;
-                    });
-                };
+                const canReplaceCart = isFullQuantitySync
+                    && this.desiredRevision === requestRevision
+                    && this.pendingRemovals.length === 0;
 
-                const next = this.pendingRequest
-                    ? this.pendingRequest.then(run, run)
-                    : run();
+                if (canReplaceCart) {
+                    this.cart = JSON.parse(JSON.stringify(this.confirmedCart));
+                    this.syncedRevision = requestRevision;
+                    this.syncHeaderCount(typeof data?.cart_count !== 'undefined' ? data.cart_count : this.desiredCartCount());
+                    if (this.cart.length === 0) {
+                        window.location.reload();
+                    }
+                    return;
+                }
 
-                this.pendingRequest = next;
-                next.finally(() => {
-                    if (this.pendingRequest === next) {
-                        this.pendingRequest = null;
+                // Never overwrite newer user quantities or re-add pending removals.
+                this.cart.forEach(item => {
+                    const serverEntry = confirmedByProduct.get(Number(item.product_id));
+                    if (serverEntry) {
+                        item.id = serverEntry.id;
+                        item.price = serverEntry.price;
+                        item.discount = serverEntry.discount;
+                        item.final_price = serverEntry.final_price;
+                        item.name = serverEntry.name;
+                        item.image = serverEntry.image;
                     }
                 });
-                return next;
+
+                if (this.cart.length === 0 && this.pendingRemovals.length === 0) {
+                    this.syncedRevision = requestRevision;
+                    this.syncHeaderCount(0);
+                    window.location.reload();
+                    return;
+                }
+
+                this.syncHeaderCount(this.desiredCartCount());
+            },
+            ensureSyncLoop() {
+                if (this.syncLoopPromise) {
+                    return this.syncLoopPromise;
+                }
+
+                const loop = async () => {
+                    this.busy = true;
+                    let consecutiveErrors = 0;
+
+                    try {
+                        while (this.pendingRemovals.length > 0 || this.syncedRevision < this.desiredRevision) {
+                            // Branch 1: Process pending removals first using fresh confirmed row IDs.
+                            if (this.pendingRemovals.length > 0) {
+                                const productId = Number(this.pendingRemovals[0]);
+                                const confirmedEntry = this.confirmedCart.find(entry => Number(entry.product_id) === productId);
+                                if (!confirmedEntry || !confirmedEntry.id) {
+                                    this.pendingRemovals.shift();
+                                    continue;
+                                }
+
+                                const rev = this.desiredRevision;
+                                const payload = new URLSearchParams();
+                                payload.append('_method', 'DELETE');
+                                payload.append('_token', csrfToken);
+
+                                try {
+                                    const response = await axios.post(`${cartDestroyBaseUrl}/${confirmedEntry.id}`, payload, {
+                                        headers: {
+                                            'X-CSRF-TOKEN': csrfToken,
+                                            'Accept': 'application/json',
+                                        },
+                                    });
+                                    this.pendingRemovals.shift();
+                                    consecutiveErrors = 0;
+                                    this.lastSyncFailed = false;
+                                    this.applyServerSnapshot(response.data, rev, false);
+                                } catch (error) {
+                                    console.error("Error removing cart item:", error);
+                                    this.pendingRemovals.shift();
+                                    this.lastSyncFailed = true;
+                                    consecutiveErrors += 1;
+
+                                    // Restore only the failed removal item; preserve pending quantities on other products.
+                                    const existsInCart = this.cart.some(entry => Number(entry.product_id) === productId);
+                                    if (!existsInCart) {
+                                        this.cart.push(JSON.parse(JSON.stringify(confirmedEntry)));
+                                    }
+                                    this.syncHeaderCount(this.desiredCartCount());
+                                    this.showCartError(
+                                        'Unable to remove item from cart. Please try again.',
+                                        'تعذر حذف المنتج من السلة. يرجى المحاولة مرة أخرى.'
+                                    );
+                                    if (this.pendingRemovals.length === 0 && this.desiredRevision <= rev) {
+                                        break;
+                                    }
+                                }
+                                continue;
+                            }
+
+                            // Branch 2: If a debounce timer is active (rapid clicks while in flight), coalesce before sending.
+                            if (this.saveTimer && !this.flushing) {
+                                break;
+                            }
+
+                            const rev = this.desiredRevision;
+                            const productsPayload = this.cart.map(item => ({
+                                product_id: item.product_id,
+                                qty: this.normalizeQty(item.qty),
+                            }));
+
+                            if (this.matchesConfirmedState(productsPayload)) {
+                                this.syncedRevision = rev;
+                                this.lastSyncFailed = false;
+                                this.syncHeaderCount(this.desiredCartCount());
+                                continue;
+                            }
+
+                            try {
+                                const response = await axios.post(cartUpdateUrl, {
+                                    _token: csrfToken,
+                                    products: productsPayload,
+                                }, {
+                                    headers: {
+                                        'X-CSRF-TOKEN': csrfToken,
+                                        'Accept': 'application/json',
+                                    },
+                                });
+                                consecutiveErrors = 0;
+                                this.lastSyncFailed = false;
+                                this.applyServerSnapshot(response.data, rev, true);
+                            } catch (error) {
+                                console.error("خطأ في تحديث الكمية:", error);
+                                this.lastSyncFailed = true;
+                                consecutiveErrors += 1;
+
+                                // Never silently lose newer user changes made while the failed request was pending.
+                                if (this.desiredRevision > rev && consecutiveErrors <= 1) {
+                                    continue;
+                                }
+
+                                if (this.desiredRevision === rev) {
+                                    this.cart = JSON.parse(JSON.stringify(this.confirmedCart));
+                                }
+                                this.syncHeaderCount(this.desiredCartCount());
+                                this.showCartError(
+                                    'Unable to update cart. Please try again.',
+                                    'تعذر تحديث السلة. يرجى المحاولة مرة أخرى.'
+                                );
+                                break;
+                            }
+                        }
+                    } finally {
+                        this.busy = false;
+                    }
+                };
+
+                const promise = loop();
+                this.syncLoopPromise = promise;
+                promise.finally(() => {
+                    if (this.syncLoopPromise === promise) {
+                        this.syncLoopPromise = null;
+                    }
+                    // If a timer didn't fire while we were exiting and new work exists (and no failure), resume.
+                    if (!this.lastSyncFailed && !this.saveTimer && (this.pendingRemovals.length > 0 || this.syncedRevision < this.desiredRevision)) {
+                        this.ensureSyncLoop();
+                    }
+                });
+                return promise;
             },
             removeItem(item, index) {
                 if (!item || (!item.id && !item.product_id)) {
                     return;
                 }
+                const productId = Number(item.product_id);
+                if (!Number.isFinite(productId) || productId <= 0) {
+                    return;
+                }
+
+                const existingIndex = this.cart.findIndex(entry => Number(entry.product_id) === productId);
+                if (existingIndex !== -1) {
+                    this.cart.splice(existingIndex, 1);
+                }
+                if (!this.pendingRemovals.includes(productId)) {
+                    this.pendingRemovals.push(productId);
+                }
+
+                this.desiredRevision += 1;
+                this.lastSyncFailed = false;
+                this.syncHeaderCount(this.desiredCartCount());
+
                 if (this.saveTimer) {
                     clearTimeout(this.saveTimer);
                     this.saveTimer = null;
                 }
-
-                const targetProductId = item.product_id;
-                const fallbackId = item.id;
-
-                const run = () => {
-                    const matched = this.cart.find(entry => entry.product_id === targetProductId);
-                    const targetId = matched ? matched.id : fallbackId;
-                    if (!targetId) {
-                        return Promise.resolve();
+                this.ensureSyncLoop();
+            },
+            async flushSync() {
+                this.flushing = true;
+                try {
+                    if (this.saveTimer) {
+                        clearTimeout(this.saveTimer);
+                        this.saveTimer = null;
                     }
 
-                    this.busy = true;
-                    const payload = new URLSearchParams();
-                    payload.append('_method', 'DELETE');
-                    payload.append('_token', csrfToken);
-
-                    return axios.post(`${cartDestroyBaseUrl}/${targetId}`, payload, {
-                        headers: {
-                            'X-CSRF-TOKEN': csrfToken,
-                            'Accept': 'application/json',
-                        },
-                    })
-                    .then(response => {
-                        if (Array.isArray(response.data?.products)) {
-                            this.cart = response.data.products;
-                        } else {
-                            this.cart.splice(index, 1);
-                        }
-                        this.lastSyncedCart = this.snapshotCart();
-                        this.syncHeaderCount(response.data?.cart_count);
-                        if (this.cart.length === 0) {
-                            window.location.reload();
-                        }
-                    })
-                    .catch(error => {
-                        console.error("Error removing cart item:", error);
-                        this.showCartError(
-                            'Unable to remove item from cart. Please try again.',
-                            'تعذر حذف المنتج من السلة. يرجى المحاولة مرة أخرى.'
-                        );
-                    })
-                    .finally(() => {
-                        this.busy = false;
-                    });
-                };
-
-                const next = this.pendingRequest
-                    ? this.pendingRequest.then(run, run)
-                    : run();
-
-                this.pendingRequest = next;
-                next.finally(() => {
-                    if (this.pendingRequest === next) {
-                        this.pendingRequest = null;
+                    const payload = this.cart.map(item => ({
+                        product_id: item.product_id,
+                        qty: this.normalizeQty(item.qty),
+                    }));
+                    if (this.lastSyncFailed && !this.matchesConfirmedState(payload)) {
+                        this.lastSyncFailed = false;
+                        this.desiredRevision += 1;
                     }
-                });
-                return next;
-            },
-            updateCart() {
-                return this.persistCart(true);
-            },
-            proceedToCheckout() {
-                if (this.saveTimer) {
-                    clearTimeout(this.saveTimer);
-                    this.saveTimer = null;
-                    this.persistCart(false).then(ok => {
-                        if (ok && this.cart.length > 0) {
-                            window.location.href = checkoutUrl;
+
+                    while (this.syncLoopPromise || this.pendingRemovals.length > 0 || (!this.lastSyncFailed && this.syncedRevision < this.desiredRevision)) {
+                        if (this.saveTimer) {
+                            clearTimeout(this.saveTimer);
+                            this.saveTimer = null;
                         }
-                    });
+                        await this.ensureSyncLoop();
+                        if (this.lastSyncFailed) {
+                            break;
+                        }
+                    }
+
+                    return !this.lastSyncFailed && this.pendingRemovals.length === 0 && this.syncedRevision >= this.desiredRevision;
+                } finally {
+                    this.flushing = false;
+                }
+            },
+            async proceedToCheckout() {
+                if (this.checkoutPending) {
                     return;
                 }
-                if (this.pendingRequest) {
-                    this.pendingRequest.then(ok => {
-                        if (ok !== false && this.cart.length > 0) {
-                            window.location.href = checkoutUrl;
-                        }
+                this.checkoutPending = true;
+                try {
+                    this.cart.forEach(item => {
+                        item.qty = this.normalizeQty(item.qty);
                     });
-                    return;
+                    const ok = await this.flushSync();
+                    if (ok && this.cart.length > 0) {
+                        window.location.href = checkoutUrl;
+                    }
+                } finally {
+                    this.checkoutPending = false;
                 }
-                window.location.href = checkoutUrl;
             }
         },
     }).mount('#cart-app');
@@ -345,7 +494,7 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <tr class="shop-cart-form__cart-item cart_item text-body" v-for="(item, index) in cart" :key="item.id">
+                                            <tr class="shop-cart-form__cart-item cart_item text-body" v-for="(item, index) in cart" :key="item.product_id">
                                                 <td class="product-remove"> <a href="javascript:void(0);" @click.prevent="removeItem(item, index)" class="remove">×</a></td>
                                                 <td class="product-thumbnail">
                                                     <a href="javascript:void(0);">
@@ -371,7 +520,7 @@
                                                     <div id="quantity-form" class="quantity-form">
                                                         <!-- form group -->
                                                         <div class="form-group">
-                                                            <input type="number" id="number" class="form-control me-1 cart-qty-input" v-model.number="item.qty" @change="onQuantityInput(item)" min="1" step="1" inputmode="numeric" />
+                                                            <input type="number" id="number" class="form-control me-1 cart-qty-input" v-model.number="item.qty" @input="onQuantityTyping(item)" @change="onQuantityInput(item)" min="1" step="1" inputmode="numeric" />
                                                             <input @click.prevent="changeQty(item, -1)" class="minus" type="button" value="-">
                                                             <input @click.prevent="changeQty(item, 1)" class="plus" type="button" value="+">
                                                         </div>
@@ -394,15 +543,6 @@
                                                         <span class="shop-Price-currencySymbol">KWD</span>
                                                         <span>@{{Number(item.qty*item.price).toFixed(3)}}</span>
                                                     </span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td colspan="6" class="actions">
-                                                    <div class="coupon">
-                                                        {{-- <input type="text" name="coupon_code" class="input-text me-3" placeholder="Coupon code">
-                                                        <button type="submit" class="btn btn-default" name="apply_coupon">Apply coupon</button> --}}
-                                                        <button type="button" @click.prevent="updateCart" class="btn btn-default" name="update_cart">Update cart</button>
-                                                    </div>
                                                 </td>
                                             </tr>
                                         </tbody>
