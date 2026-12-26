@@ -32,7 +32,7 @@ class ShopCartRepository implements ShopCartRepositoryInterface {
         ->select('cart.*','p.image','p.price','p.name_'.$this->lang. ' as name','p.discount',
         DB::raw('p.price - (p.price * p.discount / 100) as final_price'))
         ->when(isset($filter['user_id']), function ($q) use($filter) {
-            $q->where('cart.user_id', auth()->user()->id);
+            $q->where('cart.user_id', $filter['user_id']);
         })
         ->join('shop_products as p', 'p.id', '=', 'cart.product_id')
         // ->join('shop_categories as c', 'c.id', '=', 'p.category_id')
@@ -43,6 +43,13 @@ class ShopCartRepository implements ShopCartRepositoryInterface {
         return $data;
     }
     
+    public function count(int $userId): int {
+        return (int) DB::table('shop_carts as cart')
+            ->join('shop_products as p', 'p.id', '=', 'cart.product_id')
+            ->where('cart.user_id', $userId)
+            ->sum('cart.qty');
+    }
+
     public function create(Request $request): bool
     {
         $userId = $request->user()->id;
@@ -65,21 +72,26 @@ class ShopCartRepository implements ShopCartRepositoryInterface {
     }
 
     public function update(Request $request): bool {
-        $userId = auth()->id();
+        $userId = $request->user()?->id ?? auth()->id();
         
-        $data = [];
-        foreach ($request->products as $product) {
-            $data[] = [
+        $byProduct = [];
+        foreach ($request->input('products', []) as $product) {
+            $productId = (int) $product['product_id'];
+            $qty = max(1, (int) $product['qty']);
+            $byProduct[$productId] = [
                 'user_id' => $userId,
-                'product_id' => $product['product_id'],
-                'qty' => $product['qty'],
+                'product_id' => $productId,
+                'qty' => $qty,
             ];
         }
+        $data = array_values($byProduct);
         
         DB::transaction(function () use ($userId, $data) {
             DB::table('users')->where('id', $userId)->lockForUpdate()->first();
             $this->model->where('user_id', $userId)->delete();
-            $this->model->insert($data);
+            if ($data !== []) {
+                $this->model->insert($data);
+            }
         });
 
         return true;

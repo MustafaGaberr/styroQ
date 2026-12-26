@@ -205,7 +205,8 @@ class PaymentReturnCompatibilityTest extends TestCase
         (require database_path('migrations/2026_12_13_120000_add_payment_snapshot_to_shop_orders.php'))->up();
         config(['myfatoorah.allow_legacy_payment_return' => true]);
         DB::statement('CREATE TABLE shop_order_details (id INTEGER PRIMARY KEY, order_id INTEGER, product_id INTEGER, price NUMERIC, qty INTEGER)');
-        DB::statement('CREATE TABLE shop_carts (id INTEGER PRIMARY KEY, user_id INTEGER)');
+        DB::statement('CREATE TABLE shop_products (id INTEGER PRIMARY KEY)');
+        DB::statement('CREATE TABLE shop_carts (id INTEGER PRIMARY KEY, user_id INTEGER, product_id INTEGER, qty INTEGER)');
 
         $owner = User::create([
             'id' => 7,

@@ -76,8 +76,16 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
         axios.post("{{route('web.cart.store')}}", {
             "_token": "{{ csrf_token() }}",
             "product_id": id
+        }, {
+            headers: {
+                'X-CSRF-TOKEN': "{{ csrf_token() }}",
+                'Accept': 'application/json'
+            }
         }).then(function ({data}) {
             if(data.status == true){
+                if (typeof window.updateHeaderCartCount === 'function' && typeof data.cart_count !== 'undefined') {
+                    window.updateHeaderCartCount(data.cart_count);
+                }
                 Swal.fire({
                     icon: 'success',
                     title: "{{__('web.done')}}",
@@ -85,7 +93,7 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
                 })
             }
         }).catch(function (error) {
-            if (error.response.status==401) {
+            if (error.response && error.response.status==401) {
                 window.location.href = "{{route('web.login.show')}}";
             }
         })

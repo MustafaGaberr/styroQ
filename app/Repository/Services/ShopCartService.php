@@ -20,6 +20,10 @@ class ShopCartService extends Facade
         return $this->CartRepositoryInterface->index($filter);
     }
 
+    public function count(int $userId): int {
+        return $this->CartRepositoryInterface->count($userId);
+    }
+
     public function create(Request $request): bool {
         //dd($request);
         return $this->CartRepositoryInterface->create($request);

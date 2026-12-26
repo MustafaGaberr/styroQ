@@ -122,14 +122,12 @@
                                         </li>
                                         <li class="menu-item">
                                             @php
-                                            $cart = DB::table('shop_carts')->select('id')->where('user_id', Auth::user()->id)->count();
+                                            $cart = \App\Repository\Facades\ShopCartFacade::count(Auth::user()->id);
                                             @endphp
                                             <a href="{{route('web.cart.index')}}"><i class="fa-regular fa-cart-shopping"></i> 
-                                                @if ($cart>0)
-                                                <span class="bg-info rounded-circle p-1" style="font-size: xx-small;top: -15px;position: relative;">
+                                                <span id="header-cart-count" data-cart-count="{{$cart}}" class="bg-info rounded-circle p-1" style="font-size: xx-small;top: -15px;position: relative;{{$cart > 0 ? '' : 'display:none;'}}">
                                                     {{$cart}}
                                                 </span>
-                                                @endif
                                             </a>
                                             {{-- <a href="{{route('web.login.show')}}"><i class="fa-regular fa-cart-shopping"></i> {{__('web.login')}}</a> --}}
                                         </li>
@@ -160,4 +158,14 @@
             </div>
             <!--sticky-outer-->
         </div>
+        <script>
+            window.updateHeaderCartCount = function (count) {
+                var normalized = Math.max(0, parseInt(count, 10) || 0);
+                document.querySelectorAll('[data-cart-count]').forEach(function (el) {
+                    el.textContent = String(normalized);
+                    el.setAttribute('data-cart-count', String(normalized));
+                    el.style.display = normalized > 0 ? '' : 'none';
+                });
+            };
+        </script>
     </header>

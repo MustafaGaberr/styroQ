@@ -47,6 +47,7 @@ class CartsController extends Controller
         return response()->json([
             'status' => true,
             'message' => __('web.product_added_to_cart'),
+            'cart_count' => ShopCartFacade::count($request->user()->id),
         ],200);
     }
 
@@ -54,12 +55,19 @@ class CartsController extends Controller
     { 
         // dd($request->all());
         $request->validate([
-            'products' => 'required|array|max:100',
+            'products' => 'present|array|max:100',
             'products.*.product_id' => 'required|exists:shop_products,id',
             'products.*.qty' => 'required|integer|min:1|max:2147483647',
         ]);
         
         ShopCartFacade::update($request);
+
+        if ($request->expectsJson()) {
+            return response()->json(array_merge([
+                'status' => true,
+                'message' => __('web.success_message'),
+            ], $this->cartSummary($request->user()->id)), 200);
+        }
         
         return redirect()->back()->with('success_message', true);
     }
@@ -68,6 +76,13 @@ class CartsController extends Controller
     { 
         abort_unless((string) $cart->user_id === (string) $request->user()->getAuthIdentifier(), 404);
         ShopCartFacade::destroy($cart);
+
+        if ($request->expectsJson()) {
+            return response()->json(array_merge([
+                'status' => true,
+            ], $this->cartSummary($request->user()->id)), 200);
+        }
+
         return redirect()->back()->with('success_message', true);
     }
 
@@ -75,5 +90,17 @@ class CartsController extends Controller
     { 
         ShopCartFacade::destroyAll($request->user()->id);
         return redirect()->back()->with('success_message', true);
+    }
+
+    private function cartSummary(int $userId): array
+    {
+        $products = ShopCartFacade::index(['user_id' => $userId]);
+
+        return [
+            'products' => $products,
+            'cart_count' => ShopCartFacade::count($userId),
+            'subtotal' => round($products->sum(fn ($item) => (float) $item->price * (int) $item->qty), 3),
+            'total' => round($products->sum(fn ($item) => (float) $item->final_price * (int) $item->qty), 3),
+        ];
     }
 }
