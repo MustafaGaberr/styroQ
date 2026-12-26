@@ -2,7 +2,7 @@
 
 @section('css')
 
-<title>{{env('APP_NAME')}} | {{__('web.cart')}}</title>
+@section('title', config('app.name').' | '.__('web.cart'))
 <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.min.css" rel="stylesheet">
 <style>
     .shop-Price-currencySymbol{
@@ -487,10 +487,10 @@
                                             <tr>
                                                 <th class="product-remove"></th>
                                                 <th class="product-thumbnail"></th>
-                                                <th class="product-name">Product</th>
-                                                <th class="product-price">Price</th>
-                                                <th class="product-quantity">Quantity</th>
-                                                <th class="product-subtotal">Total</th>
+                                                <th class="product-name">{{__('web.product')}}</th>
+                                                <th class="product-price">{{__('web.price')}}</th>
+                                                <th class="product-quantity">{{__('web.quantity')}}</th>
+                                                <th class="product-subtotal">{{__('web.total')}}</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -504,14 +504,14 @@
                                                 <td class="product-name"> @{{item.name}}  @{{item.product_id}}</td>
                                                 <td class="product-price"> 
                                                     <span class="shop-Price-amount amount text-small" v-if="item.discount>0">
-                                                        <span class="shop-Price-currencySymbol">KWD</span>
+                                                        <span class="shop-Price-currencySymbol">{{__('web.currency')}}</span>
                                                         <span class="text-decoration-line-through">@{{Number(item.price).toFixed(3)}}</span>
                                                         <br>
-                                                        <span class="shop-Price-currencySymbol">KWD</span>
+                                                        <span class="shop-Price-currencySymbol">{{__('web.currency')}}</span>
                                                         <span>@{{Number(item.final_price).toFixed(3)}}</span>
                                                     </span>
                                                     <span class="shop-Price-amount amount text-small" v-else>
-                                                        <span class="shop-Price-currencySymbol">KWD</span>
+                                                        <span class="shop-Price-currencySymbol">{{__('web.currency')}}</span>
                                                         <span>@{{Number(item.price).toFixed(3)}}</span>
                                                     </span>
                                                 </td>
@@ -529,18 +529,18 @@
                                                     <!-- form inputs end -->
                                                 </td>
                                                 <td class="product-subtotal"> <span class="shop-Price-amount amount">
-                                                    {{-- <span class="shop-Price-currencySymbol">KWD</span>
+                                                    {{-- <span class="shop-Price-currencySymbol">{{__('web.currency')}}</span>
                                                     <span>@{{Number(item.qty*item.price).toFixed(3)}}</span> --}}
 
                                                     <span class="shop-Price-amount amount text-small" v-if="item.discount>0">
-                                                        <span class="shop-Price-currencySymbol">KWD</span>
+                                                        <span class="shop-Price-currencySymbol">{{__('web.currency')}}</span>
                                                         <span class="text-decoration-line-through">@{{Number(item.qty*item.price).toFixed(3)}}</span>
                                                         <br>
-                                                        <span class="shop-Price-currencySymbol">KWD</span>
+                                                        <span class="shop-Price-currencySymbol">{{__('web.currency')}}</span>
                                                         <span>@{{Number(item.qty*item.final_price).toFixed(3)}}</span>
                                                     </span>
                                                     <span class="shop-Price-amount amount text-small" v-else>
-                                                        <span class="shop-Price-currencySymbol">KWD</span>
+                                                        <span class="shop-Price-currencySymbol">{{__('web.currency')}}</span>
                                                         <span>@{{Number(item.qty*item.price).toFixed(3)}}</span>
                                                     </span>
                                                 </td>
@@ -551,29 +551,29 @@
                             </div>
                             <div class="cart-collaterals pad-top-60">
                                 <div class="cart_totals ">
-                                    <h3 class="mb-3">Cart totals</h3>
+                                    <h3 class="mb-3">{{__('web.cart_totals')}}</h3>
                                     <table class="shop_table shop_table_responsive" style="color: black">
                                         <tbody>
                                             <tr class="cart-subtotal">
-                                                <th>Subtotal</th>
-                                                <td><span class="shop-Price-amount amount"><span class="shop-Price-currencySymbol">KWD</span>@{{Number(subtotal).toFixed(3)}}</span>
+                                                <th>{{__('web.subtotal')}}</th>
+                                                <td><span class="shop-Price-amount amount"><span class="shop-Price-currencySymbol">{{__('web.currency')}}</span>@{{Number(subtotal).toFixed(3)}}</span>
                                                 </td>
                                             </tr>
                                             <tr class="order-total">
-                                                <th>Total</th>
-                                                <td><strong><span class="shop-Price-amount amount"><span class="shop-Price-currencySymbol">KWD</span>@{{Number(total).toFixed(3)}}</span></strong></td>
+                                                <th>{{__('web.total')}}</th>
+                                                <td><strong><span class="shop-Price-amount amount"><span class="shop-Price-currencySymbol">{{__('web.currency')}}</span>@{{Number(total).toFixed(3)}}</span></strong></td>
                                             </tr>
                                         </tbody>
                                     </table>
-                                    <div class="wc-proceed-to-checkout"> <a href="{{route('web.checkout')}}" @click.prevent="proceedToCheckout" class="btn btn-default checkout-btn mt-4"> Checkout</a></div>
+                                    <div class="wc-proceed-to-checkout"> <a href="{{route('web.checkout')}}" @click.prevent="proceedToCheckout" class="btn btn-default checkout-btn mt-4"> {{__('web.checkout')}}</a></div>
                                 </div>
                             </div>
                         </div>
                         @else
                         <div class="shop text-center">
-                            <h2 class="mx-5 text-black-50">Your cart is empty</h2>
+                            <h2 class="mx-5 text-black-50">{{__('web.cart_empty')}}</h2>
                             <a href="{{route('web.shop')}}" class="btn btn-default mt-5">
-                                <i class="fa fa-shopping-cart"></i> Start Shopping
+                                <span class="menu-svg-icon">@include('web.partials.icon', ['name' => 'cart'])</span> {{__('web.start_shopping')}}
                             </a>
                         </div>
                         
@@ -594,7 +594,7 @@
                     <div class="row">
                         <!-- Col -->
                         <div class="col-md-12">
-                            <h3 class="get-quote text-center text-uppercase">Get A Free Quote / Need a Help ?
+                            <h3 class="get-quote text-center text-uppercase">{{__('web.get_quote')}}
                                 <a class="btn-link" href="{{route('web.contact')}}">														
                                     {{__('web.contact')}}												
                                 </a>

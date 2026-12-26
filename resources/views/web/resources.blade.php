@@ -1,7 +1,7 @@
 @extends('web.layouts.app')
 @section('css')
 <!--Title-->
-<title>{{env('APP_NAME')}} | {{__('web.resources')}}</title>
+@section('title', config('app.name').' | '.__('web.resources'))
 
 <style>
 </style>
@@ -48,7 +48,7 @@
                         <div class="row portfolio-wrap portfolio-classic">
                             <div class="filter-style-3" align="left">
                                 <div class="filter-wrap">
-                                    <button class="btn btn-default filter-button active" data-filter="all">All</button>
+                                    <button class="btn btn-default filter-button active" data-filter="all">{{__('web.all')}}</button>
                                     @foreach ($categories as $category)
                                     <button class="btn btn-default filter-button" data-filter="{{"cat".$category->id}}">{{$category->name}}</button>
                                     @endforeach
@@ -64,16 +64,16 @@
                                     @else
                                     <img class="card-img-top mt-2" src="{{asset('web_assets/images/jpg.png')}}" style="width: 50px;" alt="Jpg image">
                                     @endif
-                                    <h3 class="text-center mb-0">{{$resource->name}}</h4>
+                                    <h3 class="text-center mb-0">{{$resource->name}}</h3>
                                     <div class="row px-3 my-2">
                                         <div class="col-6 px-2">
                                             <a href="{{asset('storages/resources/'.$resource->path)}}" target="_blank" class="btn btn-info col-12">
-                                                <i class="fa fa-eye"></i> Show
+                                                {{__('web.show')}}
                                             </a>
                                         </div>
                                         <div class="col-6 px-2">
                                             <a href="{{asset('storages/resources/'.$resource->path)}}" target="_blank" download="{{$resource->path}}" class="btn btn-primary col-12">
-                                                <i class="fa fa-download"></i> Download
+                                                {{__('web.download')}}
                                             </a>
                                         </div>
                                     </div>
@@ -95,9 +95,9 @@
                     <div class="row">
                         <!-- Col -->
                         <div class="col-md-12">
-                            <h3 class="get-quote text-center text-uppercase">Get A Free Quote / Need a Help ?
+                            <h3 class="get-quote text-center text-uppercase">{{__('web.get_quote')}}
                                 <a class="btn-link" href="{{route('web.contact')}}">														
-                                    Contact Us													
+                                    {{__('web.contact')}}													
                                 </a>
                             </h3>
                         </div>

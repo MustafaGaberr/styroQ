@@ -1,5 +1,5 @@
 <!doctype html>
-<html class="no-js" lang="en">
+<html class="no-js" lang="{{ app()->getLocale() }}">
 
 <head>
     <meta charset="utf-8">
@@ -260,10 +260,10 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
 
     <style>
         body {
-         cursor: url('/public/web_assets/images/polystyrene_cursor_imresizer.png'), auto;
+         cursor: url('{{ asset('web_assets/images/polystyrene_cursor_imresizer.png') }}'), auto;
         }
         button, a {
-          cursor: url('/public/web_assets/images/polystyrene_cursor_imresizer.png'), auto;
+          cursor: url('{{ asset('web_assets/images/polystyrene_cursor_imresizer.png') }}'), auto;
         }
         #rev_slider_2_1_wrapper .hesperiden.tparrows{
             cursor:pointer;
@@ -351,6 +351,12 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
         .zmm-wrapper .zmm-inner .zmm-main-nav .header-cart-link .styroq-cart-svg {
             color: #ffffff;
         }
+        .menu-svg-icon .styroq-icon {
+            width: 1em;
+            height: 1em;
+            vertical-align: -0.15em;
+            margin-inline-end: 0.2em;
+        }
         .styroq-add-to-cart-btn {
             display: inline-flex !important;
             align-items: center;
@@ -402,16 +408,44 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
 .sticky-icon a:hover  {
 	color:#FFF;
 	transform:translate(0px,0px);}	
-.sticky-icon a:hover i  {
+.sticky-icon a:hover .sticky-icon-circle  {
 	transform:rotate(360deg);}
+.sticky-icon a:focus-visible  {
+	transform:translate(0px,0px);
+	outline:2px solid #fff;
+	outline-offset:-4px;}
+.sticky-icon .sticky-icon-circle  {
+	display:inline-flex;
+	align-items:center;
+	justify-content:center;
+	vertical-align:middle;
+	height:40px;
+	width:40px;
+	border-radius:50%;
+	background-color:#FFF;
+	margin-right:20px;
+	transition:all 0.5s;}
+.sticky-icon .sticky-icon-circle .styroq-icon  {
+	width:20px;
+	height:20px;}
+.sticky-icon .sticky-icon-label  {
+	vertical-align:middle;
+	font-size:16px;
+	font-weight:700;
+	letter-spacing:0.5px;
+	color:#FFF;}
+.sticky-icon a.whatsapp .sticky-icon-circle  {
+	color:#17803a;}
+.sticky-icon a.gmail .sticky-icon-circle  {
+	color:#d32f35;}
 /*.search_icon a:hover i  {
 	transform:rotate(360deg);}*/
 .whatsapp  {
-	background-color:#4ac95a;
+	background-color:#17803a;
 	color:#FFF;
 }
 .gmail  {
-	background-color:#f1464c;
+	background-color:#d32f35;
 	color:#FFF;}
 .sticky-icon a i.fa-whatsapp  {
 	color:#4ac95a;
@@ -534,8 +568,8 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
         
         <!--Start Sticky Icon--> 
         <div class="sticky-icon">
-            <a href="mailto:{{$data['email']}}" class="gmail"><i class="fa-thin fa-envelope"></i> </i> Gmail </a>   
-            <a href="https://wa.me/{{$data['whatsapp']}}" class="whatsapp"><i class="fa-brands fa-whatsapp"></i> Whatsapp </a>
+            <a href="mailto:{{$data['email']}}" class="gmail" aria-label="{{__('web.gmail')}}"><span class="sticky-icon-circle">@include('web.partials.icon', ['name' => 'mail'])</span><span class="sticky-icon-label">{{__('web.gmail')}}</span></a>
+            <a href="https://wa.me/{{$data['whatsapp']}}" class="whatsapp" aria-label="{{__('web.whatsapp')}}"><span class="sticky-icon-circle">@include('web.partials.icon', ['name' => 'whatsapp'])</span><span class="sticky-icon-label">{{__('web.whatsapp')}}</span></a>
         </div>
         <!--End Sticky Icon-->
         

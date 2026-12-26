@@ -2,7 +2,7 @@
 
 @section('css')
 
-<title>{{env('APP_NAME')}} | {{__('web.contact')}}</title>
+@section('title', config('app.name').' | '.__('web.contact'))
 <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.min.css" rel="stylesheet">
 
 @endsection
@@ -96,7 +96,7 @@
                                         <h2 class="mb-2" style="    font-size: 22px;">{{__('web.phone_number')}}</h2>
                                     </div>
                                     <a href="https://wa.me/{{str_replace(['+','-','(', ')',' '], '', $data['hotline'])}}">{{$data['hotline']}}</a>
-                                    @if ($data['hotline2'])                                    
+                                    @if (!empty($data['hotline2']) && $data['hotline2'] !== $data['hotline'])                                    
                                     <br>
                                     <a href="https://wa.me/{{str_replace(['+','-','(', ')',' '], '', $data['hotline2'])}}">{{$data['hotline2']}}</a>
                                     @endif
@@ -117,9 +117,9 @@
                                         <h2 class="mb-2" style="    font-size: 22px;">{{__('web.email_address')}}</h2>
                                     </div>
                                     <a href="mailto:{{$data['email']}}">{{$data['email']}}</a>
-                                    @if ($data['email2'])
+                                    @if (!empty($data['email2']) && $data['email2'] !== $data['email'])
                                     <br>
-                                    <a href="mailto:{{$data['email']}}">{{$data['email']}}</a>
+                                    <a href="mailto:{{$data['email2']}}">{{$data['email2']}}</a>
                                     @endif
 
                                 </div>											

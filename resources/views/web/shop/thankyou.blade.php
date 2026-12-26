@@ -2,7 +2,7 @@
 
 @section('css')
 
-<title>{{env('APP_NAME')}} | {{__('web.cart')}}</title>
+@section('title', config('app.name').' | '.__('web.order_confirmation'))
 <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.min.css" rel="stylesheet">
 <style>
     .shop-Price-currencySymbol{
@@ -223,7 +223,7 @@
                     <div class="row">
                         <!-- Col -->
                         <div class="col-md-12">
-                            <h3 class="get-quote text-center text-uppercase">Get A Free Quote / Need a Help ?
+                            <h3 class="get-quote text-center text-uppercase">{{__('web.get_quote')}}
                                 <a class="btn-link" href="{{route('web.contact')}}">														
                                     {{__('web.contact')}}												
                                 </a>

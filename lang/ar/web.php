@@ -38,7 +38,7 @@ return [
 
 
     'forgot_password' => 'استعادة كلمة المرور',
-    'reset_password' => 'Reset Password',
+    'reset_password' => 'إعادة تعيين كلمة المرور',
     //videos section
     //'latest' => 'احدث',
     //'updates' => 'التحديثات',
@@ -66,5 +66,73 @@ return [
     'description' => 'الوصف',
     
      'blogs' => "المدونات",
+
+    // Auth
+    'register' => 'إنشاء حساب',
+    'register_now' => 'أريد التسجيل الآن',
+    'login_now' => 'لدي حساب بالفعل',
+    'login' => 'تسجيل الدخول',
+    'logout' => 'تسجيل الخروج',
+    'remember_me' => 'تذكرني',
+    'google_login' => 'الدخول عبر Google',
+    'user_welcome' => 'مرحباً :name',
+    'password' => 'كلمة المرور',
+    'password_confirmation' => 'تأكيد كلمة المرور',
+
+    // Shop
+    'clear' => 'مسح',
+    'add_to_cart' => 'أضف إلى السلة',
+    'show' => 'عرض',
+    'back' => 'رجوع',
+    'done' => 'تم',
+    'product_added_to_cart' => 'تمت إضافة المنتج إلى السلة',
+    'select_country' => 'اختر الدولة',
+
+    // Phase 01 additions
+    'home_page' => 'الصفحة الرئيسية',
+    'currency' => 'د.ك',
+    'loading' => 'جارٍ التحميل...',
+    'gmail' => 'جيميل',
+    'whatsapp' => 'واتساب',
+    'call_us' => 'اتصل بنا',
+    'copyright' => 'جميع الحقوق محفوظة © :year مصنع القطامي للعزل.',
+    'welcome_to' => 'مرحباً بك في :name',
+    'forgot_password_title' => 'استعادة كلمة المرور',
+    'send_reset_link' => 'إرسال رابط إعادة التعيين',
+    'new_password' => 'كلمة المرور الجديدة',
+    'confirm_password' => 'تأكيد كلمة المرور',
+    'get_quote' => 'احصل على عرض سعر مجاني / تحتاج مساعدة؟',
+    'offer' => 'عرض',
+    'showing_results' => 'عرض :from–:to من :total نتيجة',
+    'all' => 'الكل',
+    'download' => 'تحميل',
+    'latest_posts' => 'أحدث المقالات',
+    'order_confirmation' => 'تأكيد الطلب',
+
+    // Cart & checkout
+    'product' => 'المنتج',
+    'price' => 'السعر',
+    'quantity' => 'الكمية',
+    'total' => 'الإجمالي',
+    'subtotal' => 'المجموع الفرعي',
+    'cart_totals' => 'إجمالي السلة',
+    'checkout' => 'إتمام الشراء',
+    'cart_empty' => 'سلة المشتريات فارغة',
+    'start_shopping' => 'ابدأ التسوق',
+    'billing_details' => 'بيانات الفاتورة',
+    'first_name' => 'الاسم الأول',
+    'last_name' => 'اسم العائلة',
+    'company_optional' => 'اسم الشركة (اختياري)',
+    'town_city' => 'المدينة',
+    'street_address' => 'العنوان',
+    'house_street' => 'رقم المنزل واسم الشارع',
+    'apartment_optional' => 'شقة، جناح، وحدة، إلخ (اختياري)',
+    'postcode' => 'الرمز البريدي',
+    'additional_info' => 'معلومات إضافية',
+    'order_notes' => 'ملاحظات الطلب (اختياري)',
+    'order_notes_placeholder' => 'ملاحظات حول طلبك، مثل تعليمات التوصيل.',
+    'shipping' => 'الشحن',
+    'your_order' => 'طلبك',
+    'place_order' => 'تأكيد الطلب',
     
 ];

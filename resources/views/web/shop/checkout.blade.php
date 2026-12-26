@@ -2,7 +2,7 @@
 
 @section('css')
 
-<title>{{env('APP_NAME')}} | {{__('web.cart')}}</title>
+@section('title', config('app.name').' | '.__('web.checkout'))
 <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.min.css" rel="stylesheet">
 <style>
     .shop-Price-currencySymbol{
@@ -114,9 +114,9 @@
                     <div class="page-title-inner">
                         <div id="breadcrumb" class="breadcrumb mb-1 mb-lg-2">
                             <a href="{{route('web.home')}}" class="theme-color">{{__('web.home')}}</a>
-                            <span class="current">{{__('web.cart')}}</span>
+                            <span class="current">{{__('web.checkout')}}</span>
                         </div>
-                        <h1 class="page-title mb-0">{{__('web.cart')}}</h1>                                    
+                        <h1 class="page-title mb-0">{{__('web.checkout')}}</h1>                                    
                     </div>
                 </div>
             </div>
@@ -178,7 +178,7 @@
                     <!-- Row -->
                     <!-- Form -->
                     <div class="checkout-form-wrap">
-                        <h3 class="mb-4">Billing details</h3>
+                        <h3 class="mb-4">{{__('web.billing_details')}}</h3>
                         <!-- form inputs -->
                         <form id="checkout-form" action="{{route('web.invoice.url')}}" method="POST" class="checkout-form">
                             @csrf
@@ -193,13 +193,13 @@
                                                 <div class="col-md-6">
                                                     <!-- form group -->
                                                     <div class="form-group">
-                                                        <input v-model="data.fname" id="fname" class="form-control" name="fname" placeholder="First name" data-bv-field="name" type="text" required />
+                                                        <input v-model="data.fname" id="fname" class="form-control" name="fname" placeholder="{{__('web.first_name')}}" data-bv-field="name" type="text" required />
                                                     </div>
                                                 </div>
                                                 <div class="col-md-6">
                                                     <!-- form group -->
                                                     <div class="form-group">
-                                                        <input v-model="data.lname" id="lname" class="form-control" name="lname" placeholder="Last name" data-bv-field="name" type="text" required />
+                                                        <input v-model="data.lname" id="lname" class="form-control" name="lname" placeholder="{{__('web.last_name')}}" data-bv-field="name" type="text" required />
                                                     </div>
                                                 </div>
                                             </div>
@@ -207,7 +207,7 @@
                                                 <div class="col-md-12">
                                                     <!-- form group -->
                                                     <div class="form-group">
-                                                        <input v-model="data.company" id="company" class="form-control" name="company" placeholder="Company name (optional)" data-bv-field="company" type="text">
+                                                        <input v-model="data.company" id="company" class="form-control" name="company" placeholder="{{__('web.company_optional')}}" data-bv-field="company" type="text">
                                                     </div>
                                                     <!-- form group -->
                                                     <div class="form-group">
@@ -218,25 +218,25 @@
                                                         </select>
                                                     </div>
                                                     <div class="form-group">
-                                                        <input v-model="data.city" id="city" class="form-control" name="city" data-bv-field="city" placeholder="Town / City" type="text" required>
+                                                        <input v-model="data.city" id="city" class="form-control" name="city" data-bv-field="city" placeholder="{{__('web.town_city')}}" type="text" required>
                                                     </div>
                                                     <!-- form group -->
                                                     <div class="form-group">
-                                                        <label>Street Address</label>
-                                                        <input v-model="data.address_1" id="address1" class="form-control" name="address_1" placeholder="House number and street name" data-bv-field="address1" type="text" required>
-                                                        <input v-model="data.address_2" id="address2" class="form-control" name="address_2" placeholder="Apartment, suite, unit etc. (optional)" data-bv-field="address2" type="text">
+                                                        <label>{{__('web.street_address')}}</label>
+                                                        <input v-model="data.address_1" id="address1" class="form-control" name="address_1" placeholder="{{__('web.house_street')}}" data-bv-field="address1" type="text" required>
+                                                        <input v-model="data.address_2" id="address2" class="form-control" name="address_2" placeholder="{{__('web.apartment_optional')}}" data-bv-field="address2" type="text">
                                                     </div>
                                                     <!-- form group -->
                                                     <div class="form-group">
-                                                        <input v-model="data.postcode" id="pincode" class="form-control" name="postcode" data-bv-field="pincode" placeholder="Postcode / ZIP" type="number" required>
+                                                        <input v-model="data.postcode" id="pincode" class="form-control" name="postcode" data-bv-field="pincode" placeholder="{{__('web.postcode')}}" type="number" required>
                                                     </div>
                                                     <!-- form group -->
                                                     <div class="form-group">
-                                                        <input v-model="data.phone" id="phone" class="form-control" name="phone" data-bv-field="phone" placeholder="Phone" type="text" required>
+                                                        <input v-model="data.phone" id="phone" class="form-control" name="phone" data-bv-field="phone" placeholder="{{__('web.phone')}}" type="text" required>
                                                     </div>
                                                     <!-- form group -->
                                                     <div class="form-group">
-                                                        <input v-model="data.email" id="email" class="form-control" name="email" placeholder="Email" data-bv-field="email" type="email" required>
+                                                        <input v-model="data.email" id="email" class="form-control" name="email" placeholder="{{__('web.email')}}" data-bv-field="email" type="email" required>
                                                     </div>
                                                 </div>
                                             </div>
@@ -246,22 +246,22 @@
                                 </div>
                                 <div class="col-md-6">
                                     <div class="contact-message checkout-form-wrap">
-                                        <h3>Additional information</h3>
+                                        <h3>{{__('web.additional_info')}}</h3>
                                         <!-- form group -->
                                         <div class="form-group">
-                                            <label>Order notes (optional)</label>
-                                            <textarea v-model="data.notes" id="message" class="textarea d-block w-100" rows="4" name="notes" placeholder="Notes about your order, e.g. special notes for delivery." data-bv-field="message"></textarea>
+                                            <label>{{__('web.order_notes')}}</label>
+                                            <textarea v-model="data.notes" id="message" class="textarea d-block w-100" rows="4" name="notes" placeholder="{{__('web.order_notes_placeholder')}}" data-bv-field="message"></textarea>
                                         </div>
                                     </div>
                                     {{-- radio button --}}
-                                    <h3 class="mt-4 mb-2">Shipping</h3>
+                                    <h3 class="mt-4 mb-2">{{__('web.shipping')}}</h3>
                                     <div class="form-group text-dark" >
                                         <div class="custom-control custom-radio" v-for="shipping_method in shipping_methods">
                                             <input v-model="data.shipping_method_id" :value="shipping_method.id" type="radio" :id="'customRadio'+shipping_method.id" name="shipping_method_id" class="custom-control-input">
                                             <label class="custom-control-label ms-2" :for="'customRadio'+shipping_method.id">
                                                 @{{shipping_method.name}} 
                                                 <span>
-                                                    <span class="shop-Price-currencySymbol">KWD</span>
+                                                    <span class="shop-Price-currencySymbol">{{__('web.currency')}}</span>
                                                     (@{{shipping_method.cost}})
                                                 </span>
                                             </label>
@@ -278,13 +278,13 @@
                             <p id="contact-status-msg" class="hide"></p>
                             <!-- Form End-->
                             <div class="order-wrap">
-                                <h3 class="mt-5">Your order</h3>
+                                <h3 class="mt-5">{{__('web.your_order')}}</h3>
                                 <div id="order_review" class="shop-checkout-review-order">
                                     <table class="shop_table shop-checkout-review-order-table text-dark">
                                         <thead>
                                             <tr>
-                                                <th class="product-name">Product</th>
-                                                <th class="product-total">Total</th>
+                                                <th class="product-name">{{__('web.product')}}</th>
+                                                <th class="product-total">{{__('web.total')}}</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -295,28 +295,28 @@
                                                 
                                                 <td class="product-total"> 
                                                     <span class="shop-Price-amount amount">
-                                                        <span class="shop-Price-currencySymbol">KWD</span>@{{Number(item.final_price).toFixed(3)}}
+                                                        <span class="shop-Price-currencySymbol">{{__('web.currency')}}</span>@{{Number(item.final_price).toFixed(3)}}
                                                     </span>
                                                 </td>
                                             </tr>
                                         </tbody>
                                         <tfoot>
                                             <tr class="cart-subtotal checkout-item">
-                                                <th>Subtotal</th>
+                                                <th>{{__('web.subtotal')}}</th>
                                                 <td>
                                                     <span class="shop-Price-amount amount">
-                                                        <span class="shop-Price-currencySymbol">KWD</span>
+                                                        <span class="shop-Price-currencySymbol">{{__('web.currency')}}</span>
                                                         @{{Number(subtotal).toFixed(3)}}
                                                     </span>
                                                 </td>
                                             </tr>
                                             
                                             <tr class="order-total checkout-item">
-                                                <th>Total</th>
+                                                <th>{{__('web.total')}}</th>
                                                 <td>
                                                     <strong>
                                                         <span class="shop-Price-amount amount">
-                                                            <span class="shop-Price-currencySymbol">KWD</span>
+                                                            <span class="shop-Price-currencySymbol">{{__('web.currency')}}</span>
                                                             @{{Number(total).toFixed(3)}}    
                                                         </span>
                                                     </strong>
@@ -325,7 +325,7 @@
                                         </tfoot>
                                     </table>
                                     <div class="shop-checkout-payment">
-                                        <input type="submit" class="btn btn-default mt-4 alt" value="Place order" />
+                                        <input type="submit" class="btn btn-default mt-4 alt" value="{{__('web.place_order')}}" />
                                         {{-- <a href="{{route('web.invoice.url')}}" class="btn btn-default mt-4 alt">Place order</a> --}}
                                     </div>
                                 </div>
@@ -349,9 +349,9 @@
                     <div class="row">
                         <!-- Col -->
                         <div class="col-md-12">
-                            <h3 class="get-quote text-center text-uppercase">Get A Free Quote / Need a Help ?
-                                <a class="btn-link" href="contact.html">														
-                                    Contact Us													
+                            <h3 class="get-quote text-center text-uppercase">{{__('web.get_quote')}}
+                                <a class="btn-link" href="{{route('web.contact')}}">														
+                                    {{__('web.contact')}}													
                                 </a>
                             </h3>
                         </div>

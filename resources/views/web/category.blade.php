@@ -1,7 +1,7 @@
 @extends('web.layouts.app')
 @section('css')
 <!--Title-->
-<title>{{env('APP_NAME')}} | {{$category->name}}</title>
+@section('title', config('app.name').' | '.$category->name)
 
 <style>
 .portfolio-classic .portfolio-overlay-wrap .portfolio-thumb:before {
@@ -114,9 +114,9 @@
                     <div class="row">
                         <!-- Col -->
                         <div class="col-md-12">
-                            <h3 class="get-quote text-center text-uppercase">Get A Free Quote / Need a Help ?
+                            <h3 class="get-quote text-center text-uppercase">{{__('web.get_quote')}}
                                 <a class="btn-link" href="{{route('web.contact')}}">														
-                                    Contact Us													
+                                    {{__('web.contact')}}													
                                 </a>
                             </h3>
                         </div>

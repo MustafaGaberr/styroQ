@@ -134,7 +134,7 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
                 <div class="col-md-12">
                     <div class="page-title-inner">
                         <div id="breadcrumb" class="breadcrumb mb-1 mb-lg-2">
-                            <a href="{{route('web.home')}}" class="theme-color">Home</a>
+                            <a href="{{route('web.home')}}" class="theme-color">{{__('web.home')}}</a>
                             <span class="current">{{$product->name}}</span>
                         </div>
                         <h1 class="page-title mb-0">{{$product->name}}</h1>                                    
@@ -186,19 +186,19 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
                                         
                                         <div class="blog-single-img">
                                             <a href="{{asset(env('STORAGE_PATH').'/images/shop/'.$product->image)}}" data-lightbox="gallery" data-title="{{$product->id}}">
-                                                <img src="{{asset(env('STORAGE_PATH').'/images/shop/'.$product->image)}}" class="img-fluid b-radius-8 " alt="blog-img">
+                                                <img src="{{asset(env('STORAGE_PATH').'/images/shop/'.$product->image)}}" class="img-fluid b-radius-8 " alt="{{$product->name}}">
                                             </a>
                                             
                                         </div>
                                         
                                         <div class="text-center">
-                                            {{-- <h5 class="my-2">KWD {{$product->final_price}}</h5> --}}
+                                            {{-- <h5 class="my-2">{{__('web.currency')}} {{$product->final_price}}</h5> --}}
                                             <h2 class="font-w-600 theme-color mb-0 py-3">
                                                 @if ($product->discount>0)
-                                                <span class="text-danger text-decoration-line-through text-small">KWD {{$product->price}}</span>
-                                                KWD {{$product->final_price}}
+                                                <span class="text-danger text-decoration-line-through text-small">{{__('web.currency')}} {{$product->price}}</span>
+                                                {{__('web.currency')}} {{$product->final_price}}
                                                 @else
-                                                <span>KWD {{$product->price}}</span>
+                                                <span>{{__('web.currency')}} {{$product->price}}</span>
                                                 @endif
                                             </h2>
                                         </div>
@@ -217,7 +217,7 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
                                                 
                                                 
                                                <div id="loader-container" style="position:absolute; top:0; left:0; width:100%; height:100%; display:flex; align-items:center; justify-content:center; background:#fff; flex-direction:column; z-index:10;">
-                                                    <div id="loader-text">Loading...</div>
+                                                    <div id="loader-text">{{__('web.loading')}}</div>
                                                     <div id="progress-bar" style="width:200px; height:8px; background:#eee; margin-top:10px; border-radius:4px;">
                                                         <div id="progress-fill" style="width:0%; height:100%; background:#007BFF; border-radius:4px;"></div>
                                                     </div>
@@ -237,6 +237,9 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
                                                 });
                                                 
                                                 modelViewer.addEventListener('load', () => {
+                                                    loaderContainer.style.display = 'none';
+                                                });
+                                                modelViewer.addEventListener('error', () => {
                                                     loaderContainer.style.display = 'none';
                                                 });
                                             </script>
@@ -311,11 +314,11 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
                                                     <div class="blog-title">
                                                         <h3 class="margin-bottom-10 ps-2">
                                                             @if ($next_product['discount']>0)
-                                                            <span class="text-danger text-decoration-line-through text-small">KWD {{$next_product['price']}}</span>
+                                                            <span class="text-danger text-decoration-line-through text-small">{{__('web.currency')}} {{$next_product['price']}}</span>
                                                             <br>
-                                                            KWD {{$next_product['final_price']}}
+                                                            {{__('web.currency')}} {{$next_product['final_price']}}
                                                             @else
-                                                            <span>KWD {{$next_product['price']}}</span>
+                                                            <span>{{__('web.currency')}} {{$next_product['price']}}</span>
                                                             @endif
                                                         </h3>
                                                     </div>														
@@ -350,9 +353,9 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
                         <div class="row">
                             <!-- Col -->
                             <div class="col-md-12">
-                                <h3 class="get-quote text-center text-uppercase">Get A Free Quote / Need a Help ?
+                                <h3 class="get-quote text-center text-uppercase">{{__('web.get_quote')}}
                                     <a class="btn-link" href="{{route('web.contact')}}">														
-                                        Contact Us													
+                                        {{__('web.contact')}}													
                                     </a>
                                 </h3>
                             </div>

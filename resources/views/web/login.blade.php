@@ -2,7 +2,7 @@
 
 @section('css')
 
-<title>{{env('APP_NAME')}} | {{__('web.cart')}}</title>
+@section('title', config('app.name').' | '.__('web.login'))
 <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.min.css" rel="stylesheet">
 <style>
     input{
@@ -69,7 +69,7 @@
                                 </div>
                                 <!-- Day Counter -->
                                 <div class="day-counter-wrapper pt-5 day-counter-1 day-counter-transparent text-center">
-                                    <p class="w-50 mx-auto mb-3 pb-4 pt-3">Welcome to {{env('APP_NAME')}}</p>
+                                    <p class="w-50 mx-auto mb-3 pb-4 pt-3">{{__('web.welcome_to', ['name' => config('app.name')])}}</p>
                                 </div>
                                 <div class="row">
                                     <div class="col-md-6 offset-md-3">
@@ -99,7 +99,7 @@
                                                     </div>
                                                     <div class="col-md-6">
                                                         <div class="form-check" style="text-align: end;">
-                                                             <a href="{{route('web.password.request')}}">{{__('web.forgot_password')}}?</a> 
+                                                             <a href="{{route('web.password.request')}}">{{__('web.forgot_password')}}</a> 
                                                         </div>
                                                     </div>
                                                 </div>

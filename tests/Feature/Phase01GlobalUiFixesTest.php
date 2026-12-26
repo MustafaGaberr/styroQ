@@ -1,0 +1,179 @@
+<?php
+
+namespace Tests\Feature;
+
+use Carbon\Carbon;
+use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Foundation\Bootstrap\LoadConfiguration;
+use Illuminate\Foundation\Bootstrap\SetRequestForConsole;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\View;
+use Monolog\Handler\NullHandler;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use Tests\TestCase;
+
+#[RunTestsInSeparateProcesses]
+#[PreserveGlobalState(false)]
+class Phase01GlobalUiFixesTest extends TestCase
+{
+    private string $locale = 'en';
+
+    public function createApplication()
+    {
+        $app = require __DIR__.'/../../bootstrap/app.php';
+        $app->afterBootstrapping(LoadConfiguration::class, function ($app) {
+            $app['config']->set([
+                'app.key' => 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=',
+                'app.url' => 'http://localhost',
+                'app.debug' => false,
+                'app.name' => 'StyroQ',
+                'database.default' => 'sqlite',
+                'database.connections.sqlite.url' => null,
+                'database.connections.sqlite.database' => ':memory:',
+                'session.driver' => 'array',
+                'cache.default' => 'array',
+                'debugbar.enabled' => false,
+                'logging.default' => 'null',
+                'logging.channels.json' => ['driver' => 'monolog', 'handler' => NullHandler::class],
+            ]);
+        });
+        $app->afterBootstrapping(SetRequestForConsole::class, function ($app) {
+            $app->instance('request', Request::create('http://localhost/'.$this->locale));
+        });
+        $app->make(Kernel::class)->bootstrap();
+
+        return $app;
+    }
+
+    private function prepareGuest(string $locale): void
+    {
+        $this->locale = $locale;
+        $this->refreshApplication();
+        $this->app->instance('request', Request::create('http://localhost/'.$locale));
+
+        View::share('data', [
+            'logo_image' => 'logo.png', 'hotline' => '12345678', 'email' => 'info@example.test',
+            'facebook' => '#', 'instagram' => '#', 'youtube' => '#', 'linkedin' => '#',
+            'address' => 'Address 1', 'address2' => 'Address 2', 'copyright' => 'Copyright 2024',
+            'whatsapp' => '12345678', 'logos' => [],
+        ]);
+        View::share('categories', collect([]));
+    }
+
+    private function title(string $html): string
+    {
+        $this->assertSame(1, preg_match_all('#<title>(.*?)</title>#s', $html, $m), 'exactly one <title> expected');
+
+        return trim(html_entity_decode($m[1][0]));
+    }
+
+    #[DataProvider('locales')]
+    public function test_auth_page_titles_are_specific_and_never_cart(string $locale): void
+    {
+        $this->prepareGuest($locale);
+        foreach (['login' => 'web.login', 'register' => 'web.register', 'forgot-password' => 'web.forgot_password_title'] as $path => $key) {
+            $response = $this->get('/'.$locale.'/'.$path);
+            $response->assertOk();
+            $title = $this->title($response->getContent());
+            $this->assertSame('StyroQ | '.__($key), $title);
+            $this->assertStringNotContainsString(__('web.cart'), $title);
+            $response->assertSee('<html class="no-js" lang="'.$locale.'">', false);
+        }
+    }
+
+    #[DataProvider('locales')]
+    public function test_register_page_has_register_button_and_no_remember_me(string $locale): void
+    {
+        $this->prepareGuest($locale);
+        $response = $this->get('/'.$locale.'/register');
+        $response->assertOk();
+        $response->assertSee('btn btn-default w-100 mt-4">'.__('web.register').'</button>', false);
+        $response->assertDontSee('flexCheckDefault', false);
+        $response->assertDontSee(__('web.remember_me'), false);
+    }
+
+    #[DataProvider('locales')]
+    public function test_login_forgot_password_link_has_a_single_question_mark(string $locale): void
+    {
+        $this->prepareGuest($locale);
+        $html = $this->get('/'.$locale.'/login')->getContent();
+        $this->assertStringNotContainsString('??', $html);
+        $this->assertStringNotContainsString('؟?', $html);
+        $this->assertStringContainsString(__('web.forgot_password').'</a>', $html);
+        $this->assertStringContainsString('web_assets/images/icons/google-g.svg', $html);
+    }
+
+    public function test_footer_year_is_dynamic_including_2027(): void
+    {
+        $this->prepareGuest('en');
+        Carbon::setTestNow('2026-12-26 12:00:00');
+        $this->get('/en/login')->assertSee('© 2026 AL-Qatami', false)->assertDontSee('2024');
+
+        Carbon::setTestNow('2027-01-01 00:00:01');
+        $this->get('/en/login')->assertSee('© 2027 AL-Qatami', false);
+
+        $this->locale = 'ar';
+        $this->prepareGuest('ar');
+        Carbon::setTestNow('2027-01-01 00:00:01');
+        $this->get('/ar/login')->assertSee('© 2027', false)->assertSee('جميع الحقوق محفوظة', false);
+        Carbon::setTestNow();
+    }
+
+    #[DataProvider('locales')]
+    public function test_sticky_contact_buttons_use_local_svg_and_localized_labels(string $locale): void
+    {
+        $this->prepareGuest($locale);
+        $response = $this->get('/'.$locale.'/login');
+        $response->assertSee('sticky-icon-circle', false);
+        $response->assertSee(__('web.whatsapp'), false);
+        $response->assertSee(__('web.gmail'), false);
+        $response->assertDontSee('fa-thin fa-envelope', false);
+        $response->assertDontSee('fa-brands fa-whatsapp', false);
+        $response->assertDontSee('/public/web_assets/images/polystyrene_cursor', false);
+    }
+
+    public function test_local_svg_icon_partial_renders_logout_and_has_no_font_dependency(): void
+    {
+        $this->prepareGuest('en');
+        foreach (['logout', 'user', 'mail', 'whatsapp', 'cart'] as $name) {
+            $html = view('web.partials.icon', ['name' => $name])->render();
+            $this->assertStringContainsString('<svg', $html);
+            $this->assertStringContainsString('aria-hidden="true"', $html);
+        }
+
+        $header = file_get_contents(resource_path('views/web/layouts/header.blade.php'));
+        $this->assertStringNotContainsString('fa-door-open', $header);
+        $this->assertStringContainsString("'name' => 'logout'", $header);
+    }
+
+    public function test_blog_and_checkout_links_are_locale_aware_and_not_hardcoded(): void
+    {
+        foreach (['web/posts/index', 'web/posts/show', 'web/categories/show', 'web/tags/show'] as $view) {
+            $src = file_get_contents(resource_path('views/'.$view.'.blade.php'));
+            $this->assertStringNotContainsString('href="/blogs/', $src, $view);
+            $this->assertStringNotContainsString('href="/category/', $src, $view);
+            $this->assertStringNotContainsString('href="/tag/', $src, $view);
+            $this->assertStringNotContainsString('href="/"', $src, $view);
+        }
+        $this->assertStringNotContainsString('contact.html', file_get_contents(resource_path('views/web/shop/checkout.blade.php')));
+        $this->assertStringNotContainsString('index.html', file_get_contents(resource_path('views/web/shop/products.blade.php')));
+    }
+
+    public function test_every_new_english_key_has_an_arabic_translation(): void
+    {
+        $en = require base_path('lang/en/web.php');
+        $ar = require base_path('lang/ar/web.php');
+        foreach (['login', 'logout', 'register', 'register_now', 'login_now', 'password', 'clear', 'add_to_cart', 'offer', 'showing_results', 'checkout', 'cart_empty', 'billing_details', 'place_order', 'copyright', 'get_quote', 'loading', 'reset_password'] as $key) {
+            $this->assertArrayHasKey($key, $en);
+            $this->assertArrayHasKey($key, $ar);
+            $this->assertNotSame($en[$key], $ar[$key], $key.' still untranslated in Arabic');
+        }
+    }
+
+    public static function locales(): array
+    {
+        return [['en'], ['ar']];
+    }
+}

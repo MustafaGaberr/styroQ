@@ -69,7 +69,7 @@
                 <p class="card-text text-muted">
                   {{ Str::limit(strip_tags($post->excerpt ?? $post->body), 140) }}
                 </p>
-                <a href="/blogs/{{ $post->slug }}" class="btn btn-outline-primary btn-sm">Read More</a>
+                <a href="{{ route('web.post.show', $post->slug) }}" class="btn btn-outline-primary btn-sm">{{__('web.read_more')}}</a>
               </div>
               <div class="card-footer bg-white border-0 text-muted small">
                 <i class="bi bi-calendar-event"></i> {{ optional($post->published_at)->translatedFormat('d M Y') }}

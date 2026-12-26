@@ -2,7 +2,7 @@
 
 @section('css')
 
-<title>{{env('APP_NAME')}} | {{__('web.cart')}}</title>
+@section('title', config('app.name').' | '.__('web.register'))
 <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.min.css" rel="stylesheet">
 <style>
     input{
@@ -45,7 +45,7 @@
                                 </div>
                                 <!-- Day Counter -->
                                 <div class="day-counter-wrapper pt-5 day-counter-1 day-counter-transparent text-center">
-                                    <p class="w-50 mx-auto mb-3 pb-4 pt-3">Welcome to {{env('APP_NAME')}}</p>
+                                    <p class="w-50 mx-auto mb-3 pb-4 pt-3">{{__('web.welcome_to', ['name' => config('app.name')])}}</p>
                                 </div>
                                 <div class="row">
                                     <div class="col-md-6 offset-md-3">
@@ -68,22 +68,7 @@
                                                 <input type="password" name="password" placeholder="{{__('web.password')}}" class="form-control mb-4 {{$errors->has('password') ? 'is-invalid' : ''}}" required>
                                                 <input type="password" name="password_confirmation" placeholder="{{__('web.password_confirmation')}}" class="form-control mb-4 {{$errors->has('password') ? 'is-invalid' : ''}}" required>
                                                 
-                                                <div class="row">
-                                                    <div class="col-md-6">
-                                                        <div class="form-check">
-                                                            <input class="form-check-input" type="checkbox" value="" id="flexCheckDefault">
-                                                            <label class="form-check-label" for="flexCheckDefault">
-                                                                {{__('web.remember_me')}}
-                                                            </label>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-md-6">
-                                                        <div class="form-check">
-                                                            {{-- <a href="{{route('password.request')}}">{{__('web.forgot_password')}}?</a> --}}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <button type="submit" class="btn btn-default w-100 mt-4">{{__('web.login')}}</button>
+                                                <button type="submit" class="btn btn-default w-100 mt-4">{{__('web.register')}}</button>
                                             </form>
                                         </div>
                                     </div>

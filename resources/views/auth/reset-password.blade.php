@@ -2,7 +2,7 @@
 
 @section('css')
 
-<title>{{env('APP_NAME')}} | {{__('web.cart')}}</title>
+@section('title', config('app.name').' | '.__('web.reset_password'))
 <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.min.css" rel="stylesheet">
 <style>
     input{
@@ -45,12 +45,12 @@
                         <div class="cs-wrap">
                             <div class="cs-content">
                                 <div class="section-title text-center">
-                                    <h2 class="section-title">{{__('Forgot Password')}}</h2>
+                                    <h2 class="section-title">{{__('web.reset_password')}}</h2>
                                     <span class="border-bottom border-white center"></span>
                                 </div>
                                 <!-- Day Counter -->
                                 <div class="day-counter-wrapper pt-5 day-counter-1 day-counter-transparent text-center">
-                                    <p class="w-50 mx-auto mb-3 pb-4 pt-3">Welcome to {{env('APP_NAME')}}</p>
+                                    <p class="w-50 mx-auto mb-3 pb-4 pt-3">{{__('web.welcome_to', ['name' => config('app.name')])}}</p>
                                 </div>
                                 <div class="row">
                                     <div class="col-md-6 offset-md-3">
@@ -63,23 +63,23 @@
                                                     <input type="hidden" name="token" value="{{ $token }}">
 
                                                     <div class="form-group">
-                                                        <label>Email Address</label>
+                                                        <label>{{__('web.email_address')}}</label>
                                                         <input type="email" name="email" value="{{$email}}" class="form-control" required>
                                                         @error('email') <span class="text-danger">{{ $message }}</span> @enderror
                                                     </div>
                                             
                                                     <div class="form-group mt-3">
-                                                        <label>New Password</label>
+                                                        <label>{{__('web.new_password')}}</label>
                                                         <input type="password" name="password" class="form-control" required>
                                                         @error('password') <span class="text-danger">{{ $message }}</span> @enderror
                                                     </div>
                                             
                                                     <div class="form-group mt-3">
-                                                        <label>Confirm Password</label>
+                                                        <label>{{__('web.confirm_password')}}</label>
                                                         <input type="password" name="password_confirmation" class="form-control" required>
                                                     </div>
                                                
-                                                <button type="submit" class="btn btn-default w-100 mt-4">{{__('Reset Password')}}</button>
+                                                <button type="submit" class="btn btn-default w-100 mt-4">{{__('web.reset_password')}}</button>
                                             </form>
                                         </div>
                                        
@@ -105,30 +105,4 @@
     </div>
 </div>
 
-<div class="container">
-    <h2>Reset Password</h2>
-    <form method="POST" action="{{ route('web.password.update') }}">
-        @csrf
-        <input type="hidden" name="token" value="{{ $token }}">
-
-        <div class="form-group">
-            <label>Email Address</label>
-            <input type="email" name="email" class="form-control" required>
-            @error('email') <span class="text-danger">{{ $message }}</span> @enderror
-        </div>
-
-        <div class="form-group mt-3">
-            <label>New Password</label>
-            <input type="password" name="password" class="form-control" required>
-            @error('password') <span class="text-danger">{{ $message }}</span> @enderror
-        </div>
-
-        <div class="form-group mt-3">
-            <label>Confirm Password</label>
-            <input type="password" name="password_confirmation" class="form-control" required>
-        </div>
-
-        <button type="submit" class="btn btn-success mt-3">Reset Password</button>
-    </form>
-</div>
 @endsection

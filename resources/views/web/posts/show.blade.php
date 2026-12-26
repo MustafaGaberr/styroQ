@@ -13,10 +13,10 @@
     <section id="shop-section" class="shop-section pad-bottom-65" @if(app()->getLocale() == 'en') style="direction:ltr;" @else style="direction:rtl;" @endif>
       <div class="container shop">
       <nav class="text-sm text-gray-500 mb-4" style="color:#000;">
-        <a href="/" style="color:#000;">Home</a>
+        <a href="{{ route('web.home') }}" style="color:#000;">{{__('web.home')}}</a>
         @if($post->category)
       &nbsp;/&nbsp;
-      <a href="/category/{{  $post->category->slug }}" style="color:#000;">{{ $post->category->name }}</a>
+      <a href="{{ route('web.category.show', $post->category->slug) }}" style="color:#000;">{{ $post->category->name }}</a>
       @endif
       </nav>
 
@@ -39,7 +39,7 @@
       <div class="mt-8" style="color:#000;display:none;">
         <strong>Tags:</strong>
         @foreach($post->tags as $tag)
-      <a class="inline-block text-xs bg-gray-200 rounded px-2 py-1 mr-1" style="color:#000;"  href="/tag/{{ $tag->slug }}">
+      <a class="inline-block text-xs bg-gray-200 rounded px-2 py-1 mr-1" style="color:#000;"  href="{{ route('web.tag.show', $tag->slug) }}">
       {{ $tag->name }}
       </a>
       @endforeach

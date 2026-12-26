@@ -28,7 +28,7 @@ high-quality EPS and XPS products,
 class A fire‑retardant products,quality and sustainability,EPS product innovation,excellent customer service')
 @section('css')
     <!--Title-->
-    <title>{{env('APP_NAME')}} | {{__('web.shop')}}</title>
+    @section('title', config('app.name').' | '.__('web.shop'))
     <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.min.css" rel="stylesheet">
 
     <style>
@@ -126,7 +126,7 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
                     <div class="col-md-12">
                         <div class="page-title-inner">
                             <div id="breadcrumb" class="breadcrumb mb-1 mb-lg-2">
-                                <a href="index.html" class="theme-color">{{__('web.home')}}</a>
+                                <a href="{{route('web.home')}}" class="theme-color">{{__('web.home')}}</a>
                                 <span class="current">{{__('web.shop')}}</span>
                             </div>
                             <h1 class="page-title mb-0">{{$data['shop_title']}}</h1>
@@ -147,13 +147,13 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
                         dir="{{__('web.dir')}}">
                         <div class="col-md-3">
                             <label for="srtSelect" class="text-body">{{__('web.product_name')}} :</label> <br>
-                            <input type="text" name="s" value="{{request('s')}}" blaceholder="{{__('web.search')}}"
+                            <input type="text" name="s" value="{{request('s')}}" placeholder="{{__('web.search')}}"
                                 class="form-control p-2 w-100">
 
                         </div>
                         <div class="col-md-3">
                             <label for="catSelect" class="text-body">{{__('web.category')}} :</label> <br>
-                            <select id="catSelect" name="cat" class="form-control" blaceholder="Select Category">
+                            <select id="catSelect" name="cat" class="form-control" aria-label="{{__('web.category')}}">
                                 <option value="" selected="selected">{{__('web.all_categories')}}</option>
                                 @foreach ($shop_categories as $category)
                                     <option value="{{$category->id}}" {{request('cat') == $category->id ? 'selected' : ''}}>
@@ -174,8 +174,7 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
                                 class="btn btn-warning mt-1 p-2 w-100">
                         </div>
                         <div class="col-md-12">
-                            <div class="results text-center text-body">Showing
-                                {{$products->firstItem()}}–{{$products->lastItem()}} of {{$products->total()}} Results</div>
+                            <div class="results text-center text-body">{{__('web.showing_results', ['from' => $products->firstItem() ?? 0, 'to' => $products->lastItem() ?? 0, 'total' => $products->total()])}}</div>
                         </div>
                     </form>
                     <div class="row">
@@ -188,10 +187,10 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
                                     <div class="product-img">
                                         <a href="{{route('web.shop.show', $product->id)}}">
                                             @if ($product->discount > 0)
-                                                <span class="offer bg-danger ms-3 mt-3 px-4">Offer</span>
+                                                <span class="offer bg-danger ms-3 mt-3 px-4">{{__('web.offer')}}</span>
                                             @endif
                                              
-                                               <img src="{{asset(env('STORAGE_PATH') . '/images/shop/' . $product->image)}}" class="p-3 pb-0" />
+                                               <img src="{{asset(env('STORAGE_PATH') . '/images/shop/' . $product->image)}}" class="p-3 pb-0" alt="{{$product->name}}" />
                                              
                                         </a>
                                         <div class="add-to-cart pb-3 pt-3 text-center">
@@ -212,11 +211,11 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
                                         </a>
                                         <h3 class="font-w-600 theme-color mb-0">
                                             @if ($product->discount > 0)
-                                                <span class="text-danger text-decoration-line-through text-small">KWD
+                                                <span class="text-danger text-decoration-line-through text-small">{{__('web.currency')}}
                                                     {{$product->price}}</span>
-                                                KWD {{$product->final_price}}
+                                                {{__('web.currency')}} {{$product->final_price}}
                                             @else
-                                                <span>KWD {{$product->price}}</span>
+                                                <span>{{__('web.currency')}} {{$product->price}}</span>
                                             @endif
 
                                         </h3>
@@ -239,7 +238,7 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
                         <div class="row">
                             <!-- Col -->
                             <div class="col-md-12">
-                                <h3 class="get-quote text-center text-uppercase">Get A Free Quote / Need a Help ?
+                                <h3 class="get-quote text-center text-uppercase">{{__('web.get_quote')}}
                                     <a class="btn-link" href="{{route('web.contact')}}">
                                         {{__('web.contact')}}
                                     </a>

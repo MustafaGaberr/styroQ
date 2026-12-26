@@ -1,6 +1,6 @@
 @extends('web.layouts.app')
 
-@section('title', 'Latest Posts | ' . config('app.name'))
+@section('title', __('web.latest_posts') . ' | ' . config('app.name'))
 @section('meta_description', 'Read the latest articles.')
 
 @section('meta_keywords', 'EIFS system cost in the GCC,
@@ -129,9 +129,9 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
                         <div class="page-title-inner">
                             <div id="breadcrumb" class="breadcrumb mb-1 mb-lg-2">
                                 <a href="{{route('web.home')}}" class="theme-color">{{__('web.home')}}</a>
-                                <span class="current">Blogs</span>
+                                <span class="current">{{__('web.blogs')}}</span>
                             </div>
-                            <h1 class="page-title mb-0">Blogs</h1>                                    
+                            <h1 class="page-title mb-0">{{__('web.blogs')}}</h1>                                    
                         </div>
                     </div>
                 </div>
@@ -168,32 +168,10 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
                  @endif
                   
               
-              <a href="/blogs/{{ $post->slug }}" class="link" style="color:#000;">Read More</a>
+              <a href="{{ route('web.post.show', $post->slug) }}" class="link" style="color:#000;">{{__('web.read_more')}}</a>
             </div>
           </div>
         </div>
-       <!-- <div class="col-md-4"> 
-        <div class="card h-100 shadow-sm border-0">
-        @if($imageUrl = $post->image_url)
-        <img src="{{ $imageUrl }}" class="card-img-top" alt="Blog Title">
-        @endif
-        <div class="card-body">
-        <span class="badge bg-primary mb-2">
-          {{ $post->category ? $post->category->name : 'Uncategorized' }}
-        </span>
-        <h5 class="card-title">
-          {{ $post->title }}
-        </h5>
-        <p class="card-text text-muted">
-          {{ Str::limit(strip_tags($post->excerpt ?? $post->body), 140) }}
-        </p>
-        <a href="/blogs/{{ $post->slug }}" class="btn btn-outline-primary btn-sm">Read More</a>
-        </div>
-        <div class="card-footer bg-white border-0 text-muted small">
-        <i class="bi bi-calendar-event"></i> {{ optional($post->published_at)->translatedFormat('d M Y') }}
-        </div>
-        </div>
-        </div>-->
         
       @endforeach
       </div>

@@ -37,12 +37,12 @@
                     <li class="nav-item">
                         <ul class="nav header-info">
                             <div class="header-address">
-                                <img src="{{asset('web_assets/images/7.AL-QatamiLogo-12-white.png')}}" title="Al-Qatami Logo" class="img-fluid changeable-dark" width="75" alt="Logo">
+                                <img src="{{asset('web_assets/images/7.AL-QatamiLogo-12-white.png')}}" title="Al-Qatami Logo" class="img-fluid changeable-dark" width="75" alt="Al-Qatami">
                                 
                                 {{-- <span class="ti-headphone-alt theme-color"></span>  --}}
                                 <a href="tel:{{$data['hotline']}}">
                                     {{-- {{$data['hotline']}} --}}
-                                    <img src="{{asset('web_assets/images/viber_image_2022-06-13_10-04-46-943 copy.png')}}" title="viber_image_2022-06-13_10-04-46-943 copy.png" class="img-fluid changeable-dark" width="75" alt="Logo">
+                                    <img src="{{asset('web_assets/images/viber_image_2022-06-13_10-04-46-943 copy.png')}}" title="{{__('web.call_us')}}" class="img-fluid changeable-dark" width="75" alt="{{__('web.call_us')}}">
                                 </a>
                                 <span class="ti-email theme-color ms-3"></span> 
                                 <a href="mailto:{{$data['email']}}">{{$data['email']}}</a>
@@ -115,7 +115,7 @@
                                                 </li> --}}
                                                 <li>
                                                     <a href="javascript:void(0);" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                                                        <i class="fa-regular fa-door-open"></i> {{__('web.logout')}}
+                                                        <span class="menu-svg-icon">@include('web.partials.icon', ['name' => 'logout'])</span> {{__('web.logout')}}
                                                     </a>
                                                 </li>
                                             </ul>
@@ -139,7 +139,7 @@
                                         </li>
                                         @else
                                         <li class="{{Route::currentRouteName()=='web.login.show'?'active':''}} menu-item">
-                                            <a href="{{route('web.login.show')}}"><i class="fa-regular fa-user"></i> {{__('web.login')}}</a>
+                                            <a href="{{route('web.login.show')}}"><span class="menu-svg-icon">@include('web.partials.icon', ['name' => 'user'])</span> {{__('web.login')}}</a>
                                         </li>
                                         @endif
                                         

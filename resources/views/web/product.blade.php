@@ -1,7 +1,7 @@
 @extends('web.layouts.app')
 @section('css')
 <!--Title-->
-<title>{{env('APP_NAME')}} | {{$product->name}}</title>
+@section('title', config('app.name').' | '.$product->name)
 
 <style>
     .test{
@@ -41,7 +41,7 @@
                 <div class="col-md-12">
                     <div class="page-title-inner">
                         <div id="breadcrumb" class="breadcrumb mb-1 mb-lg-2">
-                            <a href="{{route('web.home')}}" class="theme-color">Home</a>
+                            <a href="{{route('web.home')}}" class="theme-color">{{__('web.home')}}</a>
                             <span class="current">{{$product->name}}</span>
                         </div>
                         <h1 class="page-title mb-0">{{$product->name}}</h1>                                    
@@ -94,7 +94,7 @@
                                         <!-- blog img -->
                                         <div class="blog-single-img">
                                             <a href="{{asset('storages/images/products/'.$product->id.'/'.$image->image)}}" data-lightbox="gallery" data-title="{{$product->id}}">
-                                                <img src="{{asset('storages/images/products/'.$product->id.'/'.$image->image)}}" class="img-fluid b-radius-8 {{$image->link?'img-hover':''}}" alt="blog-img">
+                                                <img src="{{asset('storages/images/products/'.$product->id.'/'.$image->image)}}" class="img-fluid b-radius-8 {{$image->link?'img-hover':''}}" alt="{{$product->name}}">
                                             </a>
                                             
                                         </div>
@@ -196,7 +196,7 @@
                                             <!--Blog Inner-->
                                             <div class="blog-inner mb-4">
                                                 <div class="blog-thumb relative">
-                                                    <img src="/storages/images/products/{{$next_product['image']}}" class="img-fluid" width="767" height="641" alt="blog-img" />
+                                                    <img src="/storages/images/products/{{$next_product['image']}}" class="img-fluid" width="767" height="641" alt="{{$product->name}}" />
                                                 </div>
                                                 <div class="blog-details" style="padding: .5rem;">
                                                     <div class="top-meta">
@@ -240,9 +240,9 @@
                         <div class="row">
                             <!-- Col -->
                             <div class="col-md-12">
-                                <h3 class="get-quote text-center text-uppercase">Get A Free Quote / Need a Help ?
+                                <h3 class="get-quote text-center text-uppercase">{{__('web.get_quote')}}
                                     <a class="btn-link" href="{{route('web.contact')}}">														
-                                        Contact Us													
+                                        {{__('web.contact')}}													
                                     </a>
                                 </h3>
                             </div>

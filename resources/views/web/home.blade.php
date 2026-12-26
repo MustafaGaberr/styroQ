@@ -1,7 +1,7 @@
 @extends('web.layouts.app')
 @section('css')
 <!--Title-->
-@section('title', env('APP_NAME') .' | Home Page')
+@section('title', config('app.name').' | '.__('web.home_page'))
 {{--<title>{{env('APP_NAME')}} | Home Page</title>--}}
 @if(__('web.dir') == 'rtl')
 <style>

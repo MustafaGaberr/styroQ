@@ -105,7 +105,7 @@
                         <ul class="footer-bottom-items text-center">
                             <li class="nav-item">
                                 <div class="nav-item-inner">
-                                    {{$data['copyright']}}
+                                    {{ __('web.copyright', ['year' => now()->year]) }}
                                 </div>
                             </li>
                         </ul>

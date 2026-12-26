@@ -2,7 +2,7 @@
 
 @section('css')
 
-<title>{{env('APP_NAME')}} | {{__('web.cart')}}</title>
+@section('title', config('app.name').' | '.__('web.forgot_password_title'))
 <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.min.css" rel="stylesheet">
 <style>
     input{
@@ -45,12 +45,12 @@
                         <div class="cs-wrap">
                             <div class="cs-content">
                                 <div class="section-title text-center">
-                                    <h2 class="section-title">{{__('Forgot Password')}}</h2>
+                                    <h2 class="section-title">{{__('web.forgot_password_title')}}</h2>
                                     <span class="border-bottom border-white center"></span>
                                 </div>
                                 <!-- Day Counter -->
                                 <div class="day-counter-wrapper pt-5 day-counter-1 day-counter-transparent text-center">
-                                    <p class="w-50 mx-auto mb-3 pb-4 pt-3">Welcome to {{env('APP_NAME')}}</p>
+                                    <p class="w-50 mx-auto mb-3 pb-4 pt-3">{{__('web.welcome_to', ['name' => config('app.name')])}}</p>
                                 </div>
                                 <div class="row">
                                     <div class="col-md-6 offset-md-3">
@@ -63,7 +63,7 @@
                                                 <input type="email" name="email" placeholder="{{__('web.email')}}" value="{{old('email')}}" class="form-control mb-4" required>
                                                 @error('email') <span class="text-danger">{{ $message }}</span> @enderror
                                                
-                                                <button type="submit" class="btn btn-default w-100 mt-4">{{__('Send Reset Link')}}</button>
+                                                <button type="submit" class="btn btn-default w-100 mt-4">{{__('web.send_reset_link')}}</button>
                                             </form>
                                         </div>
                                        
