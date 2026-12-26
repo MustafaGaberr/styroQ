@@ -10,6 +10,29 @@
         color: #00acee;
         margin-right: 2px;
     }
+    .product-quantity input[type="number"],
+    .product-quantity input[type="number"]:hover,
+    .product-quantity input[type="number"]:focus,
+    .cart-qty-input[type="number"],
+    .cart-qty-input[type="number"]:hover,
+    .cart-qty-input[type="number"]:focus {
+        -moz-appearance: textfield !important;
+        -webkit-appearance: none !important;
+        appearance: textfield !important;
+    }
+    .product-quantity input[type="number"]::-webkit-outer-spin-button,
+    .product-quantity input[type="number"]::-webkit-inner-spin-button,
+    .product-quantity input[type="number"]:hover::-webkit-outer-spin-button,
+    .product-quantity input[type="number"]:hover::-webkit-inner-spin-button,
+    .product-quantity input[type="number"]:focus::-webkit-outer-spin-button,
+    .product-quantity input[type="number"]:focus::-webkit-inner-spin-button,
+    .cart-qty-input[type="number"]::-webkit-outer-spin-button,
+    .cart-qty-input[type="number"]::-webkit-inner-spin-button {
+        -webkit-appearance: none !important;
+        appearance: none !important;
+        margin: 0 !important;
+        display: none !important;
+    }
 </style>
 @endsection
 
@@ -348,7 +371,7 @@
                                                     <div id="quantity-form" class="quantity-form">
                                                         <!-- form group -->
                                                         <div class="form-group">
-                                                            <input type="number" id="number" class="form-control me-1" v-model.number="item.qty" @change="onQuantityInput(item)" min="1" />
+                                                            <input type="number" id="number" class="form-control me-1 cart-qty-input" v-model.number="item.qty" @change="onQuantityInput(item)" min="1" step="1" inputmode="numeric" />
                                                             <input @click.prevent="changeQty(item, -1)" class="minus" type="button" value="-">
                                                             <input @click.prevent="changeQty(item, 1)" class="plus" type="button" value="+">
                                                         </div>

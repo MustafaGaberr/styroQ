@@ -298,6 +298,71 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
             font-style: normal!important;
             font-variation-settings:"slnt" 0;
         }
+        .styroq-cart-svg {
+            display: inline-block;
+            width: 1.05em;
+            height: 1.05em;
+            vertical-align: -0.15em;
+            flex-shrink: 0;
+        }
+        .header-shop-link .styroq-cart-svg {
+            margin-inline-end: 0.3em;
+        }
+        .header-cart-link {
+            display: inline-flex;
+            align-items: center;
+        }
+        .header-cart-icon-wrap {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            vertical-align: middle;
+            color: inherit;
+        }
+        .header-cart-link .styroq-cart-svg {
+            width: 19px;
+            height: 19px;
+            vertical-align: middle;
+        }
+        .header-cart-badge {
+            position: absolute;
+            top: -8px;
+            inset-inline-end: -10px;
+            min-width: 18px;
+            height: 18px;
+            padding: 0 4px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 700;
+            line-height: 1;
+            color: #ffffff;
+        }
+        .zmm-main-nav .header-cart-link {
+            display: inline-flex;
+            align-items: center;
+            min-height: 45px;
+        }
+        .zmm-wrapper .zmm-inner .zmm-main-nav .header-cart-link,
+        .zmm-wrapper .zmm-inner .zmm-main-nav .header-cart-icon-wrap,
+        .zmm-wrapper .zmm-inner .zmm-main-nav .header-cart-link .styroq-cart-svg {
+            color: #ffffff;
+        }
+        .styroq-add-to-cart-btn {
+            display: inline-flex !important;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45em;
+            vertical-align: middle;
+        }
+        .styroq-add-to-cart-btn .styroq-cart-svg {
+            width: 1em;
+            height: 1em;
+            vertical-align: middle;
+        }
     </style>
     @yield('css')
     

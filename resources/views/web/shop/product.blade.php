@@ -165,8 +165,13 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
                                     <a href="javascript:history.back()" class="btn btn-info mb-5" >
                                         <i class="bi bi-arrow-left"></i> {{__('web.back')}}
                                     </a>
-                                    <a href="javascript:void(0);" onclick="addToCart({{$product->id}})" class="btn btn-info mb-5" >
-                                        <i class="fa-regular fa-cart-shopping"></i> {{__('web.add_to_cart')}}
+                                    <a href="javascript:void(0);" onclick="addToCart({{$product->id}})" class="btn btn-info mb-5 styroq-add-to-cart-btn">
+                                        <svg class="styroq-cart-svg" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                            <circle cx="9" cy="21" r="1"></circle>
+                                            <circle cx="20" cy="21" r="1"></circle>
+                                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                                        </svg>
+                                        <span>{{__('web.add_to_cart')}}</span>
                                     </a>
                                 </div>
                             </div>

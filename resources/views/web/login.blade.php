@@ -12,6 +12,25 @@
         color: rgb(255, 255, 255)!important;
         background-color: rgb(233 66 52 / 74%) !important;
         border-color: rgb(233 66 52 / 74%)!important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+    .google-btn-icon-wrap{
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background-color: #ffffff;
+        flex-shrink: 0;
+    }
+    .google-btn-icon{
+        display: block;
+        width: 16px;
+        height: 16px;
     }
 </style>
 @endsection
@@ -88,8 +107,10 @@
                                             </form>
                                         </div>
                                         <a href="{{ url('auth/google') }}" class="btn btn-danger google-btn w-100 mt-4">
-                                            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Google_%22G%22_logo.svg/768px-Google_%22G%22_logo.svg.png" width="20px" class="float-start">
-                                            {{__('web.google_login')}}
+                                            <span class="google-btn-icon-wrap" aria-hidden="true">
+                                                <img src="{{ asset('web_assets/images/icons/google-g.svg') }}" alt="" width="16" height="16" class="google-btn-icon">
+                                            </span>
+                                            <span>{{__('web.google_login')}}</span>
                                         </a>
                                     </div>
                                 </div>

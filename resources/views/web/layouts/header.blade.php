@@ -99,7 +99,7 @@
                                             <a href="{{route('web.resources')}}">{{__('web.resources')}}</a>
                                         </li>
                                         <li class="{{Route::currentRouteName()=='web.shop'?'active':''}} menu-item">
-                                            <a href="{{route('web.shop')}}"><i class="fa fa-shopping-cart"></i> {{__('web.shop')}}</a>
+                                            <a href="{{route('web.shop')}}" class="header-shop-link"><svg class="styroq-cart-svg" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>{{__('web.shop')}}</a>
                                         </li>
                                         <li class="{{Route::currentRouteName()=='web.blogs'?'active':''}} menu-item">
                                             <a href="{{route('web.blogs')}}"> {{__('web.blogs')}}</a>
@@ -120,16 +120,22 @@
                                                 </li>
                                             </ul>
                                         </li>
-                                        <li class="menu-item">
+                                        <li class="menu-item header-cart-item">
                                             @php
                                             $cart = \App\Repository\Facades\ShopCartFacade::count(Auth::user()->id);
                                             @endphp
-                                            <a href="{{route('web.cart.index')}}"><i class="fa-regular fa-cart-shopping"></i> 
-                                                <span id="header-cart-count" data-cart-count="{{$cart}}" class="bg-info rounded-circle p-1" style="font-size: xx-small;top: -15px;position: relative;{{$cart > 0 ? '' : 'display:none;'}}">
-                                                    {{$cart}}
+                                            <a href="{{route('web.cart.index')}}" class="header-cart-link" aria-label="{{__('web.cart')}}">
+                                                <span class="header-cart-icon-wrap">
+                                                    <svg class="styroq-cart-svg" xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                                        <circle cx="9" cy="21" r="1"></circle>
+                                                        <circle cx="20" cy="21" r="1"></circle>
+                                                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                                                    </svg>
+                                                    <span id="header-cart-count" data-cart-count="{{$cart}}" class="bg-info rounded-circle header-cart-badge" style="{{$cart > 0 ? '' : 'display:none;'}}">
+                                                        {{$cart}}
+                                                    </span>
                                                 </span>
                                             </a>
-                                            {{-- <a href="{{route('web.login.show')}}"><i class="fa-regular fa-cart-shopping"></i> {{__('web.login')}}</a> --}}
                                         </li>
                                         @else
                                         <li class="{{Route::currentRouteName()=='web.login.show'?'active':''}} menu-item">
