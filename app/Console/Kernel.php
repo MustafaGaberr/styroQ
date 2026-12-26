@@ -15,9 +15,9 @@ class Kernel extends ConsoleKernel
     */
     protected function schedule(Schedule $schedule)
     {
-        //Run Every Hour
-        // $schedule->command('test:code')->dailyAt('17:30');
-        // $schedule->command('test:code')->hourlyAt(0);
+        $schedule->command('orders:reconcile-pending --limit=25')
+            ->everyFiveMinutes()
+            ->withoutOverlapping(10);
     }
     
     /**

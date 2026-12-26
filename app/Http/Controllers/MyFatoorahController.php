@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Shop\Order;
 use App\Repository\Facades\ShopOrderFacade;
+use App\Services\OrderPaymentReconciliationService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Contracts\View\View;
@@ -54,17 +55,21 @@ class MyFatoorahController extends Controller {
 
         $order = Order::with('details.product', 'shipping_method')->where('mf_session', $sessionId)
             ->where('user_id', $request->user('web')->id)->firstOrFail();
-        abort_unless((int) $order->status === 0 && $order->payment_amount !== null, 409);
+        abort_unless($order->isPayableState() && ! $order->isGatewayInvoiceTerminal() && $order->payment_amount !== null, 409);
         if ($order->mf_invoice_url) {
             return $this->redirectToInvoice($order->mf_invoice_url);
         }
 
         // The v2 create endpoint has no verified idempotency key. Never reissue after an ambiguous response.
         $claimed = Order::whereKey($order->id)->where('status', 0)
+            ->where(function ($q) {
+                $q->whereNull('fulfillment_status')->orWhere('fulfillment_status', Order::FULFILLMENT_OPEN);
+            })
+            ->whereNull('archived_at')
             ->whereNull('mf_invoice_started_at')->update(['mf_invoice_started_at' => now()]);
         if (! $claimed) {
             $order->refresh();
-            abort_unless((int) $order->status === 0 && $order->mf_invoice_url, 409);
+            abort_unless($order->isPayableState() && ! $order->isGatewayInvoiceTerminal() && $order->mf_invoice_url, 409);
 
             return $this->redirectToInvoice($order->mf_invoice_url);
         }
@@ -157,8 +162,8 @@ class MyFatoorahController extends Controller {
         abort_unless(is_string($paymentId) && preg_match('/\\A[A-Za-z0-9_-]{1,128}\\z/', $paymentId), 422);
 
         try {
-            $gateway = new MyFatoorahPaymentStatus($this->mfConfig);
-            $invoice = $gateway->getPaymentStatus($paymentId, 'PaymentId');
+            $reconciler = app(OrderPaymentReconciliationService::class);
+            $invoice = $reconciler->fetchInvoiceByPaymentId($paymentId);
         } catch (Exception $exception) {
             report($exception);
 
@@ -170,67 +175,17 @@ class MyFatoorahController extends Controller {
         return redirect('/en/th/orders/'.$order->id, 302, ['Cache-Control' => 'private, no-store']);
     }
 
-    private function minorUnits(string $amount): string
-    {
-        [$units, $fraction] = array_pad(explode('.', str_replace(',', '', $amount), 2), 2, '');
-
-        return ltrim($units.str_pad($fraction, 3, '0'), '0');
-    }
-
     public function resume(Request $request, Order $order)
     {
         abort_unless((string) $order->user_id === (string) $request->user('web')->id, 404);
-        abort_unless((int) $order->status === 0 && $order->mf_invoice_url, 409);
+        abort_unless($order->isPayableState() && ! $order->isGatewayInvoiceTerminal() && $order->mf_invoice_url, 409);
 
         return $this->redirectToInvoice($order->mf_invoice_url);
     }
 
     private function reconcile(object $invoice): Order
     {
-        $reference = $invoice->CustomerReference ?? null;
-        abort_unless($this->validInvoiceId($reference) && strlen((string) $reference) <= 19, 422);
-        $order = Order::findOrFail($reference);
-        $status = $invoice->InvoiceStatus ?? null;
-        abort_unless(is_string($status) && $status !== '', 422);
-
-        if ($order->payment_amount !== null) {
-            abort_if($order->mf_invoice_id === null, 409);
-            abort_unless($this->validInvoiceId($invoice->InvoiceId ?? null)
-                && $order->mf_invoice_id === (string) $invoice->InvoiceId, 422);
-        } else {
-            abort_unless(config('myfatoorah.allow_legacy_payment_return'), 409);
-        }
-
-        if ($status === 'Paid' && (int) $order->status === 0) {
-            $display = $invoice->InvoiceDisplayValue ?? null;
-            $currency = $order->payment_currency ?? 'KWD';
-            $amount = $order->payment_amount;
-            if ($amount === null) {
-                abort_unless($order->shipping_method, 422);
-                $amount = number_format($order->total, 3, '.', '');
-            }
-            abort_unless(
-                is_string($display)
-                    && preg_match('/\\A((?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\\.[0-9]{1,3})?)\\s+([A-Z]{3}|KD)\\z/', trim($display), $parts),
-                422
-            );
-
-            $invoiceCurrency = $parts[2];
-            if ($invoiceCurrency === 'KD') {
-                // GetPaymentStatus uses KD as the display label for Kuwaiti invoices.
-                abort_unless($this->mfConfig['countryCode'] === 'KWT', 422);
-                $invoiceCurrency = 'KWD';
-            }
-
-            abort_unless(
-                $invoiceCurrency === $currency && $this->minorUnits($parts[1]) === $this->minorUnits($amount),
-                422
-            );
-
-            Order::whereKey($order->id)->where('status', 0)->update(['status' => 1]);
-        }
-
-        return $order;
+        return app(OrderPaymentReconciliationService::class)->applyGatewayInvoice($invoice)['order'];
     }
 
     /**

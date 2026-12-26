@@ -4,7 +4,7 @@
         <div class="modal-dialog modal-xl" permission="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Order Details </h5>
+                    <h5 class="modal-title">Order Details <span v-if="order">#{{ order.id }}</span></h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div> 
                 <div class="modal-body row" v-if="order"> 
@@ -18,18 +18,28 @@
                     </div>
                     <div class="col-md-6">
                         <label class="form-label me-1">{{ $t('orders.country') }} : </label> 
-                        <b class="text-body">{{order.country['name_'+$t('lang')]}}</b>
+                        <b class="text-body">{{ order.country ? order.country['name_'+$t('lang')] : '---' }}</b>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label me-1">{{ $t('orders.city') }} : </label> 
-                        <b class="text-body">{{order.city}}</b>
+                        <b class="text-body">{{ order.city }}</b>
                     </div>
-                     <div class="col-md-6">
-                        <label class="form-label me-1">{{ $t('orders.status') }} : </label> 
-                        <b v-if="order.status==0" class="text-warning">{{ $t('orders.pending') }}</b>
-                        <b v-else-if="order.status==1" class="text-info">{{ $t('orders.paid') }}</b>
-                        <b v-else-if="order.status==2" class="text-success">{{ $t('orders.delivered') }}</b>
-                        <b v-else-if="order.status==3" class="text-danger">{{ $t('orders.cancelled') }}</b>
+                    <div class="col-md-6">
+                        <label class="form-label me-1">{{ $t('orders.payment_status') }} : </label> 
+                        <b :class="paymentClass(order.payment_state)">{{ $t('orders.' + (order.payment_state || 'pending')) }}</b>
+                        <span v-if="order.is_archived" class="badge bg-secondary ms-2">{{ $t('orders.archived') }}</span>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label me-1">{{ $t('orders.fulfillment_status') }} : </label> 
+                        <b :class="fulfillmentClass(order.fulfillment_status)">{{ $t('orders.' + (order.fulfillment_status || 'open')) }}</b>
+                    </div>
+                    <div class="col-md-6" v-if="order.mf_invoice_id">
+                        <label class="form-label me-1">{{ $t('orders.invoice_id') }} : </label> 
+                        <b class="text-body">{{ order.mf_invoice_id }}</b>
+                    </div>
+                    <div class="col-md-6" v-if="order.mf_verified_at">
+                        <label class="form-label me-1">{{ $t('orders.verified_at') }} : </label> 
+                        <b class="text-body">{{ moment.tz(order.mf_verified_at, 'Etc/GMT').local().format(' YYYY-MM-DD hh:mm A') }}</b>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label me-1">{{ $t('orders.total') }} : </label> 
@@ -38,7 +48,7 @@
                     </div>
                     <div class="col-md-6">
                         <label class="form-label me-1">{{ $t('orders.shipping_method') }} : </label> 
-                        <b class="text-body"> {{ order.shipping_method['name_'+$t('lang')] }}</b>
+                        <b class="text-body"> {{ order.shipping_method ? order.shipping_method['name_'+$t('lang')] : '---' }}</b>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label me-1">{{$t('orders.created_at')}} : </label> 
@@ -52,9 +62,8 @@
                     </div>
                     <div class="col-md-12 py-2 mt-3" style="border: #c9c9c9 solid 1px;border-radius: 4px;">
                         <label class="form-label me-1">{{$t('orders.note')}} : </label> <br>
-                        <b class="text-body">{{ order.note }}</b>
+                        <b class="text-body">{{ order.notes || order.note }}</b>
                     </div>
-
 
                     <!-- bootstrap table -->
                     <div class="col-md-12 py-2 mt-3" style="border: #c9c9c9 solid 1px;border-radius: 4px;">
@@ -78,7 +87,7 @@
                                             </span>
                                             <span v-else>
                                                 {{ "---" }}
-                                           </span>
+                                            </span>
                                         </td>
                                         <td>{{ item.qty }}</td>
                                         <td>KWD {{ Number(item.price).toFixed(3) }}</td>
@@ -90,7 +99,16 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-light" data-bs-dismiss="modal" >{{$t('public.close')}}</button>
+                    <button v-if="order && order.can_reconcile" type="button" class="btn btn-outline-info" @click="reconcile(order)">
+                        <i :class="$t('icons.refresh')"></i> {{$t('orders.reconcile')}}
+                    </button>
+                    <button v-if="order && !order.is_archived" type="button" class="btn btn-outline-warning" @click="archive(order)">
+                        <i class="fa-regular fa-box-archive"></i> {{$t('orders.archive')}}
+                    </button>
+                    <button v-else-if="order" type="button" class="btn btn-outline-success" @click="restore(order)">
+                        <i class="fa-solid fa-rotate-left"></i> {{$t('orders.restore')}}
+                    </button>
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">{{$t('public.close')}}</button>
                 </div>
             </div>
         </div>
@@ -104,41 +122,125 @@ export default {
     data() {
         return {
             order: null,
-            status: [
-            { id: 0, name: 'pending' },
-            { id: 1, name: 'Paid' },
-            { id: 2, name: 'Delivered' },
-            { id: 3, name: 'Cancelled' },
-            ],
         }
     }, 
     methods: {
+        paymentClass(state) {
+            switch (state) {
+                case 'paid': return 'text-success';
+                case 'failed': return 'text-danger';
+                case 'expired': return 'text-secondary';
+                case 'cancelled': return 'text-danger';
+                case 'legacy_unknown': return 'text-muted';
+                default: return 'text-warning';
+            }
+        },
+        fulfillmentClass(status) {
+            switch (status) {
+                case 'delivered': return 'text-success';
+                case 'cancelled': return 'text-danger';
+                default: return 'text-info';
+            }
+        },
+        requestHeaders() {
+            return { headers: { 'Accept-Language': this.$i18n.locale || 'en' } };
+        },
+        extractError(error) {
+            const data = error?.response?.data;
+            const locale = this.$i18n.locale || 'en';
+            if (locale.startsWith('ar') && data?.message_ar) {
+                return data.message_ar;
+            }
+            if (!locale.startsWith('ar') && data?.message_en) {
+                return data.message_en;
+            }
+            return data?.message || this.$t('orders.generic_error');
+        },
         show(order_) {
-            console.log(order_);
             if (!order_) {
-                this.$swal.fire({icon: 'error',title: 'Sorry',text: 'An error occurred, please try again',}); 
+                this.$swal.fire({ icon: 'error', title: this.$t('orders.error'), text: this.$t('orders.generic_error') }); 
                 return;
             }
-            this.order = order_
+            this.order = order_;
             $('#showOrderModal').modal('show');
+        },
+        reconcile(order) {
+            this.$axios.post(`orders/${order.id}/reconcile`, {}, this.requestHeaders()).then(({ data }) => {
+                if (data?.order && this.order && this.order.id === order.id) {
+                    this.order = data.order;
+                }
+                this.$swal.fire(this.$t('public.done'), data?.message || this.$t('public.done'), 'success');
+                this.fetchData();
+            }).catch((error) => {
+                this.$swal.fire({ icon: 'error', title: this.$t('orders.error'), text: this.extractError(error) });
+            });
+        },
+        archive(order) {
+            this.$swal.fire({
+                title: this.$t('public.warning'),
+                text: this.$t('orders.confirm_archive'),
+                confirmButtonText: this.$t('orders.archive'),
+                cancelButtonText: this.$t('public.cancel'),
+                icon: 'warning',
+                showCancelButton: true,
+            }).then((result) => {
+                if (result.value) {
+                    this.$axios.post(`orders/${order.id}/archive`, {}, this.requestHeaders()).then(({ data }) => {
+                        if (data?.order && this.order && this.order.id === order.id) {
+                            this.order = data.order;
+                        }
+                        this.$swal.fire(this.$t('public.done'), data?.message || this.$t('public.done'), 'success');
+                        $('#showOrderModal').modal('hide');
+                        this.fetchData();
+                    }).catch((error) => {
+                        this.$swal.fire({ icon: 'error', title: this.$t('orders.error'), text: this.extractError(error) });
+                    });
+                }
+            });
+        },
+        restore(order) {
+            this.$swal.fire({
+                title: this.$t('public.warning'),
+                text: this.$t('orders.confirm_restore'),
+                confirmButtonText: this.$t('orders.restore'),
+                cancelButtonText: this.$t('public.cancel'),
+                icon: 'question',
+                showCancelButton: true,
+            }).then((result) => {
+                if (result.value) {
+                    this.$axios.post(`orders/${order.id}/restore`, {}, this.requestHeaders()).then(({ data }) => {
+                        if (data?.order && this.order && this.order.id === order.id) {
+                            this.order = data.order;
+                        }
+                        this.$swal.fire(this.$t('public.done'), data?.message || this.$t('public.done'), 'success');
+                        $('#showOrderModal').modal('hide');
+                        this.fetchData();
+                    }).catch((error) => {
+                        this.$swal.fire({ icon: 'error', title: this.$t('orders.error'), text: this.extractError(error) });
+                    });
+                }
+            });
         },
         destroy(id) {
             this.$swal.fire({
-                title: 'Warning',text: this.$t('public.areYouSureToDeleteThisItem',{item:this.$t('orders.single')}),
-                confirmButtonText: this.$t('public.yes')+" ,"+this.$t('public.delete'),
-                confirmButtonColor: '#3085d6',cancelButtonColor: '#d33',
+                title: this.$t('public.warning'),
+                text: this.$t('public.areYouSureToDeleteThisItem', { item: this.$t('orders.single') }),
+                confirmButtonText: this.$t('public.yes') + " ," + this.$t('public.delete'),
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
                 cancelButtonText: this.$t('public.cancel'),
-                icon: this.$t('public.warning'),showCancelButton: true,
+                icon: 'warning',
+                showCancelButton: true,
             }).then((result) => {
                 if (result.value) {
-                    this.$axios.delete('orders/'+id).then(response => {
-                        this.$swal.fire(this.$t('public.done'), this.$t('public.deletedSuccessfully'), 'success');
+                    this.$axios.delete('orders/' + id, this.requestHeaders()).then(({ data }) => {
+                        this.$swal.fire(this.$t('public.done'), data?.message || this.$t('public.deletedSuccessfully'), 'success');
                         this.fetchData();
-                    }).catch(() => {
-                        this.$swal.fire({icon: 'error',title: 'Sorry',text: 'An error occurred, please try again',}); 
+                    }).catch((error) => {
+                        this.$swal.fire({ icon: 'error', title: this.$t('orders.error'), text: this.extractError(error) });
                     });
                 }
-            })
+            });
         },
     },
 }

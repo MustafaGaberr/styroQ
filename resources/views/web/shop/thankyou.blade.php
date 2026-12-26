@@ -144,8 +144,25 @@
       <div class="invoice-info">
         <div><b>Invoice #:</b> INV-{{$order->id}}</div>
         <div><b>Date:</b> {{$order->created_at->format('Y-m-d')}}</div>
-        <div><b>Status:</b> {{$order->status == 1 ? "Paid":"Not Paid"}}</div>
-        @if((int) $order->status === 0 && $order->mf_invoice_url)
+        @php
+          $paymentState = $order->payment_state;
+          $paymentLabel = match ($paymentState) {
+              'paid' => 'Paid',
+              'failed' => 'Failed',
+              'expired' => 'Expired',
+              'cancelled' => 'Cancelled',
+              'legacy_unknown' => ((int) $order->status === 2 ? 'Delivered' : 'Cancelled'),
+              default => 'Not Paid',
+          };
+          $fulfillment = $order->fulfillment_status ?? 'open';
+        @endphp
+        <div><b>Status:</b> {{ $paymentLabel }}</div>
+        @if($fulfillment === 'delivered')
+            <div><b>Fulfillment:</b> Delivered</div>
+        @elseif($fulfillment === 'cancelled')
+            <div><b>Fulfillment:</b> Cancelled</div>
+        @endif
+        @if($order->isPayableState() && ! $order->isGatewayInvoiceTerminal() && $order->mf_invoice_url)
             <a href="{{ route('web.shop.resume-payment', $order) }}" rel="noreferrer">
                 {{ app()->getLocale() === 'ar' ? 'متابعة الدفع' : 'Resume payment' }}
             </a>

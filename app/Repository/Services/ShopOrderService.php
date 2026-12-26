@@ -30,6 +30,18 @@ class ShopOrderService extends Facade
         return $this->OrderRepositoryInterface->updateStatus($order, $status);
     }
 
+    public function updateFulfillmentStatus(Order $order, string $fulfillmentStatus): Order {
+        return $this->OrderRepositoryInterface->updateFulfillmentStatus($order, $fulfillmentStatus);
+    }
+
+    public function archive(Order $order): Order {
+        return $this->OrderRepositoryInterface->archive($order);
+    }
+
+    public function restore(Order $order): Order {
+        return $this->OrderRepositoryInterface->restore($order);
+    }
+
     public function destroy(Order $order) : bool {
         return $this->OrderRepositoryInterface->destroy($order);
     }

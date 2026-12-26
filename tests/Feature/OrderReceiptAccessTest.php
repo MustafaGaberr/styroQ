@@ -233,8 +233,11 @@ class OrderReceiptAccessTest extends TestCase
         $this->actingAs($admin, 'api');
 
         $this->getJson('/api/orders')->assertOk()->assertJsonPath('success.orders.data.0.id', 37);
-        $this->putJson('/api/orders/37', ['status' => 1])->assertOk()->assertJson(['success' => true]);
-        $this->assertDatabaseHas('shop_orders', ['id' => 37, 'status' => 1]);
+        $this->putJson('/api/orders/37', ['status' => 1])->assertStatus(409)->assertJson(['success' => false]);
+        $this->assertDatabaseHas('shop_orders', ['id' => 37, 'status' => 0]);
+
+        $this->putJson('/api/orders/37', ['fulfillment_status' => 'delivered'])->assertOk()->assertJson(['success' => true]);
+        $this->assertDatabaseHas('shop_orders', ['id' => 37, 'status' => 0, 'fulfillment_status' => 'delivered']);
 
         // An admin with the same numeric ID still has no customer session.
         $this->get('/en'.self::RECEIPT)->assertRedirect('/en/login');
@@ -283,6 +286,7 @@ class OrderReceiptAccessTest extends TestCase
         DB::statement('CREATE TABLE shop_countries (id INTEGER PRIMARY KEY)');
         DB::statement('CREATE TABLE shop_orders (id INTEGER PRIMARY KEY, user_id INTEGER, status INTEGER, fname TEXT, lname TEXT, address_1 TEXT, city TEXT, postcode TEXT, email TEXT, shipping_method_id INTEGER, created_at TEXT, updated_at TEXT)');
         (require database_path('migrations/2026_12_13_120000_add_payment_snapshot_to_shop_orders.php'))->up();
+        (require database_path('migrations/2026_12_26_120000_add_order_lifecycle_and_reconciliation_columns_to_shop_orders.php'))->up();
         config(['myfatoorah.allow_legacy_payment_return' => true]);
         DB::statement('CREATE TABLE shop_order_details (id INTEGER PRIMARY KEY, order_id INTEGER, product_id INTEGER, price NUMERIC, qty INTEGER)');
         DB::statement('CREATE TABLE shop_products (id INTEGER PRIMARY KEY)');

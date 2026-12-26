@@ -61,6 +61,9 @@ Route::group(["middleware" => ["auth:api"]], function () {
     Route::resource('shop_categories', ShopCategoriesController::class);
     Route::resource('shop_products', ShopProductsController::class);
     Route::resource('orders', OrdersController::class);
+    Route::post('orders/{order}/reconcile', [OrdersController::class, 'reconcile']);
+    Route::post('orders/{order}/archive', [OrdersController::class, 'archive']);
+    Route::post('orders/{order}/restore', [OrdersController::class, 'restore']);
     Route::resource('shop_product_images', ShopProductImagesController::class)->only('store', 'destroy');
 
     Route::get('blogs_categories', [PostCategoriesController::class, 'index'])->name('blogs_categories');
