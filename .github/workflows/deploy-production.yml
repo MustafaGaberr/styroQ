@@ -1,0 +1,343 @@
+name: Deploy Production (Manual)
+
+# Automatic deployment on push to main is intentionally disabled until manual
+# dry-run and live deployment verification are completed and approved.
+# To enable later, add:
+#   push:
+#     branches: [main]
+# and keep the production environment protection rules active.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Deployment mode ('dry-run' previews rsync changes with zero server writes)"
+        required: true
+        type: choice
+        default: dry-run
+        options:
+          - dry-run
+          - deploy
+      git_ref:
+        description: "Git ref on origin/main to deploy (defaults to main)"
+        required: false
+        type: string
+        default: main
+      confirm_production:
+        description: "Type DEPLOY-STYROQ-PRODUCTION to authorize a live deploy (leave empty for dry-run)"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-styroq-deploy
+  cancel-in-progress: false
+
+env:
+  VITE_APP_NAME: STYROQ
+  VITE_DEFAULT_LOCALE: en
+  VITE_FALLBACK_LOCALE: en
+  VITE_SUPPORTED_LOCALES: en,ar
+  VITE_STORAGE_PATH: storages
+  STORAGE_PATH: storages
+
+jobs:
+  verify-and-package:
+    name: Verify, Audit, Build & Package
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      commit_sha: ${{ steps.meta.outputs.commit_sha }}
+      release_id: ${{ steps.meta.outputs.release_id }}
+
+    steps:
+      - name: Validate live deployment confirmation phrase
+        if: ${{ inputs.mode == 'deploy' }}
+        env:
+          CONFIRM_PRODUCTION: ${{ inputs.confirm_production }}
+        run: |
+          if [ "$CONFIRM_PRODUCTION" != "DEPLOY-STYROQ-PRODUCTION" ]; then
+            echo "ERROR: Live deployment requires confirm_production='DEPLOY-STYROQ-PRODUCTION'." >&2
+            exit 1
+          fi
+
+      - name: Checkout requested ref with origin/main history
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.git_ref || 'main' }}
+          fetch-depth: 0
+
+      - name: Enforce origin/main as single source of truth
+        id: meta
+        run: |
+          git fetch --no-tags origin main
+          COMMIT_SHA="$(git rev-parse HEAD)"
+          if ! git merge-base --is-ancestor "$COMMIT_SHA" origin/main; then
+            echo "ERROR: Commit $COMMIT_SHA is not reachable from origin/main." >&2
+            exit 1
+          fi
+          SHORT_SHA="${COMMIT_SHA:0:7}"
+          RELEASE_ID="$(date -u '+%Y%m%dT%H%M%SZ')-${SHORT_SHA}"
+          echo "commit_sha=$COMMIT_SHA" >> "$GITHUB_OUTPUT"
+          echo "release_id=$RELEASE_ID" >> "$GITHUB_OUTPUT"
+          echo "Target release: $RELEASE_ID ($COMMIT_SHA)"
+
+      - name: Setup PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: curl, fileinfo, gd, iconv, mbstring, openssl, pdo_mysql, pdo_sqlite, sqlite3, sodium, xml, zip, zlib
+          ini-values: memory_limit=512M
+          tools: composer:v2
+          coverage: none
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install Composer dependencies (including dev for tests) from lockfile
+        run: |
+          composer validate --no-check-publish --strict
+          composer install --no-interaction --prefer-dist --no-progress
+          test "$(tr -d '[:space:]' < vendor/myfatoorah/library/.mf-env)" = "development"
+
+      - name: Composer security audit
+        run: composer audit --locked --format=plain
+
+      - name: Install npm dependencies from lockfile
+        run: npm ci
+
+      - name: npm security audit (production dependencies)
+        run: npm audit --omit=dev
+
+      - name: Build Vite assets and mirror dual build directories
+        run: |
+          npm run build
+          rm -rf build
+          mkdir -p build
+          cp -a public/build/. build/
+          cmp -s public/build/manifest.json build/manifest.json
+
+      - name: Prepare isolated synthetic test environment
+        run: |
+          cat > .env <<'EOF'
+          APP_NAME=StyroQ
+          APP_ENV=testing
+          APP_KEY=
+          APP_DEBUG=false
+          APP_URL=http://localhost
+          LOG_CHANNEL=stack
+          LOG_LEVEL=debug
+          DB_CONNECTION=sqlite
+          DB_DATABASE=:memory:
+          BROADCAST_DRIVER=log
+          CACHE_DRIVER=array
+          FILESYSTEM_DISK=local
+          QUEUE_CONNECTION=sync
+          SESSION_DRIVER=array
+          SESSION_LIFETIME=120
+          MAIL_MAILER=array
+          DEBUGBAR_ENABLED=false
+          STORAGE_PATH=storages
+          VITE_APP_NAME=STYROQ
+          VITE_DEFAULT_LOCALE=en
+          VITE_FALLBACK_LOCALE=en
+          VITE_SUPPORTED_LOCALES=en,ar
+          VITE_STORAGE_PATH=storages
+          MYFATOORAH_TEST_MODE=true
+          MYFATOORAH_COUNTRY_ISO=KWT
+          MYFATOORAH_WEBHOOK_SECRET_KEY=
+          EOF
+          php artisan key:generate --force --no-interaction
+
+      - name: Run PHPUnit test suite (isolated synthetic data)
+        run: php -d memory_limit=512M ./vendor/bin/phpunit
+
+      - name: Remove synthetic test .env and reinstall production Composer dependencies
+        run: |
+          rm -f .env
+          rm -rf vendor
+          composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress
+          test "$(tr -d '[:space:]' < vendor/myfatoorah/library/.mf-env)" = "development"
+
+      - name: Assemble allowlisted release payload
+        run: |
+          bash scripts/deploy/build-release-payload.sh \
+            --source . \
+            --staging release-payload \
+            --output release-payload.tar.gz \
+            --sha "${{ steps.meta.outputs.commit_sha }}"
+
+      - name: Upload release payload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: styroq-release-payload
+          path: |
+            release-payload.tar.gz
+            release-payload.tar.gz.sha256
+            scripts/deploy/remote-deploy.sh
+            scripts/deploy/health-check.sh
+          retention-days: 1
+          if-no-files-found: error
+
+  deploy:
+    name: Deploy to FastComet (${{ inputs.mode }})
+    needs: verify-and-package
+    environment:
+      name: production
+      url: https://styroq.com
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    env:
+      DEPLOY_MODE: ${{ inputs.mode }}
+      COMMIT_SHA: ${{ needs.verify-and-package.outputs.commit_sha }}
+      RELEASE_ID: ${{ needs.verify-and-package.outputs.release_id }}
+      APP_PATH: ${{ vars.FASTCOMET_APP_PATH || '/home/styroqco/public_html' }}
+      DEPLOY_BASE: ${{ vars.FASTCOMET_DEPLOY_BASE || '/home/styroqco/_deploy' }}
+      PHP_BIN: ${{ vars.FASTCOMET_PHP_BIN || 'ea-php84' }}
+      HEALTH_URL: https://styroq.com
+
+    steps:
+      - name: Validate required GitHub Secrets
+        env:
+          FASTCOMET_SSH_HOST: ${{ secrets.FASTCOMET_SSH_HOST }}
+          FASTCOMET_SSH_PORT: ${{ secrets.FASTCOMET_SSH_PORT }}
+          FASTCOMET_SSH_USER: ${{ secrets.FASTCOMET_SSH_USER }}
+          FASTCOMET_SSH_PRIVATE_KEY: ${{ secrets.FASTCOMET_SSH_PRIVATE_KEY }}
+          FASTCOMET_SSH_KNOWN_HOSTS: ${{ secrets.FASTCOMET_SSH_KNOWN_HOSTS }}
+        run: |
+          MISSING=0
+          for name in FASTCOMET_SSH_HOST FASTCOMET_SSH_PORT FASTCOMET_SSH_USER FASTCOMET_SSH_PRIVATE_KEY FASTCOMET_SSH_KNOWN_HOSTS; do
+            if [ -z "${!name:-}" ]; then
+              echo "ERROR: Required secret $name is missing or empty." >&2
+              MISSING=1
+            fi
+          done
+          if [ "$MISSING" -ne 0 ]; then
+            echo "Configure all required FastComet SSH secrets before running this workflow." >&2
+            exit 1
+          fi
+          case "$FASTCOMET_SSH_PORT" in
+            ''|*[!0-9]*)
+              echo "ERROR: FASTCOMET_SSH_PORT must be numeric." >&2
+              exit 1
+              ;;
+          esac
+
+      - name: Download release payload artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: styroq-release-payload
+          path: artifact
+
+      - name: Configure dedicated SSH key and trusted host fingerprint
+        env:
+          FASTCOMET_SSH_PRIVATE_KEY: ${{ secrets.FASTCOMET_SSH_PRIVATE_KEY }}
+          FASTCOMET_SSH_KNOWN_HOSTS: ${{ secrets.FASTCOMET_SSH_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$FASTCOMET_SSH_PRIVATE_KEY" > "$HOME/.ssh/styroq_deploy"
+          chmod 600 "$HOME/.ssh/styroq_deploy"
+          printf '%s\n' "$FASTCOMET_SSH_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 644 "$HOME/.ssh/known_hosts"
+
+      - name: Upload release payload to private staging directory outside public_html
+        env:
+          SSH_HOST: ${{ secrets.FASTCOMET_SSH_HOST }}
+          SSH_PORT: ${{ secrets.FASTCOMET_SSH_PORT }}
+          SSH_USER: ${{ secrets.FASTCOMET_SSH_USER }}
+        run: |
+          SSH_OPTS="-i $HOME/.ssh/styroq_deploy -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts -o ConnectTimeout=20 -p $SSH_PORT"
+          SCP_OPTS="-i $HOME/.ssh/styroq_deploy -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts -o ConnectTimeout=20 -P $SSH_PORT"
+          REMOTE_INCOMING="${DEPLOY_BASE}/incoming/${RELEASE_ID}"
+          ssh $SSH_OPTS "${SSH_USER}@${SSH_HOST}" "mkdir -p '${REMOTE_INCOMING}' && chmod 700 '${DEPLOY_BASE}' '${DEPLOY_BASE}/incoming' '${REMOTE_INCOMING}'"
+          scp $SCP_OPTS artifact/release-payload.tar.gz artifact/release-payload.tar.gz.sha256 "${SSH_USER}@${SSH_HOST}:${REMOTE_INCOMING}/"
+
+      - name: Execute remote deployment script (${{ inputs.mode }})
+        id: remote_deploy
+        env:
+          SSH_HOST: ${{ secrets.FASTCOMET_SSH_HOST }}
+          SSH_PORT: ${{ secrets.FASTCOMET_SSH_PORT }}
+          SSH_USER: ${{ secrets.FASTCOMET_SSH_USER }}
+        run: |
+          set -o pipefail
+          SSH_OPTS="-i $HOME/.ssh/styroq_deploy -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts -o ConnectTimeout=20 -p $SSH_PORT"
+          REMOTE_INCOMING="${DEPLOY_BASE}/incoming/${RELEASE_ID}"
+          LOG_FILE="$RUNNER_TEMP/remote-deploy.log"
+          : > "$LOG_FILE"
+          set +e
+          ssh $SSH_OPTS "${SSH_USER}@${SSH_HOST}" bash -s -- \
+            --mode "$DEPLOY_MODE" \
+            --app-path "$APP_PATH" \
+            --deploy-base "$DEPLOY_BASE" \
+            --php-bin "$PHP_BIN" \
+            --sha "$COMMIT_SHA" \
+            --release-id "$RELEASE_ID" \
+            --tarball "${REMOTE_INCOMING}/release-payload.tar.gz" \
+            --checksum "${REMOTE_INCOMING}/release-payload.tar.gz.sha256" \
+            < artifact/scripts/deploy/remote-deploy.sh 2>&1 | tee "$LOG_FILE"
+          DEPLOY_RC=${PIPESTATUS[0]}
+          set -e
+          if [ "$DEPLOY_MODE" = "deploy" ] && grep -q '==> Backup verified:' "$LOG_FILE"; then
+            echo "backup_ready=true" >> "$GITHUB_OUTPUT"
+          fi
+          exit "$DEPLOY_RC"
+
+      - name: Run post-deployment health checks
+        if: ${{ inputs.mode == 'deploy' }}
+        id: health_check
+        run: bash artifact/scripts/deploy/health-check.sh --base-url "$HEALTH_URL"
+
+      - name: Record successfully deployed Git commit SHA
+        if: ${{ inputs.mode == 'deploy' && success() }}
+        env:
+          SSH_HOST: ${{ secrets.FASTCOMET_SSH_HOST }}
+          SSH_PORT: ${{ secrets.FASTCOMET_SSH_PORT }}
+          SSH_USER: ${{ secrets.FASTCOMET_SSH_USER }}
+        run: |
+          SSH_OPTS="-i $HOME/.ssh/styroq_deploy -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts -o ConnectTimeout=20 -p $SSH_PORT"
+          ssh $SSH_OPTS "${SSH_USER}@${SSH_HOST}" bash -s -- \
+            --record-release \
+            --app-path "$APP_PATH" \
+            --deploy-base "$DEPLOY_BASE" \
+            --php-bin "$PHP_BIN" \
+            --sha "$COMMIT_SHA" \
+            --release-id "$RELEASE_ID" \
+            < artifact/scripts/deploy/remote-deploy.sh
+
+      - name: Automatic rollback on failed deployment or health check
+        if: ${{ inputs.mode == 'deploy' && failure() && steps.remote_deploy.outputs.backup_ready == 'true' }}
+        env:
+          SSH_HOST: ${{ secrets.FASTCOMET_SSH_HOST }}
+          SSH_PORT: ${{ secrets.FASTCOMET_SSH_PORT }}
+          SSH_USER: ${{ secrets.FASTCOMET_SSH_USER }}
+        run: |
+          SSH_OPTS="-i $HOME/.ssh/styroq_deploy -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts -o ConnectTimeout=20 -p $SSH_PORT"
+          echo "::warning::Deployment or health check failed. Attempting rollback for release ${RELEASE_ID}."
+          ssh $SSH_OPTS "${SSH_USER}@${SSH_HOST}" bash -s -- \
+            --rollback \
+            --app-path "$APP_PATH" \
+            --deploy-base "$DEPLOY_BASE" \
+            --php-bin "$PHP_BIN" \
+            --release-id "$RELEASE_ID" \
+            < artifact/scripts/deploy/remote-deploy.sh
+          bash artifact/scripts/deploy/health-check.sh --base-url "$HEALTH_URL" || true
+          exit 1
+
+      - name: Clean up SSH key and remote incoming staging archive
+        if: always()
+        env:
+          SSH_HOST: ${{ secrets.FASTCOMET_SSH_HOST }}
+          SSH_PORT: ${{ secrets.FASTCOMET_SSH_PORT }}
+          SSH_USER: ${{ secrets.FASTCOMET_SSH_USER }}
+        run: |
+          if [ -f "$HOME/.ssh/styroq_deploy" ] && [ -n "${SSH_HOST:-}" ] && [ -n "${SSH_PORT:-}" ] && [ -n "${SSH_USER:-}" ]; then
+            SSH_OPTS="-i $HOME/.ssh/styroq_deploy -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts -o ConnectTimeout=15 -p $SSH_PORT"
+            ssh $SSH_OPTS "${SSH_USER}@${SSH_HOST}" "rm -rf '${DEPLOY_BASE}/incoming/${RELEASE_ID}'" >/dev/null 2>&1 || true
+          fi
+          rm -f "$HOME/.ssh/styroq_deploy" "$HOME/.ssh/known_hosts"
