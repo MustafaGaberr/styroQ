@@ -131,7 +131,7 @@ export default {
             loader: false
         }
     },
-    created() { this.STORAGE_PATH =import.meta.env.VITE_STORAGE_PATH },
+    created() { this.STORAGE_PATH = import.meta.env.VITE_STORAGE_PATH || 'storages' },
     methods: {
         fetchData(query) {
             this.products = [];

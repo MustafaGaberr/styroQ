@@ -2,7 +2,7 @@ import i18n from "@/src/i18n"
 
 const Trans = {
     get defaultLocale() {
-        return import.meta.env.VITE_DEFAULT_LOCALE
+        return import.meta.env.VITE_DEFAULT_LOCALE || 'en'
     },
     isLocaleSupported(locale) { 
         return Trans.supportedLocales.includes(locale)
@@ -40,7 +40,7 @@ const Trans = {
         }
     },
     get supportedLocales() {
-        return import.meta.env.VITE_SUPPORTED_LOCALES.split(",")
+        return (import.meta.env.VITE_SUPPORTED_LOCALES || 'en,ar').split(",")
     },
     get currentLocale() {
         return i18n.global.locale.value

@@ -49,7 +49,7 @@ const myRouter = function (history) {
   })
   router.afterEach((to, from) => {
     nextTick(() => {
-      document.title = import.meta.env.VITE_APP_NAME + ' | ' + to.meta.title || DEFAULT_TITLE;
+      document.title = (import.meta.env.VITE_APP_NAME || 'STYROQ') + ' | ' + (to.meta.title || DEFAULT_TITLE);
     });
   });
 

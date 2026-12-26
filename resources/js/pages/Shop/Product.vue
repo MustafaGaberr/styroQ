@@ -58,7 +58,7 @@ export default {
         }
     },
     created() {
-        this.STORAGE_PATH =import.meta.env.VITE_STORAGE_PATH
+        this.STORAGE_PATH = import.meta.env.VITE_STORAGE_PATH || 'storages'
         this.fetchData();
     },
     methods: {

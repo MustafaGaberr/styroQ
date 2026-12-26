@@ -4,8 +4,8 @@ import en from "./locales/en.json"
 import ar from "./locales/ar.json"
 
 export default createI18n({
-  locale: import.meta.env.VITE_DEFAULT_LOCALE, 
-  fallbackLocale: import.meta.env.VITE_FALLBACK_LOCALE, 
+  locale: import.meta.env.VITE_DEFAULT_LOCALE || 'en', 
+  fallbackLocale: import.meta.env.VITE_FALLBACK_LOCALE || 'en', 
   legacy: false, 
   globalInjection: true,
   messages: {en,ar},
