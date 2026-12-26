@@ -1,0 +1,232 @@
+# Gabour | StyroQ Development Documentation
+
+**Project:** StyroQ — https://styroq.com  
+**Repository:** [MustafaGaberr/styroQ](https://github.com/MustafaGaberr/styroQ)  
+**Documentation owner:** Gabour  
+**Period:** November 2026 onward  
+**Reporting allocation:** 27 December 2026 (initialized after the 26 December close; actual creation timestamp retained in Git)  
+**Purpose:** A single, continuously maintained record of the original condition, verified improvements, remaining work, release evidence, and measurable business impact.
+
+> This is engineering documentation, not a claim that all findings have been resolved. Historical observations remain immutable. Append dated measurements and status changes, never rewrite a baseline to make a later result look better.
+
+## 1. Reporting and evidence rules
+
+- 26 December report closes at the successful production dry-run for `40671ef` (run 52004220827). Any work after that checkpoint, including actual CI/CD deployment and UI Phase 1, belongs to the 27 December report even if its real timestamp is before midnight. Preserve actual timestamps separately.
+- Maintain this file on every completed task/phase. Record **what changed, why, previous state, evidence, tests, code commit, actual production release status and unresolved items**.
+- Statuses: `Observed`, `Planned`, `In progress`, `Implemented locally`, `Committed`, `CI passed`, `Deployed`, `Production verified`, `Needs verification`. Do not mark deployed merely because a commit or dry-run passed.
+- Use a stable issue ID where possible. Do not count duplicates across reports or counts from different audit scopes. Preserve source reports, raw audit outputs and measurement conditions; never store credentials, keys, customer data or production database dumps in this file.
+- Distinguish a Lighthouse lab score from search rank, actual visitor performance or conversion. Use independent evidence for production outcomes.
+- Do not change backend, checkout, database, security or deployment configuration solely to update this document.
+
+## 2. Historical baseline — initial site review (1 November 2026)
+
+Source: `StyroQ-Website-Notes-1nov(1).pdf`, pp. 2–3; historical user-provided report. Desktop homepage, both languages. Raw original Lighthouse data and exact run environment not available in that report; the payload sizes are approximate as reported. Do not treat these as matched controlled runs.
+
+| Metric | English homepage | Arabic homepage |
+|---|---:|---:|
+| Performance | 51/100 | 50/100 |
+| Accessibility | 74/100 | 74/100 |
+| Best Practices | 100/100 | 100/100 |
+| SEO | 92/100 | 92/100 |
+| Largest Contentful Paint (reported important-content load time) | ~8.3 s | ~8.9 s |
+| Page payload (reported) | ~9.7 MB | ~10.5 MB |
+| Potential image savings (reported) | ~1.6 MB | ~1.6 MB |
+| Field data / CrUX | Insufficient | Insufficient |
+
+## 3. Frozen UI optimization baseline — 26 December 2026
+
+Source: user-supplied 9-page PageSpeed Insights PDF, `4d9f8cf4-9d7c-4e0a-b6a6-06c2d11583d1.pdf`. SHA-256: `0b46e40e09691762df486047e15fa228a21d935f0767b3c0e658b710abea28f4`. Original PDF held separately in the project records; not embedded in this single Markdown document.
+
+- Report time: **26 December 2026, 10:56:34 PM** (capture footer GMT+2).
+- Input URL: `https://styroq.com/`; analyzed URL: `https://styroq.com/en`.
+- Desktop selected; emulated desktop, Lighthouse **13.3.0**, custom throttling, initial page load, single-page session.
+- Real-user experience: **No Data**. This is a lab snapshot, not traffic analytics.
+- This is the agreed **before-UI-optimization** snapshot. It was captured after earlier application/security fixes, not before the entire project; Phase 1 had already been assigned but was not yet confirmed in the repository at initialization. The exact production commit served during the run was not captured.
+- Mobile, Arabic December and other pages require separate measurements; do not copy the desktop score into those cells.
+
+| Metric | Frozen before: EN desktop | After UI optimization | Improvement |
+|---|---:|---:|---:|
+| Performance | 53/100 | TBD | TBD |
+| Accessibility | 70/100 | TBD | TBD |
+| Best Practices | 96/100 | TBD | TBD |
+| SEO | 92/100 | TBD | TBD |
+| First Contentful Paint (FCP) | 0.3 s | TBD | TBD |
+| Largest Contentful Paint (LCP) | 3.5 s | TBD | TBD |
+| Total Blocking Time (TBT) | 70 ms | TBD | TBD |
+| Cumulative Layout Shift (CLS) | 0.371 | TBD | TBD |
+| Speed Index | 4.4 s | TBD | TBD |
+| Total network payload | 9,913 KiB | TBD | TBD |
+| Agentic Browsing (experimental) | 0/2 | TBD | TBD |
+| Field INP / LCP / CLS, TTFB, total HTTP requests | Not captured | TBD | TBD |
+
+### 3.1. Recorded optimization opportunities (PDF pp. 1–5)
+
+| ID | Finding / audit | Baseline evidence | Status / phase |
+|---|---|---|---|
+| PERF-01 | Modern HTTP | HTTP/1.1 listed; estimated 230 ms savings from modern HTTP | Observed; verify host support in Phase 11 |
+| PERF-02 | Image delivery | 1,622 KiB estimated savings; first-party audited image resources 1,965.5 KiB | Observed; Phase 9/11 |
+| PERF-03 | Font display | 150 ms estimated savings | Observed; Phase 11 |
+| PERF-04 | Layout instability | CLS 0.371; services section contributed 0.367 in this run | Observed; Phase 9/11 |
+| PERF-05 | LCP discovery | LCP image request needs high fetch priority; audit shows request discoverable and not lazy-loaded | Observed; Phase 9/11 |
+| PERF-06 | Efficient cache lifetimes | 1,499 KiB estimated savings | Observed; Phase 11 |
+| PERF-07 | Document request latency | 41 KiB estimated savings as reported | Observed; Phase 11 |
+| PERF-08 | Legacy JavaScript | 11 KiB estimated savings | Observed; Phase 11 |
+| PERF-09 | Image dimensions | Images missing explicit width/height | Observed; Phase 9/11 |
+| PERF-10 | CSS/JS minification | CSS 90 KiB; JS 17 KiB estimated | Observed; Phase 11 |
+| PERF-11 | Unused CSS and JS | CSS 1,171 KiB; JS 920 KiB estimated | Observed; Phase 11 |
+| PERF-12 | Network payload / main thread | 9,913 KiB and 2 long main-thread tasks | Observed; Phase 11 |
+
+Estimated savings are diagnostic opportunities, **not** guaranteed reductions, and can overlap; do not sum them.
+
+### 3.2. Accessibility, SEO and best-practice findings (PDF pp. 5–9)
+
+| ID | Finding | Status / phase |
+|---|---|---|
+| A11Y-01 | Missing main landmark | Observed; Phase 1/9 |
+| A11Y-02 | Insufficient contrast on email and WhatsApp links | Observed; Phase 1/2 |
+| A11Y-03 | Carousel dot buttons lack accessible names | Observed; Phase 9 |
+| A11Y-04 | Embedded videos/iframes lack descriptive titles | Observed; Phase 9 |
+| A11Y-05 | Icon-only links and mobile menu close link lack discernible names | Observed; Phase 1/2 |
+| A11Y-06 | Invalid list structure in header/contact markup | Observed; Phase 2 |
+| BP-01 | Logo displayed with wrong aspect ratio (103×45, intrinsic 1139×311) | Observed; Phase 2 |
+| SEO-01 | Products navigation is not crawlable (placeholder navigation target) | Observed; Phase 2/11 |
+| AGENT-01 | Agentic Browsing: CLS and accessibility-tree checks failed (0/2) | Observed; linked to PERF-04/A11Y-03/05 |
+
+Phase assignment is planning, not proof of a fix. Other Lighthouse trust/safety diagnostics require separate inspection; do not infer a vulnerability solely from the score.
+
+## 4. Security baseline and remediation ledger
+
+Historical sources: `Development report 12_Nov(1).pdf` (StyroQ security pages 3–4), `StyroQ-Daily-Development-Report-14-Nov-2026(1).pdf`, `StyroQ_Daily_Engineering_Report_15_Nov_2026(1).pdf`. Later sources: dated deployment/development reports supplied by the owner, GitHub commits and Actions evidence. A report of a code fix does not independently establish that every attack path was exploited or blocked in production.
+
+### 4.1. Dependency audit checkpoints (keep scopes distinct)
+
+| Date / evidence | Package scope | Before | After | Evidence / state |
+|---|---|---:|---:|---|
+| 15 Nov 2026, report p. 1 | Runtime Composer advisories, original Git baseline vs local candidate | 96 | 43 | 53 fewer advisories in that comparison; critical 3 → 1. Local candidate only at that date |
+| 14 Nov 2026, report p. 2 | Runtime Composer advisories, `6c15892` vs spreadsheet update | 75 | 43 | Full audit 81 → 49; runtime critical 3 → 1. Overlaps with 15 Nov results |
+| 16 Dec 2026, `617c00e` | Symfony security advisory patch | 28 reported | 0 in subsequent reported Composer audit | Production deployment reported |
+| 26 Dec 2026, `7185885` / `56a373bb` | Composer / npm audits | Not captured in this run | 0 advisories / 0 vulnerabilities reported | Baseline sync and local audited candidate |
+| 26 Dec 2026, `40671ef` | Composer advisories in Guzzle, CommonMark, Carbon, phpseclib | 17 | 0 | CI passed; dry-run passed; actual deployment not confirmed at 26 Dec close |
+| 26 Dec 2026, CI `40671ef` | npm production audit | Not captured | 0 | CI passed |
+
+The largest documented early runtime audit count is **96**, with **3 critical**. The latest reported Composer CI audit is **0**. This is a historical trend, not proof of 96 unique CVEs closed on the live host; scope, advisory feeds, versions, and timing differ. Do not add 53 + 32 + 28 + 17. Collect raw advisory IDs (CVE/GHSA) and affected package versions when available, deduplicate, and record the actual production release for exact closure counts. A clean dependency audit does not prove the absence of all application vulnerabilities.
+
+### 4.2. Known application security risks and mitigations
+
+| ID | Historical exposure/finding | Remediation / evidence | State at checkpoint |
+|---|---|---|---|
+| SEC-01 | Direct access to sensitive application/config/log/key files under legacy web root | Apache deny rules; 14 Nov production 403/404; permanent ErrorDocument fix `7185885`; 26 Dec checks 403 | Deployed; production HTTP verification reported |
+| SEC-02 | Script execution risk in upload/media locations | Upload restrictions and Apache hardening (12 Nov report); validation hardening in security release | Code fixed; independent full production regression pending |
+| SEC-03 | Unauthorized access to receipts (IDOR/BOLA), public caching risk | Receipt ownership checks, authentication, private/no-store caching, safe post-login continuation | Deployed; receipt regression tests and unauthenticated redirect reported |
+| SEC-04 | Risk in Google account linking | Verified Google identity and safe explicit account linking; concurrency protection | Code fixed; local tests passed; full live OAuth round-trip not independently evidenced here |
+| SEC-05 | Insufficient isolation of admin/client Passport tokens | Independent admin client and guards; admin token accepted, customer token rejected by protected admin API | Deployed; production verification reported |
+| SEC-06 | Email line-break injection risk | Input validation for checkout and account flows | Code fixed; regression coverage reported |
+| SEC-07 | Authentication guessing and recovery account enumeration | Rate limiting and uniform recovery responses | Code fixed; complete live rate-limit validation not documented here |
+| SEC-08 | Sensitive details in exception logging; historical log route HTTP 200 | Allowlisted logging, event IDs, denial rules | Code fixed; historical HTTP 200 does not prove disclosure or compromise |
+| SEC-09 | Former developer email in order notification recipients | Remove unauthorized recipient; approved customer/operations recipients only | Deployed; code checks reported |
+| SEC-10 | Spreadsheet dependency vulnerabilities and spreadsheet formula injection | Targeted PhpSpreadsheet/Laravel Excel dependency updates; sanitize export cells and retain authorization | Dependency remediation; XLSX export production check passed |
+| SEC-11 | Unsafe HTML rendering and untrusted uploaded content | HTML sanitization and upload validation in security release | Code fixed; verify remaining surface as needed |
+| SEC-12 | Payment amount/currency mismatch, invoice mismatch, duplicate settlement or arbitrary manual Paid status risks | Immutable payment snapshot, invoice linkage, verified amount/currency, idempotency and gateway-only paid state; lifecycle reconciliation `264dcb4` | Deployed; automated and read-only gateway checks; successful real settlement remains unverified |
+| SEC-13 | Cart ownership / mutation consistency | Ownership-protected mutations and regression tests `2264064` | Deployed; automated tests reported |
+| SEC-14 | Production debug and SDK update risk | Production environment/debug disabled; payment SDK guard present; 16 Dec deployment | Deployed; verify guards for future releases |
+| SEC-15 | Historical Laravel advisory cited as CVE-2026-114509 in November report | November candidate had one critical advisory remaining; subsequently Laravel migrated 9 → 13.46.0 and Composer audit reported clean | Historical advisory identifier/affected range and exact closure need raw audit evidence; do not assert independently verified CVE resolution |
+| SEC-16 | New Composer advisories (17) | Targeted lockfile update `40671ef`, CI success | CI passed; actual deployment pending at 26 Dec close |
+
+### 4.3. Latest security patch versions (26 Dec, `40671ef`)
+
+| Package | Before | After |
+|---|---|---|
+| guzzlehttp/guzzle | 7.18.0 | 7.19.2 |
+| guzzlehttp/promises | 2.6.2 | 2.6.5 |
+| guzzlehttp/psr7 | 2.13.7 | 2.13.9 |
+| league/commonmark | 2.10.12 | 2.11.5 |
+| nesbot/carbon | 3.15.2 | 3.17.0 |
+| phpseclib/phpseclib | 4.0.4 | 4.0.5 |
+
+Laravel stayed at 13.46.0 on this patch. Do not infer production versions from a lockfile alone.
+
+## 5. Development milestones and release status
+
+| Date | Work | Evidence | State |
+|---|---|---|---|
+| 1–2 Nov | Initial website UX, language, content, accessibility, SEO and speed review | Historical reports | Observed; open backlog in §6 |
+| 12 Nov | Security hardening, dependency fixes, account/receipt/auth controls | Security report; 11 security commits | Code prepared |
+| 14–15 Nov | Apache production protection; spreadsheet/security/export/receipt release candidates | Historical reports; 55 local tests/697 assertions on 15 Nov (reported) | Apache live; application changes local at that checkpoint |
+| 29 Nov | Platform-upgrade staging candidate | `a302f64`; 187 tests/1,540 assertions reported | Staging prepared; then live rollout superseded |
+| 16 Dec | Production platform upgrade to PHP 8.4, Laravel 13, Passport 13, Vite 8 and Vue 3; payment snapshot migration; production smoke checks | `617c00e`, tag `production-617c00e` | Production deployed; PHP 8.4.28 reported, subsequent CLI 8.4.29 |
+| 16–26 Dec | Apache permanent fix and adoption of production baseline in main | `7185885`, merge `56a373bb`, [PR #2](https://github.com/MustafaGaberr/styroQ/pull/2); 198 tests/1,601 assertions | Source synchronized |
+| 26 Dec | Diagnose checkout 503 (temporary IP restriction), restore checkout access; cart add/remove/quantity persistence and live badge | `2264064`; 210 tests/1,724 assertions | Deployed, guest checkout accessible after later restriction removal |
+| 26 Dec | Separate verified payment and fulfillment states; archive/delete policy; manual and scheduled reconciliation; cron, checkout reopened | `264dcb4`; 217 tests passed | Deployed; real successful payment settlement **not** tested |
+| 26 Dec | Local Google/cart/Add to Cart SVGs and hidden number-input spinners | `9787c73`; 227 tests/1,902 assertions | Deployed; user confirmed appearance |
+| 26 Dec | Archive 12 inconsistent old migrations, unchanged contents; 14/14 active migrations Ran, 0 pending | `5cb3b37` | Deployed; no database mutation during archival |
+| 26 Dec | Fix cart race under rapid clicks; coalesced sequential persistence, remove Update Cart, await save before checkout | `50cc225`; 227 tests/1,912 assertions; nine browser race cases passed under 600 ms delay | Deployed |
+| 26 Dec | CI/CD workflows, restricted SSH management, allowlisted payload, backups/rollback and health checks | `747979f` | Configured; no automatic deploy |
+| 26 Dec | Targeted dependency patch, audit and build; successful CI and deployment dry-run | `40671ef`; CI + dry-run links below | CI passed; production dry-run only; no live deployment at report cutoff |
+| 27 Dec reporting allocation | UI Phase 1 assigned and in progress, owner report pending; actual deployment via GitHub Actions not yet evidenced | Await final phase report and commit | In progress / needs verification |
+
+**26 Dec closing checkpoint:** [CI run 52002292796](https://github.com/MustafaGaberr/styroQ/actions/runs/52002292796) successful; 227 tests, 1,912 assertions, Composer and npm production audit clean, Vite build passed. [Production dry-run 52004220827](https://github.com/MustafaGaberr/styroQ/actions/runs/52004220827) successful (4m 3s), reported zero live web-root writes. Do not mark actual deploy complete without a later successful run and production health checks. [CI workflow](https://github.com/MustafaGaberr/styroQ/actions/workflows/ci.yml) · [Deployment workflow](https://github.com/MustafaGaberr/styroQ/actions/workflows/deploy-production.yml).
+
+## 6. UI/UX and SEO roadmap — gradual improvements, not a full redesign
+
+Retain current brand palette, recognizable navigation/content and business logic. Refine use of colors, component styling, radius, hover/focus, spacing and responsiveness. Each phase requires owner visual approval and regression checks in EN/LTR and AR/RTL before the next.
+
+| Phase | Scope | Acceptance / initial backlog | State at initialization |
+|---|---|---|---|
+| 1 | Global UI fixes / design system | Remaining broken icons incl. Logout; missing labels, translations, contrast, spacing, reusable styling; dynamic current-year copyright (2027 when year changes); preserve already-fixed icons/cart | In progress per owner; no completion inferred |
+| 2 | Header / Footer | Accessible navigation and dropdowns, crawlable Products links, mobile drawer, icon contrast and labels, logo ratio, contact markup, consistent language switching | Planned |
+| 3 | Authentication | Correct page titles/registration button, password recovery wording, translate text, verify Remember Me behavior; preserve safe OAuth | Planned |
+| 4 | Shop | Product card layouts, consistent buttons, image sizes, search/filter/sort, mobile filters, localized UI, duplicate recommended items | Planned |
+| 5 | Product / 3D | Unified details layout, sufficient 3D contrast and space, dimension labels, interaction hint, synchronized product specifications, remove duplicated related products | Planned |
+| 6 | Cart | Visual organization, currency and quantity clarity; retain existing no-spinner and automatic race-safe persistence | Planned |
+| 7 | Checkout | Form fields, order summary, states and validation; preserve secure payment flow | Planned |
+| 8 | Customer account | Profile, order history, receipt access and display | Planned |
+| 9 | Homepage | Hero/slider, sections, images, reduce layout shift, accessible carousel and video labels | Planned |
+| 10 | Internal pages | Unified dynamic page headers, localized links/text, headings/metadata, product copy/specs (confirm with owner), resources and current certificate versions, blog/contacts | Planned |
+| 11 | Performance / SEO | Address audit findings in §3, SEO titles and crawlability, sitemap/canonical/hreflang checks, optimized assets/caching, cross-device benchmark and accessibility | Planned |
+
+Additional historical observations from 1–2 November: inconsistent AR/EN product links, product dimension differences (ECO Boards), content typos (Roof Panels, Flashing labels), generic image alt text, article heading hierarchy, language mismatch in article title/breadcrumbs, outdated copyright 2024, and possible older certificate file. Re-test each before claiming it persists; verify content/specification changes with authorized business owner. Review Google indexing/metadata and real usage separately. Reported duplicate contact content and lingering Loading text require visual confirmation.
+
+## 7. Measurement plan and final impact report
+
+### Repeatable technical benchmarks
+
+- Compare the frozen November and December observations as historical context. For defensible improvement comparisons use the same URL, language, device, Lighthouse version/throttling and initial-load conditions; run 3–5 repeats and record median plus date and range. Keep raw results/screenshots and build/release SHA. Note server/CDN conditions and deploy state.
+- Expand to EN/AR desktop + mobile for homepage, shop, representative product, cart and checkout as safe test account, login and content pages. Do not initiate genuine payment or access private customer records just to benchmark.
+- Report category scores, FCP, LCP, CLS, TBT, Speed Index, transfer size, requests, TTFB (if measured), and available CrUX field metrics. Score differences are **percentage points**, timing/bytes improvement = (before − after) / before × 100 where comparable. Do not invent missing readings.
+- Accessibility: automated audits plus keyboard/focus, labels, contrast, mobile navigation and RTL manual checks.
+- SEO: Google Search Console 28-day/90-day comparable windows, indexed pages, clicks, impressions, CTR, average position; capture sitemap, valid metadata, internal links, canonical, language alternates and crawl errors. A Lighthouse SEO score is not ranking.
+- Business impact (only once authorized analytics/baselines are available): add-to-cart, checkout start/completion, abandonment, payment failure rate, orders and revenue; control for time, traffic and campaigns, do not attribute changes solely to the redesign. Never store personal/customer data here.
+- Engineering: unique advisory remediation evidence, test counts, actual deploy success/failure, deployment time, rollbacks, uptime/error rate if measured.
+- Final deliverable: **StyroQ — Website Transformation & Business Impact Report 2026–2027** with before/after tables, charts, visuals, evidence and outstanding risks.
+
+### Measurement log (append rows; no overwriting previous observations)
+
+| Date/time (timezone) | URL / language | Device | Release SHA | Performance / A11Y / BP / SEO | LCP / CLS / TBT | Evidence |
+|---|---|---|---|---|---|---|
+| 2026-11-01 (time unknown) | Homepage EN | Desktop | Unknown | 51 / 74 / 100 / 92 | ~8.3s / not captured / not captured | 1 Nov report |
+| 2026-11-01 (time unknown) | Homepage AR | Desktop | Unknown | 50 / 74 / 100 / 92 | ~8.9s / not captured / not captured | 1 Nov report |
+| 2026-12-26 22:56:34 GMT+2 | /en | Desktop | Unknown | 53 / 70 / 96 / 92 | 3.5s / 0.371 / 70ms | PSI PDF SHA-256 in §3 |
+
+## 8. Required update after every task/phase (agent handoff)
+
+1. Fetch latest main and read this file before starting. Do not overwrite another contributor's entries or force push.
+2. Identify relevant IDs in §3/4/6. Preserve original before values and source dates.
+3. After work, append a dated entry using the template below, update only verified status cells, link the code commit, add actual test/build/audit results and before/after screenshots or evidence references (no secrets).
+4. Record the actual production deployment separately; if not deployed, say so. Record UI approval separately. Update the measurement log only after measuring.
+5. Commit documentation with the relevant change or promptly follow it with a docs-only commit. Include this filename in the final handoff and report the next outstanding item.
+6. Do not alter this file's original baselines or silently delete history; add correction notes with evidence. This rule applies to all contributors/agents, including Antigravity and future Codex sessions.
+
+**Entry template**
+
+- Date/time and reporting day:
+- Phase / issue IDs:
+- Before / root cause:
+- Changes / files:
+- Test, audit, visual and measurement evidence:
+- Commit / PR:
+- Production release / deployment run / health checks:
+- Owner approval:
+- Status:
+- Remaining risks / next steps:
+
+**Initialization note:** document created while UI Phase 1 was already being worked on. It includes historical user-supplied report evidence, the verified PSI snapshot and 26 Dec closing checkpoint. Later phase/deployment statuses must be supplied by their actual runs; no fabricated scores, CVEs or release confirmations.
