@@ -83,10 +83,10 @@ Estimated savings are diagnostic opportunities, **not** guaranteed reductions, a
 | ID | Finding | Status / phase |
 |---|---|---|
 | A11Y-01 | Missing main landmark | Observed; Phase 1/9 |
-| A11Y-02 | Insufficient contrast on email and WhatsApp links | Observed; Phase 1/2 |
+| A11Y-02 | Insufficient contrast on email and WhatsApp links | Implemented locally in Phase 1 (`f56886e`: darkened sticky Gmail `#d32f35` and WhatsApp `#17803a` backgrounds, white 16px bold labels, focus-visible ring); pending owner approval & production Lighthouse re-check |
 | A11Y-03 | Carousel dot buttons lack accessible names | Observed; Phase 9 |
 | A11Y-04 | Embedded videos/iframes lack descriptive titles | Observed; Phase 9 |
-| A11Y-05 | Icon-only links and mobile menu close link lack discernible names | Observed; Phase 1/2 |
+| A11Y-05 | Icon-only links and mobile menu close link lack discernible names | Partially implemented locally in Phase 1 (`f56886e`: `aria-label` on sticky Gmail/WhatsApp links, `aria-hidden="true"` on local SVG icons, alt text on topbar/product images); mobile menu close link & remaining icon-only links scheduled for Phase 2 |
 | A11Y-06 | Invalid list structure in header/contact markup | Observed; Phase 2 |
 | BP-01 | Logo displayed with wrong aspect ratio (103×45, intrinsic 1139×311) | Observed; Phase 2 |
 | SEO-01 | Products navigation is not crawlable (placeholder navigation target) | Observed; Phase 2/11 |
@@ -162,7 +162,7 @@ Laravel stayed at 13.46.0 on this patch. Do not infer production versions from a
 | 26 Dec | Fix cart race under rapid clicks; coalesced sequential persistence, remove Update Cart, await save before checkout | `50cc225`; 227 tests/1,912 assertions; nine browser race cases passed under 600 ms delay | Deployed |
 | 26 Dec | CI/CD workflows, restricted SSH management, allowlisted payload, backups/rollback and health checks | `747979f` | Configured; no automatic deploy |
 | 26 Dec | Targeted dependency patch, audit and build; successful CI and deployment dry-run | `40671ef`; CI + dry-run links below | CI passed; production dry-run only; no live deployment at report cutoff |
-| 27 Dec reporting allocation | UI Phase 1 assigned and in progress, owner report pending; actual deployment via GitHub Actions not yet evidenced | Await final phase report and commit | In progress / needs verification |
+| 27 Dec reporting allocation | UI Phase 1 implemented locally (global icon fixes, auth copy/titles, EN/AR localization, locale-safe blog/checkout links, dynamic year copyright, design system audit); actual deployment via GitHub Actions pending owner approval | `f56886e` (branch `ui/phase-01-global-fixes`); 239 tests / 2,059 assertions passed; live `styroq.com` BEFORE audit + local preview AFTER verification | Committed (local branch); pending owner visual approval & CI/CD deploy |
 
 **26 Dec closing checkpoint:** [CI run 52002292796](https://github.com/MustafaGaberr/styroQ/actions/runs/52002292796) successful; 227 tests, 1,912 assertions, Composer and npm production audit clean, Vite build passed. [Production dry-run 52004220827](https://github.com/MustafaGaberr/styroQ/actions/runs/52004220827) successful (4m 3s), reported zero live web-root writes. Do not mark actual deploy complete without a later successful run and production health checks. [CI workflow](https://github.com/MustafaGaberr/styroQ/actions/workflows/ci.yml) · [Deployment workflow](https://github.com/MustafaGaberr/styroQ/actions/workflows/deploy-production.yml).
 
@@ -172,7 +172,7 @@ Retain current brand palette, recognizable navigation/content and business logic
 
 | Phase | Scope | Acceptance / initial backlog | State at initialization |
 |---|---|---|---|
-| 1 | Global UI fixes / design system | Remaining broken icons incl. Logout; missing labels, translations, contrast, spacing, reusable styling; dynamic current-year copyright (2027 when year changes); preserve already-fixed icons/cart | In progress per owner; no completion inferred |
+| 1 | Global UI fixes / design system | Remaining broken icons incl. Logout; missing labels, translations, contrast, spacing, reusable styling; dynamic current-year copyright (2027 when year changes); preserve already-fixed icons/cart | Committed locally (`f56886e`); pending owner visual approval |
 | 2 | Header / Footer | Accessible navigation and dropdowns, crawlable Products links, mobile drawer, icon contrast and labels, logo ratio, contact markup, consistent language switching | Planned |
 | 3 | Authentication | Correct page titles/registration button, password recovery wording, translate text, verify Remember Me behavior; preserve safe OAuth | Planned |
 | 4 | Shop | Product card layouts, consistent buttons, image sizes, search/filter/sort, mobile filters, localized UI, duplicate recommended items | Planned |
@@ -230,3 +230,38 @@ Additional historical observations from 1–2 November: inconsistent AR/EN produ
 - Remaining risks / next steps:
 
 **Initialization note:** document created while UI Phase 1 was already being worked on. It includes historical user-supplied report evidence, the verified PSI snapshot and 26 Dec closing checkpoint. Later phase/deployment statuses must be supplied by their actual runs; no fabricated scores, CVEs or release confirmations.
+
+## 9. Development Log
+
+### 27 December 2026 — Phase 01: Global UI Fixes & Design System Audit
+
+- **Date/time and reporting day:** `2026-12-27 01:30 GMT+2` (Reporting day: **27 December 2026**).
+- **Phase / issue IDs:** Phase 01 (`A11Y-02`, partial `A11Y-05`, historical Phase 01 global UI/localization/copyright backlog).
+- **Before / root cause:**
+  - Verified against live production `https://styroq.com` (EN/AR desktop + mobile) and source code:
+  - **Broken icons:** `app.blade.php` loaded local Font Awesome 6 Pro (`assets/fontawesome/css/all.css`) and then overrode `.fa-regular`/`.fa-thin` with Font Awesome 6.5 Free from cdnjs, causing Pro-only icons (`fa-regular fa-door-open` for Logout, `fa-thin fa-envelope` for sticky Gmail) to render as missing-glyph boxes, and empty-cart button used legacy `fa fa-shopping-cart`.
+  - **Auth page copy & titles:** Login, Register, Forgot Password, Reset Password, Cart, Checkout, Contact, Resources, Category, and Product views injected a second `<title>` tag inside `@section('css')` (many hardcoded to `Cart`), causing browser tabs to display generic `STYROQ` or `Cart`. Register button displayed `Login`, Register form showed an unused `Remember Me` checkbox, Login had duplicate `??` in `Forgot Your Password??`, and `reset-password.blade.php` rendered a second unstyled duplicate form at the bottom.
+  - **Localization & locale-breaking links:** `lang/ar/web.php` was missing auth & shop keys (`login`, `logout`, `register`, `add_to_cart`, `clear`, `back`, `show`, etc.) and left `reset_password` in English. Shop filters (`blaceholder` typo, `Showing ... Results`, `Offer`, `KWD`), Cart/Checkout tables & forms, Contact/Resources/Category/Product CTAs, and Blogs (`Blogs`, `Read More`) had hardcoded English strings. Blog links (`/blogs/{slug}`, `/`, `/category/{slug}`, `/tag/{slug}`) lacked locale prefixes, redirecting Arabic visitors out of `/ar/`, and Checkout's CTA linked to a broken `contact.html`.
+  - **Contact duplication & minor fixes:** `contact.blade.php` printed `$data['email']` twice when `$data['email2']` was set; `shop/product.blade.php` 3D `<model-viewer>` loader (`Loading...`) had no `error` handler to hide on load failure; `app.blade.php` hardcoded `<html lang="en">` and `/public/web_assets/images/polystyrene_cursor_imresizer.png` (404); floating Gmail/WhatsApp buttons had low text contrast (`#4ac95a` / `#f1464c`).
+  - **Footer copyright:** Live site displayed hardcoded `Copyrights © 2024 AL-Qatami...` from `$data['copyright']`.
+- **Changes / files:**
+  - Created local inline SVG icon partial: `resources/views/web/partials/icon.blade.php` (`logout`, `user`, `mail`, `whatsapp`, `cart`) using `currentColor` and `aria-hidden="true"`, preserving existing Google Login (`google-g.svg`) and cart/Add-to-Cart SVGs from `9787c73`.
+  - Updated layouts: `resources/views/web/layouts/app.blade.php` (dynamic `lang`, fixed cursor asset URL, local SVG sticky Gmail/WhatsApp buttons with higher-contrast `#d32f35`/`#17803a` backgrounds, `aria-label`, and `focus-visible`), `header.blade.php` (local SVG Logout/Login icons, descriptive alt text), `footer.blade.php` (dynamic `{{ __('web.copyright', ['year' => now()->year]) }}` for automatic rollover including 2027).
+  - Updated auth views: `web/login.blade.php`, `web/register.blade.php`, `auth/forgot-password.blade.php`, `auth/reset-password.blade.php` (proper `@section('title', ...)`, fixed Register button, removed Remember Me from Register, fixed `??`, removed duplicate Reset Password form, full EN/AR localization).
+  - Updated storefront & blog views: `web/home.blade.php`, `web/contact.blade.php`, `web/resources.blade.php`, `web/category.blade.php`, `web/product.blade.php`, `web/shop/products.blade.php`, `web/shop/product.blade.php`, `web/shop/cart.blade.php`, `web/shop/checkout.blade.php`, `web/shop/thankyou.blade.php`, `web/posts/index.blade.php`, `web/posts/show.blade.php`, `web/categories/show.blade.php`, `web/tags/show.blade.php`.
+  - Updated translations: `lang/en/web.php`, `lang/ar/web.php`.
+  - Added regression test suite: `tests/Feature/Phase01GlobalUiFixesTest.php` (12 tests, 147 assertions, including `Carbon::setTestNow` verification for 2026 and 2027 copyright rollover).
+  - Added Design System Audit & Token Proposal (not applied): `docs/ui-phase-01-design-system-audit.md`.
+- **Test, audit, visual and measurement evidence:**
+  - Full PHPUnit suite (`php -d memory_limit=512M ./vendor/bin/phpunit` on PHP 8.4.28): **239 tests, 2,059 assertions, 0 errors, 0 failures** (up from 227 tests / 1,912 assertions at 26 Dec checkpoint; +12 new Phase 01 regression tests).
+  - BEFORE visual baseline captured on live production `https://styroq.com` (EN/AR desktop 1440×900 & mobile 390×844).
+  - AFTER visual verification captured on local preview `http://127.0.0.1:8091` across EN/AR desktop (1440×900) & mobile (390×844), guest & authenticated views (Logout SVG icon, auth pages, shop filters/cards/currency, cart/checkout, locale-preserving blog links, contact deduplication, dynamic 2026 footer copyright).
+  - No new Lighthouse/PageSpeed production run yet (changes are not deployed to production).
+- **Commit / PR:** Branch `ui/phase-01-global-fixes`, code commit `f56886e` (local only; not merged or pushed to `main`).
+- **Production release / deployment run / health checks:** **Not deployed** — awaiting owner visual approval before merging to `main` and running GitHub Actions CI/CD.
+- **Owner approval:** Pending.
+- **Status:** `Committed` (local feature branch `ui/phase-01-global-fixes`).
+- **Remaining risks / next steps:**
+  - Await owner visual review on local preview (`http://127.0.0.1:8091`) and approval of `docs/ui-phase-01-design-system-audit.md` design tokens.
+  - Production data/content items observed during live audit (outside Phase 01 code scope; require owner/CMS review): test product ID 125 (`test product` / `منتج تجريبي`) visible in live related products, lorem-ipsum blog slugs, empty `/products/polystyrene` category body, and empty hero area on `/shop`.
+  - Deferred to subsequent phases per roadmap: Phase 02 (Header/Footer accessibility, crawlable Products nav `SEO-01`, logo aspect ratio `BP-01`, contact list markup `A11Y-06`, mobile menu close label `A11Y-05`, global button focus rings), Phase 03–11 per §6.
