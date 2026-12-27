@@ -458,7 +458,7 @@ Additional historical observations from 1–2 November: inconsistent AR/EN produ
 | Phase 02 | `ui/phase-02-header-footer` | [PR #3](https://github.com/MustafaGaberr/styroQ/pull/3) | `main` | `960ca26` (UI), `5745a38` (CI), `a86b981` (cart badge fix) | `8092` | `OK (261 tests, 2233 assertions)` | `Draft PR open — Pending visual approval` |
 | Phase 03 | `ui/phase-03-authentication` | [PR #4](https://github.com/MustafaGaberr/styroQ/pull/4) | `ui/phase-02-header-footer` | `5bf9b7d` (UI), `e351f56` (merge P02), `4b998fb` (test update) | `8093` | `OK (266 tests, 2323+ assertions)` | `Draft PR open — Pending visual approval` |
 | Phase 04 | `ui/phase-04-shop` | [PR #5](https://github.com/MustafaGaberr/styroQ/pull/5) | `ui/phase-03-authentication` | `3dd86dc` (UI), `1cef24c` (docs) | `8094` | `OK (272 tests, 2560 assertions)` | `Accepted locally — Baseline for Phase 05` |
-| Phase 05 | `ui/phase-05-product-details` | [PR #6](https://github.com/MustafaGaberr/styroQ/pull/6) | `ui/phase-04-shop` | `e798961` (UI) | `8095` | `OK (284 tests, 2704 assertions)` | `Draft PR open — Awaiting owner approval` |
+| Phase 05 | `ui/phase-05-product-details` | [PR #6](https://github.com/MustafaGaberr/styroQ/pull/6) | `ui/phase-04-shop` | `e798961`, `64bbb4a` (+ UX follow-up) | `8095` | `OK (285 tests, 2720 assertions)` | `Draft PR open — Awaiting owner approval` |
 
 - **Actions taken:**
   - Updated `.github/workflows/ci-cd.yml` (`5745a38`) to trigger verify-only CI on `pull_request` branches `main` and `'ui/phase-*'`, and hardened `jobs.deploy.if` with `github.event_name != 'pull_request'`.
@@ -642,3 +642,21 @@ Additional historical observations from 1–2 November: inconsistent AR/EN produ
 - **Commit / PR:** Branch `ui/phase-05-product-details`, UI commit `e798961`, [Draft PR #6](https://github.com/MustafaGaberr/styroQ/pull/6) targeting `ui/phase-04-shop` (`[Phase 05] Product Details & 3D Viewer UI/UX Refinement`). **Not** merged.
 - **Production release:** **Not deployed** — no PR merged, no push to `main`, no Phase 06 started.
 - **Owner approval / Status:** **Draft PR open — Awaiting owner approval**.
+
+#### Phase 05 Follow-up Polish (Requested Review Refinements — 27 December 2026)
+- **Related Products Cards (`product.blade.php`, `phase05-product-details.css?v=02`):**
+  - Replaced `@lang('web.show')` (`Show` / `عرض`) button with Phase 04-consistent full-width **`Add to Cart` / `أضف إلى السلة`** button (`.sq-pd-related-add-btn`, `onclick="event.stopPropagation(); addToCart(...)"`).
+  - Enabled full-card clickability via stretched-link CSS (`.sq-pd-related-title-link::after { inset: 0; z-index: 1; }`) so clicking the image, title, price, or card surface navigates cleanly to that product's page without triggering navigation when clicking Add to Cart (`z-index: 2`).
+- **3D Viewer Scroll-Safe Interaction Guard (`product.blade.php`, `phase05-product-details.css?v=02`):**
+  - Added `disable-zoom` to `<model-viewer>` and layered a transparent `#sqPdViewerGuard` (`touch-action: pan-y; z-index: 3;`) over the stage so mouse-wheel and mobile scrolling pass straight past the 3D card without zooming or trapping scroll.
+  - Clicking the viewer (or a 3D toolbar button) activates `.is-interactive` (subtle `#00acee` active ring, guard hidden for dragging/rotation; button-driven zoom via `fieldOfView` stays active). Leaving the viewer, clicking outside, or pressing `Escape` restores the scroll-safe guard.
+- **Full-Width Add to Cart CTA & Mobile/Tablet Spacing (`phase05-product-details.css?v=02`):**
+  - Updated `.sq-pd-actions .styroq-add-to-cart-btn` to **`width: 100%; min-height: 50px; border-radius: 10px;`** aligned edge-to-edge with `.sq-pd-price-wrap` across desktop, tablet, and mobile (`310.52px` match on `390px`, `676.52px` match on `768px`), with tightened mobile typography/spacing.
+- **Verification:**
+  - **Targeted tests:** `OK (23 tests, 238 assertions)`.
+  - **Full PHPUnit suite:** **`OK (285 tests, 2720 assertions)`** — 0 errors, 0 failures.
+  - **Live browser verification (`http://127.0.0.1:8095`):**
+    - Related cards: all 3 buttons render `أضف إلى السلة` / `Add to Cart`; clicking Add to Cart increments `#header-cart-count` (`3 -> 4`) without navigating; clicking `.sq-pd-related-media` navigates cleanly to `/ar/shop/2`.
+    - 3D viewer: wheel scroll over guarded stage scrolls page `+350px` smoothly; clicking activates `.is-interactive`; zoom-in button visually zooms model; wheel scroll over active viewer still scrolls `+250px` with zero scroll trap; `Escape` restores guard.
+    - Mobile & tablet: exact width match between price box and full-width Add to Cart button (`310.52px` / `676.52px`), zero JS console errors, clean mobile screenshots archived in `screenshots/after/*_v2.png`.
+  - `preview-phase05.sqlite` reset to clean initial seed state (`cart qty = 3`).

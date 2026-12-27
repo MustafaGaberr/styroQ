@@ -35,7 +35,7 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
 
 @section('css')
 <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.min.css" rel="stylesheet">
-<link rel="stylesheet" href="{{asset('web_assets/css/phase05-product-details.css?v=01')}}" />
+<link rel="stylesheet" href="{{asset('web_assets/css/phase05-product-details.css?v=02')}}" />
 <style>
     .lb-close {
         position: absolute !important;
@@ -133,6 +133,35 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
             var progressFill = document.getElementById('progress-fill');
 
             if (modelViewer) {
+                var viewerGuard = document.getElementById('sqPdViewerGuard');
+                var activateViewer = function () {
+                    if (viewerStage && !viewerStage.classList.contains('is-error')) {
+                        viewerStage.classList.add('is-interactive');
+                    }
+                };
+                var deactivateViewer = function () {
+                    if (viewerStage) {
+                        viewerStage.classList.remove('is-interactive');
+                    }
+                };
+
+                if (viewerGuard) {
+                    viewerGuard.addEventListener('click', activateViewer);
+                }
+                if (viewerStage) {
+                    viewerStage.addEventListener('mouseleave', deactivateViewer);
+                }
+                document.addEventListener('click', function (e) {
+                    if (viewerStage && viewerStage.classList.contains('is-interactive') && !viewerStage.contains(e.target)) {
+                        deactivateViewer();
+                    }
+                });
+                document.addEventListener('keydown', function (e) {
+                    if (e.key === 'Escape') {
+                        deactivateViewer();
+                    }
+                });
+
                 var hideLoader = function () {
                     if (loaderContainer) {
                         loaderContainer.classList.add('is-hidden');
@@ -172,6 +201,7 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
 
                 if (resetBtn) {
                     resetBtn.addEventListener('click', function () {
+                        activateViewer();
                         modelViewer.cameraOrbit = initialOrbit;
                         modelViewer.fieldOfView = initialFov;
                         if (typeof modelViewer.jumpCameraToGoal === 'function') {
@@ -191,18 +221,21 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
 
                 if (zoomInBtn) {
                     zoomInBtn.addEventListener('click', function () {
+                        activateViewer();
                         adjustFov(-5);
                     });
                 }
 
                 if (zoomOutBtn) {
                     zoomOutBtn.addEventListener('click', function () {
+                        activateViewer();
                         adjustFov(5);
                     });
                 }
 
                 if (rotateBtn) {
                     rotateBtn.addEventListener('click', function () {
+                        activateViewer();
                         var isRotating = modelViewer.hasAttribute('auto-rotate');
                         if (isRotating) {
                             modelViewer.removeAttribute('auto-rotate');
@@ -386,9 +419,12 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
                                 alt="{{$product->name}}"
                                 camera-controls
                                 auto-rotate
+                                disable-zoom
                                 shadow-intensity="0.6"
                                 exposure="1">
                             </model-viewer>
+
+                            <div id="sqPdViewerGuard" class="sq-pd-viewer-guard" aria-hidden="true"></div>
 
                             <div id="loader-container" class="sq-pd-loader" role="status" aria-live="polite">
                                 <div class="sq-pd-spinner" aria-hidden="true"></div>
@@ -432,9 +468,7 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
                                 <div class="col-12 col-sm-6 col-md-4 d-flex">
                                     <div class="sq-pd-related-card">
                                         <div class="sq-pd-related-media">
-                                            <a href="{{route('web.shop.show', $next_product['id'])}}" class="sq-pd-related-media-link">
-                                                <img src="{{asset(env('STORAGE_PATH').'/images/shop/'.$next_product['image'])}}" class="img-fluid" alt="{{$next_product['name']}}" />
-                                            </a>
+                                            <img src="{{asset(env('STORAGE_PATH').'/images/shop/'.$next_product['image'])}}" class="img-fluid" alt="{{$next_product['name']}}" />
                                         </div>
                                         <div class="sq-pd-related-body">
                                             <a href="{{route('web.shop.show', $next_product['id'])}}" class="sq-pd-related-title-link">
@@ -449,9 +483,14 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
                                                 @endif
                                             </div>
                                             <div class="sq-pd-related-actions">
-                                                <a href="{{route('web.shop.show', $next_product['id'])}}" class="sq-pd-show-btn">
-                                                    <i class="icon-link" aria-hidden="true"></i>
-                                                    <span>@lang('web.show')</span>
+                                                <a href="javascript:void(0);" onclick="event.stopPropagation(); addToCart({{$next_product['id']}})"
+                                                    class="btn btn-default styroq-add-to-cart-btn sq-pd-related-add-btn">
+                                                    <svg class="styroq-cart-svg" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                                        <circle cx="9" cy="21" r="1"></circle>
+                                                        <circle cx="20" cy="21" r="1"></circle>
+                                                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                                                    </svg>
+                                                    <span>{{__('web.add_to_cart')}}</span>
                                                 </a>
                                             </div>
                                         </div>

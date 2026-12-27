@@ -76,7 +76,7 @@ class Phase05ProductDetailsRefinementTest extends TestCase
         $this->assertStringContainsString('custom.js?v=05', $appView);
 
         $productView = (string) file_get_contents(resource_path('views/web/shop/product.blade.php'));
-        $this->assertStringContainsString('phase05-product-details.css?v=01', $productView);
+        $this->assertStringContainsString('phase05-product-details.css?v=02', $productView);
 
         $shopView = (string) file_get_contents(resource_path('views/web/shop/products.blade.php'));
         $this->assertStringContainsString('phase04-shop.css?v=03', $shopView);
@@ -126,7 +126,7 @@ class Phase05ProductDetailsRefinementTest extends TestCase
         $response->assertOk();
 
         // Scoped Phase 05 layout & direction
-        $response->assertSee('web_assets/css/phase05-product-details.css?v=01', false);
+        $response->assertSee('web_assets/css/phase05-product-details.css?v=02', false);
         $response->assertSee('class="page-title-wrap typo-white sq-product-header" dir="'.$dir.'"', false);
         $response->assertSee('class="content-wrapper pad-none sq-product-page" dir="'.$dir.'"', false);
 
@@ -151,9 +151,11 @@ class Phase05ProductDetailsRefinementTest extends TestCase
         $response->assertSee(__('web.description'), false);
         $response->assertDontSee('<script>alert(1)</script>', false);
 
-        // 3D model viewer & controls preserved with dynamic GLB path
+        // 3D model viewer, scroll-safe guard & controls preserved with dynamic GLB path
         $response->assertSee('<model-viewer', false);
         $response->assertSee('id="myModel"', false);
+        $response->assertSee('disable-zoom', false);
+        $response->assertSee('id="sqPdViewerGuard"', false);
         $response->assertSee('/public/models/fish_l.glb', false);
         $response->assertSee('id="loader-container"', false);
         $response->assertSee('id="progress-fill"', false);
@@ -168,13 +170,27 @@ class Phase05ProductDetailsRefinementTest extends TestCase
         $response->assertSee('images/shop_products/prod2-a.jpg', false);
         $response->assertSee('images/shop_products/prod2-b.jpg', false);
 
-        // Related products use semantic alt text (no legacy blog-img alt)
+        // Related products use semantic alt text, full-card click & Add to Cart button (no Show button)
         $response->assertSee('sq-pd-related-card', false);
+        $response->assertSee('sq-pd-related-add-btn', false);
+        $response->assertSee('onclick="event.stopPropagation(); addToCart(', false);
+        $response->assertDontSee('sq-pd-show-btn', false);
         $response->assertDontSee('alt="blog-img"', false);
 
         // Structured JSON-LD preserved
         $response->assertSee('application/ld+json', false);
         $response->assertSee('https://schema.org', false);
+    }
+
+    public function test_phase05_css_enforces_full_width_add_to_cart_stretched_card_and_viewer_guard(): void
+    {
+        $css = (string) file_get_contents(base_path('public/web_assets/css/phase05-product-details.css'));
+        $this->assertStringContainsString('.sq-pd-related-title-link::after', $css);
+        $this->assertStringContainsString('inset: 0;', $css);
+        $this->assertStringContainsString('.sq-pd-viewer-guard', $css);
+        $this->assertStringContainsString('.sq-pd-viewer-stage.is-interactive .sq-pd-viewer-guard', $css);
+        $this->assertStringContainsString('width: 100%;', $css);
+        $this->assertStringContainsString('.sq-pd-related-add-btn', $css);
     }
 
     #[DataProvider('locales')]
