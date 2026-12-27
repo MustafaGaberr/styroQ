@@ -104,13 +104,18 @@
                                         </li>
                                         
                                         @if (Auth::user())
-                                        <li class="dropdown menu-item dropdown-sub"><a href="javascript:void(0);" aria-haspopup="true">{{__('web.user_welcome', ['name' => explode(' ', trim(Auth::user()->name))[0]])}}</a>
+                                        <li class="dropdown menu-item dropdown-sub{{ request()->routeIs('web.account.*', 'web.shop.showorder') ? ' active' : '' }}"><a href="javascript:void(0);" aria-haspopup="true">{{__('web.user_welcome', ['name' => explode(' ', trim(Auth::user()->name))[0]])}}</a>
                                             <ul class="dropdown-menu">
-                                                {{-- <li>
-                                                    <a href="{{route('web.cart.index')}}" >
-                                                        <i class="fa-regular fa-cart-shopping"></i> {{__('web.cart')}}
+                                                <li class="{{ request()->routeIs('web.account.profile') ? 'active' : '' }}">
+                                                    <a href="{{ route('web.account.profile') }}">
+                                                        @include('web.partials.icon', ['name' => 'user']){{ __('web.my_account') }}
                                                     </a>
-                                                </li> --}}
+                                                </li>
+                                                <li class="{{ request()->routeIs('web.account.orders', 'web.shop.showorder') ? 'active' : '' }}">
+                                                    <a href="{{ route('web.account.orders') }}">
+                                                        @include('web.partials.icon', ['name' => 'orders']){{ __('web.my_orders') }}
+                                                    </a>
+                                                </li>
                                                 <li>
                                                     <a href="javascript:void(0);" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
                                                         @include('web.partials.icon', ['name' => 'logout']){{__('web.logout')}}

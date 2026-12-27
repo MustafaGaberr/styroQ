@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Web\{
+    AccountController,
     PublicController,
     SocialAuthController,
     AuthController
@@ -205,6 +206,10 @@ Route::group(['as' => 'web.', 'prefix' => LaravelLocalization::setLocale(), 'mid
         ->name('shop.showorder');
 
     Route::group(["middleware" => ["auth"]], function () {
+        Route::get('/account', [AccountController::class, 'profile'])->name('account.profile');
+        Route::put('/account/profile', [AccountController::class, 'updateProfile'])->name('account.profile.update');
+        Route::put('/account/password', [AccountController::class, 'updatePassword'])->name('account.password.update');
+        Route::get('/account/orders', [AccountController::class, 'orders'])->name('account.orders');
         Route::resource('cart', CartsController::class);
         Route::post('/cart_update', [CartsController::class, 'update'])->name('cart_update');
         Route::get('/checkout', [CartsController::class, 'checkout'])->name('checkout');
