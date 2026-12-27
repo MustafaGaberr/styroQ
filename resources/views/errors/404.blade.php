@@ -16,7 +16,7 @@
 @section('robots', 'noindex, nofollow')
 
 @section('css')
-<link rel="stylesheet" href="{{ asset('web_assets/css/phase10-final-qa.css?v=01') }}" />
+<link rel="stylesheet" href="{{ asset('web_assets/css/phase10-final-qa.css?v=02') }}" />
 @endsection
 
 @section('content')

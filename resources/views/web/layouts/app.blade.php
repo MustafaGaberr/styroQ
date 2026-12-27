@@ -382,7 +382,7 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
         }
     </style>
     @yield('css')
-    <link rel="stylesheet" href="{{ asset('web_assets/css/phase10-final-qa.css?v=01') }}" />
+    <link rel="stylesheet" href="{{ asset('web_assets/css/phase10-final-qa.css?v=02') }}" />
     @yield('structured_data')
     
     @if (__('web.lang')=='ar')

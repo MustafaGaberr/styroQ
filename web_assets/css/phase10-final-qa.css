@@ -242,29 +242,6 @@ html[dir="rtl"] .sq-article-back i.bi-arrow-left {
     inset-inline-end: 18px;
     transition: opacity 0.18s ease, transform 0.18s ease;
 }
-.sticky-icon a.whatsapp {
-    /* WCAG AA >= 5.1:1 contrast for white label text while preserving WhatsApp brand identity */
-    background-color: #17803a !important;
-    color: #ffffff !important;
-}
-.sticky-icon a.whatsapp:hover,
-.sticky-icon a.whatsapp:focus-visible {
-    background-color: #12662e !important;
-    color: #ffffff !important;
-}
-.sticky-icon a.gmail {
-    background-color: #ffffff !important;
-    color: #c5221f !important;
-    border-color: rgba(15, 23, 42, 0.16) !important;
-}
-.sticky-icon a.gmail .sticky-gmail-svg {
-    color: #c5221f !important;
-}
-.sticky-icon a.gmail:hover,
-.sticky-icon a.gmail:focus-visible {
-    background-color: #f8fafc !important;
-    color: #a50e0e !important;
-}
 body.zmm-open .sticky-icon,
 body.sq-input-focused .sticky-icon {
     opacity: 0 !important;
