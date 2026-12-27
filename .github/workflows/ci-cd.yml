@@ -8,7 +8,9 @@ on:
       - '**.md'
       - 'docs/**'
   pull_request:
-    branches: [main]
+    branches:
+      - main
+      - 'ui/phase-*'
   workflow_dispatch:
     inputs:
       mode:
@@ -221,7 +223,7 @@ jobs:
   deploy:
     name: ${{ needs.verify-and-package.outputs.deploy_mode == 'dry-run' && 'Deploy to FastComet (dry-run)' || 'Deploy to FastComet (production)' }}
     needs: verify-and-package
-    if: ${{ needs.verify-and-package.outputs.should_deploy == 'true' }}
+    if: ${{ github.event_name != 'pull_request' && needs.verify-and-package.outputs.should_deploy == 'true' }}
     concurrency:
       group: production-styroq-deploy
       cancel-in-progress: false
