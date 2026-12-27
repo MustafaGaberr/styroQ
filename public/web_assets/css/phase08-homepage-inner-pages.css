@@ -225,13 +225,44 @@ html[lang="ar"] .sq-contact-page .sq-contact-label {
 }
 
 .sq-home-page .service-box-style-2 .service-main-content {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
     background: rgba(14, 19, 25, 0.94);
     border-top: 2px solid #00acee;
-    padding: 16px 20px;
+    padding: 14px 18px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.sq-home-page .service-box-style-2:hover .service-main-content,
+.sq-home-page .service-box-style-2 .service-box-inner:hover .service-main-content,
+.sq-home-page .service-box-style-2:focus-within .service-main-content {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    transform: none !important;
+}
+
+.sq-home-page .service-box-style-2 .service-main-content > .service-title,
+.sq-home-page .service-box-style-2 .service-overlay-content .service-meta .service-title {
+    margin: 0 !important;
+    padding: 0;
+    line-height: 1.35;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.sq-home-page .service-box-style-2 .service-main-content > .service-link,
+.sq-home-page .service-box-style-2 .service-overlay-content .service-link {
+    position: static;
+    flex-shrink: 0;
 }
 
 .sq-home-page .service-box-style-2 .service-main-content .service-title a,
@@ -255,6 +286,7 @@ html[lang="ar"] .sq-contact-page .sq-contact-label {
 .sq-home-page .service-box-style-2 .service-link a.link {
     width: 38px;
     height: 38px;
+    line-height: 1;
     border-radius: 10px;
     background: #00acee;
     color: #ffffff !important;
@@ -273,8 +305,14 @@ html[lang="ar"] .sq-contact-page .sq-contact-label {
 }
 
 .sq-home-page .service-box-style-2 .service-overlay-content {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
     background: linear-gradient(180deg, rgba(14, 19, 25, 0.88) 0%, rgba(14, 19, 25, 0.96) 100%) !important;
-    padding: 24px 22px;
+    padding: 20px 18px;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
@@ -302,7 +340,7 @@ html[lang="ar"] .sq-contact-page .sq-contact-label {
 .sq-home-page .service-box-style-2:focus-within .service-overlay-content {
     opacity: 1;
     visibility: visible;
-    transform: translateY(0);
+    transform: scale3d(1, 1, 1);
 }
 
 /* About Us Section */
