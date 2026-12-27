@@ -3,7 +3,7 @@
 @section('title', config('app.name').' | '.__('web.home_page'))
 
 @section('css')
-<link rel="stylesheet" href="{{ asset('web_assets/css/phase08-homepage-inner-pages.css?v=03') }}" />
+<link rel="stylesheet" href="{{ asset('web_assets/css/phase08-homepage-inner-pages.css?v=04') }}" />
 @if(__('web.dir') == 'rtl')
 <style>
     .ar-x-large{
@@ -98,7 +98,7 @@
                                 <div class="about-wrap-details">
                                     <div class="text-center">
                                         <div class="about-img sq-about-media">
-                                            <img src="{{asset('storages/images/site/'.$data['about_us_image'])}}" title="{{$data['about_us_title']}}" width="480" height="540" alt="{{$data['about_us_title']}}">
+                                            <img src="{{asset('storages/images/site/'.$data['about_us_image'])}}" title="{{$data['about_us_title']}}" width="460" height="460" alt="{{$data['about_us_title']}}">
                                         </div>
                                     </div>
                                 </div>
@@ -140,9 +140,11 @@
                     <div class="col-md-12">
                         <div class="owl-carousel blog-main-wrapper blog-style-1" data-loop="0" data-nav="0" data-dots="1" data-autoplay="0" data-autoplaypause="1" data-autoplaytime="5000" data-smartspeed="1000" data-margin="24" data-items="3" data-items-tab="2" data-items-mob="1">
                             @for ($v = 1; $v <= 4; $v++)
+                            @php($videoId = trim((string) ($data['video'.$v.'_link'] ?? '')))
                             <div class="item">
-                                <div class="sq-video-card">
-                                    <iframe src="https://www.youtube.com/embed/{{$data['video'.$v.'_link']}}" title="{{ __('web.video_title') }} {{ $v }}" frameborder="0" allowfullscreen loading="lazy"></iframe>
+                                <div class="sq-video-card" data-video-id="{{ $videoId }}">
+                                    <iframe src="https://www.youtube.com/embed/{{ $videoId }}" title="{{ __('web.video_title') }} {{ $v }}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+                                    <div class="sq-video-drag-layer" aria-hidden="true"></div>
                                 </div>
                             </div>
                             @endfor
@@ -157,6 +159,7 @@
         <section id="get-quote-section" class="get-quote-section bg-theme relative o-visible index-1">
             <div class="container">
                 <div class="pe-2 pe-lg-0 ps-lg-0 ps-2">
+                    @if (!empty($data['logos']))
                     <div class="row sq-logos-row index-1 relative">
                         <div class="col-md-12 text-center">
                             <div class="owl-carousel-wrap">
@@ -172,6 +175,7 @@
                             </div>
                         </div>
                     </div>
+                    @endif
                     <div class="move-top page-scroll">
                         <a href="#page" aria-label="{{ __('web.home') }}">
                             <i class="bi bi-arrow-up" aria-hidden="true"></i>
@@ -183,4 +187,53 @@
         <!-- Partner Logos Strip End -->
     </div>
 </div>
+@endsection
+
+@section('js')
+<script>
+    (function () {
+        var dragState = null;
+
+        document.addEventListener('pointerdown', function (e) {
+            var layer = e.target.closest ? e.target.closest('.sq-video-drag-layer') : null;
+            if (!layer) {
+                dragState = null;
+                return;
+            }
+            dragState = {
+                layer: layer,
+                x: e.clientX,
+                y: e.clientY
+            };
+        });
+
+        document.addEventListener('pointerup', function (e) {
+            if (!dragState) {
+                return;
+            }
+            var dx = Math.abs(e.clientX - dragState.x);
+            var dy = Math.abs(e.clientY - dragState.y);
+            var layer = dragState.layer;
+            dragState = null;
+
+            // Only unlock inline YouTube playback on a clean click (not a mouse drag)
+            if (dx <= 6 && dy <= 6) {
+                var card = layer.closest('.sq-video-card');
+                if (!card) {
+                    return;
+                }
+                card.classList.add('is-playing');
+                var iframe = card.querySelector('iframe');
+                var videoId = (card.getAttribute('data-video-id') || '').trim();
+                if (iframe && videoId) {
+                    var currentSrc = iframe.getAttribute('src') || '';
+                    if (currentSrc.indexOf('autoplay=1') === -1) {
+                        var sep = currentSrc.indexOf('?') === -1 ? '?' : '&';
+                        iframe.setAttribute('src', currentSrc + sep + 'autoplay=1&rel=0');
+                    }
+                }
+            }
+        });
+    })();
+</script>
 @endsection

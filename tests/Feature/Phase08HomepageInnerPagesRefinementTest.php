@@ -76,7 +76,7 @@ class Phase08HomepageInnerPagesRefinementTest extends TestCase
         ];
         foreach ($views as $view) {
             $content = (string) file_get_contents(resource_path($view));
-            $this->assertStringContainsString('phase08-homepage-inner-pages.css?v=03', $content, $view.' must load phase08 stylesheet.');
+            $this->assertStringContainsString('phase08-homepage-inner-pages.css?v=04', $content, $view.' must load phase08 stylesheet.');
         }
 
         $css = (string) file_get_contents($publicPath);
@@ -354,7 +354,7 @@ class Phase08HomepageInnerPagesRefinementTest extends TestCase
             'address2' => 'Shuwaikh Branch',
             'copyright' => 'Copyright © 2026 AL-Qatami Insulation Factory. All rights reserved.',
             'whatsapp' => '9651878976',
-            'logos' => [],
+            'logos' => ['images/logos/partner-1.png', 'images/logos/partner-2.png'],
         ];
         View::share('data', $sharedData);
         View::share('categories', \App\Models\ProductCategory::all());

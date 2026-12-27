@@ -9,7 +9,7 @@
 @section('meta_description', $category->meta_description ?? 'Articles in ' . $catHeading)
 
 @section('css')
-<link rel="stylesheet" href="{{ asset('web_assets/css/phase08-homepage-inner-pages.css?v=03') }}" />
+<link rel="stylesheet" href="{{ asset('web_assets/css/phase08-homepage-inner-pages.css?v=04') }}" />
 @endsection
 
 @section('content')
