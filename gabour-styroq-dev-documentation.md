@@ -182,7 +182,7 @@ Retain current brand palette, recognizable navigation/content and business logic
 | 7 | Checkout | Form fields, order summary, states and validation; preserve secure payment flow | Planned |
 | 8 | Customer account | Profile, order history, receipt access and display | Planned |
 | 9 | Homepage | Hero/slider, sections, images, reduce layout shift, accessible carousel and video labels | Planned |
-| 10 | Internal pages | Unified dynamic page headers, localized links/text, headings/metadata, product copy/specs (confirm with owner), resources and current certificate versions, blog/contacts | Planned |
+| 10 | Internal pages | Unified dynamic page headers, localized links/text, headings/metadata, product copy/specs (confirm with owner), resources and current certificate versions, blog/contacts; **Contact Us:** make all four existing contact cards equal in height across desktop and tablet, preserving their content, images and icons | Planned |
 | 11 | Performance / SEO | Address audit findings in §3, SEO titles and crawlability, sitemap/canonical/hreflang checks, optimized assets/caching, cross-device benchmark and accessibility | Planned |
 
 Additional historical observations from 1–2 November: inconsistent AR/EN product links, product dimension differences (ECO Boards), content typos (Roof Panels, Flashing labels), generic image alt text, article heading hierarchy, language mismatch in article title/breadcrumbs, outdated copyright 2024, and possible older certificate file. Re-test each before claiming it persists; verify content/specification changes with authorized business owner. Review Google indexing/metadata and real usage separately. Reported duplicate contact content and lingering Loading text require visual confirmation.
@@ -503,3 +503,29 @@ Additional historical observations from 1–2 November: inconsistent AR/EN produ
   - Review and approve Phase 03 visually alongside stacked Phase 02 PR #3.
   - Note: existing backend error string `'Your email Or Password is wrong.'` in `AuthController.php` was intentionally kept unchanged under the strict visual-only freeze (`unicode-bidi: plaintext` fixes display punctuation in RTL without touching backend strings).
   - Do **not** merge any PR, deploy to production, poll GitHub Actions, or start Phase 04 without explicit owner approval.
+
+### 27 December 2026 — Isolated Local Preview Environment Restoration & Phase 10 Backlog Update
+
+- **Date/time and reporting day:** `2026-12-27 11:27 GMT+2` (Reporting day: **27 December 2026**).
+- **Phase / issue IDs:** Pre-Phase 04 local preview environment fix (applied to Phase 02 port `8092` and Phase 03 port `8093`, reusable for future phases) + **Phase 10 — Contact Us** visual backlog entry.
+- **Before / root cause:**
+  - The minimal auth-focused local preview SQLite database only contained 5 tables (`site_data`, `product_categories`, `users`, `shop_products`, `shop_carts`) with incomplete columns and omitted `shop_categories`, `products`, `product_images`, `sections`, `categories`, `resources`, `posts`, `post_categories`, `tags`, `post_tag`, `shop_product_images`, `shop_countries`, `shop_shipping_methods`, `shop_orders`, and `shop_order_details`.
+  - Visiting Shop (`/en/shop`, `/ar/shop`), Cart (`/en/cart`), Products/Categories, Resources (`/en/resources`), or Blogs (`/en/blogs`) locally returned HTTP 500 (`SQLSTATE[HY000]: no such table: shop_categories` and missing related tables/keys such as `resources_title`).
+- **Reusable isolated outside-repo preview toolkit (`C:\Users\Musta\.gemini\antigravity\styroq-local-preview\`):**
+  - `build_preview_db.php`: Builds a fresh SQLite DB with **22 production-compatible tables** matching `styroqco_db.sql` plus active 2026 `shop_orders` migrations (`payment_*`, `mf_*`, `fulfillment_status`, `archived_at`), populated strictly with **synthetic EN/AR records** (3 industrial product categories, 6 products + sections/images, 3 resource categories + 4 synthetic PDFs, 2 post categories + 3 tags + 3 published EN/AR articles, 3 shop categories + 6 shop products linked to real local `.glb` models, 6 countries, 3 shipping methods, 30 `site_data` keys including exact EN/AR copyright, demo customer `buyer@example.test` / `Password123!` with initial cart qty `3`).
+  - `preview_router.php`: Reads `PREVIEW_PUBLIC_DIR` from the process environment to serve any phase worktree cleanly, mapping `/storages/images/site/*`, `/storages/images/{shop,products,product_categories,posts}/*` to existing local images, `/storages/resources/*.pdf` to minimal inline synthetic PDFs, and `/public/models/*.glb` to real local GLB models without touching repository storage.
+  - `start-preview.ps1`: Reusable launcher (`-Phase`, `-WorktreePath`, `-Port`, `[-RebuildDb]`) using process-only environment variables (`DB_CONNECTION=sqlite`) and completely separate per-phase DB files:
+    - **Phase 02 (`8092`):** `C:\Users\Musta\.gemini\antigravity\styroq-local-preview\databases\preview-phase02.sqlite`
+    - **Phase 03 (`8093`):** `C:\Users\Musta\.gemini\antigravity\styroq-local-preview\databases\preview-phase03.sqlite`
+    - Future phases (Phase 04+) simply pass `-Phase phase04 -WorktreePath <path> -Port 8094`.
+- **Verification results (zero real payments executed):**
+  - **Phase 02 (`http://127.0.0.1:8092`):** `41/41` guest routes & assets HTTP 200 in EN/AR (Home, Shop, filter/search, single product + `.glb`, fallback images, synthetic `.pdf`, Products & all 3 product categories, Resources, Blogs/Post/Category/Tag, Contact Us, all 4 Auth pages) with zero `SQLSTATE`/Laravel errors. Authenticated `GET /en/cart`, `GET /ar/cart`, `GET /en/checkout`, `GET /ar/checkout` all HTTP 200. Functional cart test: **ADD** (`3 → 4`), **UPDATE** (`4 → 6`, `subtotal=21.75`, `total=21.425`), **REMOVE** (`6 → 4`).
+  - **Phase 03 (`http://127.0.0.1:8093`):** `41/41` guest routes & assets HTTP 200 in EN/AR. Started at **initial cart count `3`** (confirming strict DB isolation from Phase 02 mutations). Authenticated `GET /cart` & `GET /checkout` (EN/AR) HTTP 200. Functional cart test: **ADD** (`3 → 4`), **UPDATE** (`4 → 6`, `subtotal=21.75`, `total=21.425`), **REMOVE** (`6 → 4`).
+  - Both `preview-phase02.sqlite` and `preview-phase03.sqlite` were reset to the clean initial seed state (`cart qty = 3`) after testing.
+- **Production safety & isolation check:**
+  - Zero `.env`, `.sqlite`, synthetic fixtures, or preview scripts exist inside `styroQ-cicd` or `styroQ-phase-03-authentication`.
+  - Zero modifications to `app/`, `config/database.php`, `routes/`, `database/migrations/`, archived legacy migrations, Blade views, frontend code, `scripts/deploy/build-release-payload.sh`, or `main`.
+  - Production continues using its existing MySQL database and dynamic bindings with **no manual cleanup required** before deploying.
+- **Additional visual backlog item recorded:**
+  - **Phase 10 — Contact Us:** Make all four existing contact cards equal in height across desktop and tablet, preserving their content, images, and icons.
+- **Status:** Local preview environment restored & verified on ports `8092` and `8093` — **Phase 04 has NOT been started.** No merge or deployment performed.
