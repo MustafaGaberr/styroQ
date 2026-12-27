@@ -79,8 +79,8 @@ class SiteDataTableSeeder extends Seeder
             [
                 'key' => 'copyright',
                 'title' => 'copyright',
-                'value_en' => 'Copyrights © 2024 AL-Qatami. Reserved by AL-Qatami Construction Co. for Tbridi Rooms',
-                'value_ar' => 'Copyrights © 2024 AL-Qatami. Reserved by مصنع القطامي لغرف التبريد',
+                'value_en' => 'Copyright © 2026 AL-Qatami Insulation Factory. All rights reserved.',
+                'value_ar' => 'جميع الحقوق محفوظة © 2026 لمصنع القطامي للمواد العازلة.',
             ],
         ]);
     }

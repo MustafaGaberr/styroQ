@@ -2,11 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Models\SiteData;
+use App\Repository\SiteDataRepository;
 use Carbon\Carbon;
+use Database\Seeders\SiteDataTableSeeder;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Bootstrap\LoadConfiguration;
 use Illuminate\Foundation\Bootstrap\SetRequestForConsole;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\View;
 use Monolog\Handler\NullHandler;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -108,35 +112,91 @@ class Phase01GlobalUiFixesTest extends TestCase
     public function test_footer_year_is_dynamic_including_2027(): void
     {
         $this->prepareGuest('en');
+        DB::statement('CREATE TABLE site_data (id INTEGER PRIMARY KEY AUTOINCREMENT, key TEXT, title TEXT, value_en TEXT, value_ar TEXT, type TEXT DEFAULT "text")');
+        (new SiteDataTableSeeder())->run();
+
+        $enSeeded = SiteData::where('key', 'copyright')->firstOrFail();
+        $this->assertSame('Copyright © 2026 AL-Qatami Insulation Factory. All rights reserved.', $enSeeded->value);
+
         View::share('data', array_merge(View::shared('data'), [
-            'copyright' => 'Copyrights © 2024 AL-Qatami. Reserved by AL-Qatami Insulation Factory',
+            'copyright' => $enSeeded->value,
         ]));
 
-        Carbon::setTestNow('2026-12-26 12:00:00');
+        Carbon::setTestNow('2026-12-27 12:00:00');
         $this->get('/en/login')
-            ->assertSee('Copyrights © 2026 AL-Qatami. Reserved by AL-Qatami Insulation Factory', false)
+            ->assertSee('Copyright © 2026 AL-Qatami Insulation Factory. All rights reserved.', false)
             ->assertDontSee('2024');
 
         Carbon::setTestNow('2027-01-01 00:00:01');
+        $this->get('/en/login')
+            ->assertSee('Copyright © 2027 AL-Qatami Insulation Factory. All rights reserved.', false)
+            ->assertDontSee('2026')
+            ->assertDontSee('2024');
+
+        // Legacy database text still replaces its year dynamically
+        View::share('data', array_merge(View::shared('data'), [
+            'copyright' => 'Copyrights © 2024 AL-Qatami. Reserved by AL-Qatami Insulation Factory',
+        ]));
         $this->get('/en/login')
             ->assertSee('Copyrights © 2027 AL-Qatami. Reserved by AL-Qatami Insulation Factory', false)
             ->assertDontSee('2024');
 
-        $this->locale = 'ar';
-        $this->prepareGuest('ar');
-        View::share('data', array_merge(View::shared('data'), [
-            'copyright' => 'Copyrights © 2024 AL-Qatami. Reserved by مصنع القطامي لغرف التبريد',
-        ]));
-        Carbon::setTestNow('2027-01-01 00:00:01');
-        $this->get('/ar/login')
-            ->assertSee('Copyrights © 2027 AL-Qatami. Reserved by مصنع القطامي لغرف التبريد', false)
-            ->assertDontSee('2024');
-
+        // Empty fallback in EN matches exact copyright copy
         View::share('data', array_merge(View::shared('data'), [
             'copyright' => '',
         ]));
+        Carbon::setTestNow('2026-12-27 12:00:00');
+        $this->get('/en/login')
+            ->assertSee('Copyright © 2026 AL-Qatami Insulation Factory. All rights reserved.', false);
+        Carbon::setTestNow('2027-01-01 00:00:01');
+        $this->get('/en/login')
+            ->assertSee('Copyright © 2027 AL-Qatami Insulation Factory. All rights reserved.', false);
+
+        // Arabic database-driven SiteData and repository update path
+        $this->locale = 'ar';
+        $this->prepareGuest('ar');
+        DB::statement('CREATE TABLE site_data (id INTEGER PRIMARY KEY AUTOINCREMENT, key TEXT, title TEXT, value_en TEXT, value_ar TEXT, type TEXT DEFAULT "text")');
+        (new SiteDataTableSeeder())->run();
+
+        $arSeeded = SiteData::where('key', 'copyright')->firstOrFail();
+        $this->assertSame('جميع الحقوق محفوظة © 2026 لمصنع القطامي للمواد العازلة.', $arSeeded->value);
+
+        // Verify SiteDataRepository::update() preserves localized copyright updates
+        $repo = new SiteDataRepository(new SiteData());
+        $updateRequest = Request::create('/api/site_data/'.$arSeeded->id, 'PUT', [
+            'title' => 'copyright',
+            'value_en' => 'Copyright © 2026 AL-Qatami Insulation Factory. All rights reserved.',
+            'value_ar' => 'جميع الحقوق محفوظة © 2026 لمصنع القطامي للمواد العازلة.',
+        ]);
+        $this->assertTrue($repo->update($updateRequest, $arSeeded));
+        $arUpdated = SiteData::where('key', 'copyright')->firstOrFail();
+
+        View::share('data', array_merge(View::shared('data'), [
+            'copyright' => $arUpdated->value,
+        ]));
+
+        Carbon::setTestNow('2026-12-27 12:00:00');
         $this->get('/ar/login')
-            ->assertSee(__('web.copyright', ['year' => 2027]), false);
+            ->assertSee('جميع الحقوق محفوظة © 2026 لمصنع القطامي للمواد العازلة.', false)
+            ->assertDontSee('2024');
+
+        Carbon::setTestNow('2027-01-01 00:00:01');
+        $this->get('/ar/login')
+            ->assertSee('جميع الحقوق محفوظة © 2027 لمصنع القطامي للمواد العازلة.', false)
+            ->assertDontSee('2026')
+            ->assertDontSee('2024');
+
+        // Empty fallback in AR matches exact copyright copy
+        View::share('data', array_merge(View::shared('data'), [
+            'copyright' => '',
+        ]));
+        Carbon::setTestNow('2026-12-27 12:00:00');
+        $this->get('/ar/login')
+            ->assertSee('جميع الحقوق محفوظة © 2026 لمصنع القطامي للمواد العازلة.', false);
+        Carbon::setTestNow('2027-01-01 00:00:01');
+        $this->get('/ar/login')
+            ->assertSee('جميع الحقوق محفوظة © 2027 لمصنع القطامي للمواد العازلة.', false);
+
         Carbon::setTestNow();
     }
 

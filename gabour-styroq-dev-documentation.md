@@ -163,6 +163,7 @@ Laravel stayed at 13.46.0 on this patch. Do not infer production versions from a
 | 26 Dec | CI/CD workflows, restricted SSH management, allowlisted payload, backups/rollback and health checks | `747979f` | Configured; no automatic deploy |
 | 26 Dec | Targeted dependency patch, audit and build; successful CI and deployment dry-run | `40671ef`; CI + dry-run links below | CI passed; production dry-run only; no live deployment at report cutoff |
 | 27 Dec reporting allocation | UI Phase 1 merged, CI passed, dry-run passed, deployed to production via GitHub Actions, and verified live on `https://styroq.com` (EN/AR) | `d726450` (on `main`); CI `52031559772`, dry-run `52031889364`, deploy `52032116382` (all `success`); 239 tests / 2,069 assertions; 49/49 live HTML/HTTP checks verified | **Deployed; production verified** |
+| 27 Dec reporting allocation | Consolidated CI/CD workflow (`.github/workflows/ci-cd.yml`) replacing `ci.yml` + `deploy-production.yml`; localized copyright content updated in `SiteDataTableSeeder.php` and `lang/ar/web.php` | `Symfony\Component\Yaml\Yaml::parseFile` OK; PHPUnit 238/239 w/o `.env` + `ExampleTest` & `Phase01GlobalUiFixesTest` OK (13 tests, 171 assertions) with synthetic `APP_KEY` | Committed & pushed to `main` — `StyroQ CI/CD` workflow triggered |
 
 **26 Dec closing checkpoint:** [CI run 52002292796](https://github.com/MustafaGaberr/styroQ/actions/runs/52002292796) successful; 227 tests, 1,912 assertions, Composer and npm production audit clean, Vite build passed. [Production dry-run 52004220827](https://github.com/MustafaGaberr/styroQ/actions/runs/52004220827) successful (4m 3s), reported zero live web-root writes. Do not mark actual deploy complete without a later successful run and production health checks. [CI workflow](https://github.com/MustafaGaberr/styroQ/actions/workflows/ci.yml) · [Deployment workflow](https://github.com/MustafaGaberr/styroQ/actions/workflows/deploy-production.yml).
 
@@ -355,3 +356,38 @@ Additional historical observations from 1–2 November: inconsistent AR/EN produ
   - Do **not** start Phase 02 until explicitly requested by the owner.
   - Existing production Lighthouse/PSI baseline remains untouched until a post-UI controlled benchmark is run.
   - Note: `deploy-production.yml` remains manual-dispatch only (auto-deploy on push disabled by design). Docs-only follow-up commit will not trigger a re-deploy.
+
+### 27 December 2026 — CI/CD Pipeline Consolidation & Localized Copyright Data Update
+
+- **Date/time and reporting day:** `2026-12-27 02:55 GMT+2` (Reporting day: **27 December 2026**).
+- **Phase / issue IDs:** Post-Phase 01 CI/CD simplification & localized copyright wording alignment (Phase 02 **not** started).
+- **Precondition confirmed:** First production deployment of Phase 01 (`d726450`) confirmed complete and live on `https://styroq.com` (runs `52031559772`, `52031889364`, `52032116382` recorded in `a758d35`; HTTP 200 confirmed on `/en`, `/ar`, `/en/shop`, `/en/login`, `/ar/login`).
+- **Changes / files:**
+  1. **Consolidated CI/CD workflow:** Created `.github/workflows/ci-cd.yml` (`StyroQ CI/CD`) and removed the retired `.github/workflows/ci.yml` and `.github/workflows/deploy-production.yml`.
+     - **On `push` to `main`:** Runs PHPUnit, Composer/npm security audits, Vite build (with dual `public/build/` + `build/` check), and allowlisted release packaging **once** in `verify-and-package`, then automatically deploys the exact verified `styroq-release-payload` artifact to FastComet via `deploy` (`needs: verify-and-package`). No separate dry-run or confirmation phrase is required for normal pushes.
+     - **On `pull_request` to `main`:** Runs verification, audits, and build only (packaging and deployment skipped).
+     - **Docs-only exclusion:** `push.paths-ignore` excludes `gabour-styroq-dev-documentation.md`, `**.md`, and `docs/**` so documentation-only commits do not trigger production redeployment.
+     - **Manual maintenance modes (`workflow_dispatch`):** Retains `dry-run` (default, zero writes in `public_html`), `deploy` (requires `confirm_production=DEPLOY-STYROQ-PRODUCTION`), and `verify-only` within the same workflow.
+     - **Preserved safeguards:** `production-styroq-deploy` concurrency (`cancel-in-progress: false`), `production` environment (`https://styroq.com`), `origin/main` ancestry check, dedicated SSH key and strict `known_hosts` verification, scoped backup outside `public_html`, automatic rollback on failed deploy or health check, post-deployment HTTPS health checks, deployed SHA recording, cleanup (`if: always()`), and untouched `scripts/deploy/*.sh`.
+  2. **Localized footer copyright data (without hardcoding in Blade):**
+     - `database/seeders/SiteDataTableSeeder.php`: Updated `copyright` seed values to:
+       - EN: `Copyright © 2026 AL-Qatami Insulation Factory. All rights reserved.`
+       - AR: `جميع الحقوق محفوظة © 2026 لمصنع القطامي للمواد العازلة.`
+     - `lang/ar/web.php`: Updated empty-value fallback translation to `جميع الحقوق محفوظة © :year لمصنع القطامي للمواد العازلة.` (`lang/en/web.php` already matched the requested English wording).
+     - `resources/views/web/layouts/footer.blade.php` left untouched — continues reading database-driven `$data['copyright']` and automatically replacing any `20xx` year with `now()->year`.
+  3. **Tests & docs:** Updated `tests/Feature/Phase01GlobalUiFixesTest.php` (covering `SiteDataTableSeeder`, `SiteData::getValueAttribute()`, `SiteDataRepository::update()`, EN/AR rendering for `2026` and `2027`, legacy `2024` dynamic year replacement, and empty fallbacks) and `docs/ci-cd-production-deployment.md`.
+- **Preserved untouched:** All backend logic, routes, config, migrations, category retrieval, images, banners, product records, authentication, payment flows, `app/`, `routes/`, `config/`, `resources/views/`, and `scripts/deploy/`.
+- **Test, audit & validation evidence (PHP 8.4.28):**
+  - `php -l` passed with zero syntax errors on `SiteDataTableSeeder.php`, `lang/ar/web.php`, and `Phase01GlobalUiFixesTest.php`.
+  - `.github/workflows/ci-cd.yml` parsed cleanly via `Symfony\Component\Yaml\Yaml::parseFile` (`jobs: verify-and-package, deploy`, `needs: verify-and-package`, `concurrency: production-styroq-deploy`, `cancel-in-progress: false`, `paths-ignore` verified).
+  - Full PHPUnit suite (without local `.env`): 239 tests, 2,079 assertions, 1 error (`ExampleTest` `MissingAppKeyException` due to absent local `.env`).
+  - Targeted re-run with synthetic `APP_KEY` (`ExampleTest` + `Phase01GlobalUiFixesTest`): **`OK (13 tests, 171 assertions)`**.
+  - UTF-8 / no-BOM verified on all modified files.
+- **Production data follow-up required (one-time):** Because CI/CD intentionally never runs migrations or seeders on production, the live MySQL `site_data` row (`key = 'copyright'`) still shows the old wording (`Copyrights © 2026 AL-Qatami. Reserved by ...`) and requires a one-time update through **Admin Dashboard → Settings → `copyright`** using the exact EN/AR strings above. After that update, `footer.blade.php` will automatically roll the year forward each year.
+- **Commit / PR:** Committed and pushed directly to `main` (triggers `StyroQ CI/CD`).
+- **Production release / deployment run / health checks:** `StyroQ CI/CD` triggered on push to `main` — awaiting completion (do not mark deployed until workflow finishes and health checks pass).
+- **Status:** `Committed & pushed to main — StyroQ CI/CD workflow triggered`.
+- **Remaining risks / next steps:**
+  - Confirm `StyroQ CI/CD` run succeeds and health checks pass.
+  - Perform the one-time live `site_data` (`copyright`) update via **Admin Dashboard → Settings → `copyright`**.
+  - **Phase 02 has NOT been started.**

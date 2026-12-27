@@ -1,39 +1,38 @@
-name: Deploy Production (Manual)
+name: StyroQ CI/CD
 
-# Automatic deployment on push to main is intentionally disabled until manual
-# dry-run and live deployment verification are completed and approved.
-# To enable later, add:
-#   push:
-#     branches: [main]
-# and keep the production environment protection rules active.
 on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'gabour-styroq-dev-documentation.md'
+      - '**.md'
+      - 'docs/**'
+  pull_request:
+    branches: [main]
   workflow_dispatch:
     inputs:
       mode:
-        description: "Deployment mode ('dry-run' previews rsync changes with zero server writes)"
+        description: "Execution mode ('deploy' pushes live, 'dry-run' previews rsync with zero writes, 'verify-only' skips packaging and deploy)"
         required: true
         type: choice
         default: dry-run
         options:
           - dry-run
           - deploy
+          - verify-only
       git_ref:
-        description: "Git ref on origin/main to deploy (defaults to main)"
+        description: "Git ref on origin/main to run (defaults to main)"
         required: false
         type: string
         default: main
       confirm_production:
-        description: "Type DEPLOY-STYROQ-PRODUCTION to authorize a live deploy (leave empty for dry-run)"
+        description: "Type DEPLOY-STYROQ-PRODUCTION to authorize a manual live deploy (only required for manual mode='deploy')"
         required: false
         type: string
         default: ""
 
 permissions:
   contents: read
-
-concurrency:
-  group: production-styroq-deploy
-  cancel-in-progress: false
 
 env:
   VITE_APP_NAME: STYROQ
@@ -48,41 +47,71 @@ jobs:
     name: Verify, Audit, Build & Package
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    concurrency:
+      group: styroq-verify-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     outputs:
       commit_sha: ${{ steps.meta.outputs.commit_sha }}
       release_id: ${{ steps.meta.outputs.release_id }}
+      deploy_mode: ${{ steps.meta.outputs.deploy_mode }}
+      should_deploy: ${{ steps.meta.outputs.should_deploy }}
 
     steps:
-      - name: Validate live deployment confirmation phrase
-        if: ${{ inputs.mode == 'deploy' }}
+      - name: Validate manual live deployment confirmation phrase
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'deploy' }}
         env:
           CONFIRM_PRODUCTION: ${{ inputs.confirm_production }}
         run: |
           if [ "$CONFIRM_PRODUCTION" != "DEPLOY-STYROQ-PRODUCTION" ]; then
-            echo "ERROR: Live deployment requires confirm_production='DEPLOY-STYROQ-PRODUCTION'." >&2
+            echo "ERROR: Manual live deployment requires confirm_production='DEPLOY-STYROQ-PRODUCTION'." >&2
             exit 1
           fi
 
-      - name: Checkout requested ref with origin/main history
+      - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.git_ref || 'main' }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && (inputs.git_ref || 'main') || '' }}
           fetch-depth: 0
 
-      - name: Enforce origin/main as single source of truth
+      - name: Determine mode and resolve release metadata
         id: meta
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          MANUAL_MODE: ${{ inputs.mode }}
         run: |
-          git fetch --no-tags origin main
-          COMMIT_SHA="$(git rev-parse HEAD)"
-          if ! git merge-base --is-ancestor "$COMMIT_SHA" origin/main; then
-            echo "ERROR: Commit $COMMIT_SHA is not reachable from origin/main." >&2
-            exit 1
+          DEPLOY_MODE="none"
+          SHOULD_DEPLOY="false"
+          SHOULD_PACKAGE="false"
+
+          if [ "$EVENT_NAME" = "push" ]; then
+            DEPLOY_MODE="deploy"
+            SHOULD_DEPLOY="true"
+            SHOULD_PACKAGE="true"
+          elif [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            if [ "$MANUAL_MODE" = "dry-run" ] || [ "$MANUAL_MODE" = "deploy" ]; then
+              DEPLOY_MODE="$MANUAL_MODE"
+              SHOULD_DEPLOY="true"
+              SHOULD_PACKAGE="true"
+            fi
           fi
+
+          COMMIT_SHA="$(git rev-parse HEAD)"
+          if [ "$SHOULD_DEPLOY" = "true" ]; then
+            git fetch --no-tags origin main
+            if ! git merge-base --is-ancestor "$COMMIT_SHA" origin/main; then
+              echo "ERROR: Commit $COMMIT_SHA is not reachable from origin/main." >&2
+              exit 1
+            fi
+          fi
+
           SHORT_SHA="${COMMIT_SHA:0:7}"
           RELEASE_ID="$(date -u '+%Y%m%dT%H%M%SZ')-${SHORT_SHA}"
           echo "commit_sha=$COMMIT_SHA" >> "$GITHUB_OUTPUT"
           echo "release_id=$RELEASE_ID" >> "$GITHUB_OUTPUT"
-          echo "Target release: $RELEASE_ID ($COMMIT_SHA)"
+          echo "deploy_mode=$DEPLOY_MODE" >> "$GITHUB_OUTPUT"
+          echo "should_deploy=$SHOULD_DEPLOY" >> "$GITHUB_OUTPUT"
+          echo "should_package=$SHOULD_PACKAGE" >> "$GITHUB_OUTPUT"
+          echo "Event: $EVENT_NAME | Mode: $DEPLOY_MODE | Deploy: $SHOULD_DEPLOY | Release: $RELEASE_ID ($COMMIT_SHA)"
 
       - name: Setup PHP 8.4
         uses: shivammathur/setup-php@v2
@@ -120,6 +149,8 @@ jobs:
           rm -rf build
           mkdir -p build
           cp -a public/build/. build/
+          test -f public/build/manifest.json
+          test -f build/manifest.json
           cmp -s public/build/manifest.json build/manifest.json
 
       - name: Prepare isolated synthetic test environment
@@ -158,6 +189,7 @@ jobs:
         run: php -d memory_limit=512M ./vendor/bin/phpunit
 
       - name: Remove synthetic test .env and reinstall production Composer dependencies
+        if: ${{ steps.meta.outputs.should_package == 'true' }}
         run: |
           rm -f .env
           rm -rf vendor
@@ -165,6 +197,7 @@ jobs:
           test "$(tr -d '[:space:]' < vendor/myfatoorah/library/.mf-env)" = "development"
 
       - name: Assemble allowlisted release payload
+        if: ${{ steps.meta.outputs.should_package == 'true' }}
         run: |
           bash scripts/deploy/build-release-payload.sh \
             --source . \
@@ -173,6 +206,7 @@ jobs:
             --sha "${{ steps.meta.outputs.commit_sha }}"
 
       - name: Upload release payload artifact
+        if: ${{ steps.meta.outputs.should_package == 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: styroq-release-payload
@@ -185,8 +219,12 @@ jobs:
           if-no-files-found: error
 
   deploy:
-    name: Deploy to FastComet (${{ inputs.mode }})
+    name: ${{ needs.verify-and-package.outputs.deploy_mode == 'dry-run' && 'Deploy to FastComet (dry-run)' || 'Deploy to FastComet (production)' }}
     needs: verify-and-package
+    if: ${{ needs.verify-and-package.outputs.should_deploy == 'true' }}
+    concurrency:
+      group: production-styroq-deploy
+      cancel-in-progress: false
     environment:
       name: production
       url: https://styroq.com
@@ -194,7 +232,7 @@ jobs:
     timeout-minutes: 20
 
     env:
-      DEPLOY_MODE: ${{ inputs.mode }}
+      DEPLOY_MODE: ${{ needs.verify-and-package.outputs.deploy_mode }}
       COMMIT_SHA: ${{ needs.verify-and-package.outputs.commit_sha }}
       RELEASE_ID: ${{ needs.verify-and-package.outputs.release_id }}
       APP_PATH: ${{ vars.FASTCOMET_APP_PATH || '/home/styroqco/public_html' }}
@@ -258,7 +296,7 @@ jobs:
           ssh $SSH_OPTS "${SSH_USER}@${SSH_HOST}" "mkdir -p '${REMOTE_INCOMING}' && chmod 700 '${DEPLOY_BASE}' '${DEPLOY_BASE}/incoming' '${REMOTE_INCOMING}'"
           scp $SCP_OPTS artifact/release-payload.tar.gz artifact/release-payload.tar.gz.sha256 "${SSH_USER}@${SSH_HOST}:${REMOTE_INCOMING}/"
 
-      - name: Execute remote deployment script (${{ inputs.mode }})
+      - name: Execute remote deployment script (${{ needs.verify-and-package.outputs.deploy_mode }})
         id: remote_deploy
         env:
           SSH_HOST: ${{ secrets.FASTCOMET_SSH_HOST }}
@@ -289,12 +327,12 @@ jobs:
           exit "$DEPLOY_RC"
 
       - name: Run post-deployment health checks
-        if: ${{ inputs.mode == 'deploy' }}
+        if: ${{ needs.verify-and-package.outputs.deploy_mode == 'deploy' }}
         id: health_check
         run: bash artifact/scripts/deploy/health-check.sh --base-url "$HEALTH_URL"
 
       - name: Record successfully deployed Git commit SHA
-        if: ${{ inputs.mode == 'deploy' && success() }}
+        if: ${{ needs.verify-and-package.outputs.deploy_mode == 'deploy' && success() }}
         env:
           SSH_HOST: ${{ secrets.FASTCOMET_SSH_HOST }}
           SSH_PORT: ${{ secrets.FASTCOMET_SSH_PORT }}
@@ -311,7 +349,7 @@ jobs:
             < artifact/scripts/deploy/remote-deploy.sh
 
       - name: Automatic rollback on failed deployment or health check
-        if: ${{ inputs.mode == 'deploy' && failure() && steps.remote_deploy.outputs.backup_ready == 'true' }}
+        if: ${{ needs.verify-and-package.outputs.deploy_mode == 'deploy' && failure() && steps.remote_deploy.outputs.backup_ready == 'true' }}
         env:
           SSH_HOST: ${{ secrets.FASTCOMET_SSH_HOST }}
           SSH_PORT: ${{ secrets.FASTCOMET_SSH_PORT }}
