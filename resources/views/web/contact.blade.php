@@ -3,7 +3,7 @@
 @section('title', config('app.name').' | '.__('web.contact'))
 
 @section('css')
-<link rel="stylesheet" href="{{ asset('web_assets/css/phase08-homepage-inner-pages.css?v=06') }}" />
+<link rel="stylesheet" href="{{ asset('web_assets/css/phase08-homepage-inner-pages.css?v=07') }}" />
 <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.min.css" rel="stylesheet">
 @endsection
 

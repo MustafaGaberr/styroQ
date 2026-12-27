@@ -8,7 +8,7 @@
 @section('meta_description', 'Articles tagged with ' . $tag->name)
 
 @section('css')
-<link rel="stylesheet" href="{{ asset('web_assets/css/phase08-homepage-inner-pages.css?v=06') }}" />
+<link rel="stylesheet" href="{{ asset('web_assets/css/phase08-homepage-inner-pages.css?v=07') }}" />
 @endsection
 
 @section('content')

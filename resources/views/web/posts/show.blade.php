@@ -13,7 +13,7 @@
 @section('meta_image', $post->image ?? asset('images/default-post-image.jpg'))
 
 @section('css')
-<link rel="stylesheet" href="{{ asset('web_assets/css/phase08-homepage-inner-pages.css?v=06') }}" />
+<link rel="stylesheet" href="{{ asset('web_assets/css/phase08-homepage-inner-pages.css?v=07') }}" />
 @endsection
 
 @section('content')
