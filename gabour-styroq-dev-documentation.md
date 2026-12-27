@@ -314,3 +314,11 @@ Additional historical observations from 1–2 November: inconsistent AR/EN produ
 - **Remaining risks / next steps:**
   - Obtain owner final visual approval of Phase 01 on local preview (`http://127.0.0.1:8091`).
   - Do not start Phase 02 until approved and deployed.
+
+### 27 December 2026 — Formal Email Label Refinement (Phase 01)
+
+- **Date/time and reporting day:** `2026-12-27 02:21 GMT+2` (Reporting day: **27 December 2026**).
+- **Changes / files (`71ab6d9`):** Updated `web.gmail` wording from `جيميل` / `Gmail` to more formal `البريد` (`lang/ar/web.php`) and `Email` (`lang/en/web.php`).
+- **Verification note:** Rebuilt local-only scratch preview SQLite database (outside repository) to mirror the exact 3 production categories (`Polystyrene`/`البوليسترين`, `Polyurethane`/`البولي يوريثين`, `Packing & Packaging`/`التعبئة والتغليف`) and production `site_data` columns (`value_en`/`value_ar`). Zero changes to production categories, routes, or database.
+- **Tests:** `php -l lang/ar/web.php`, `php -l lang/en/web.php`, and `Phase01GlobalUiFixesTest` passed (`12 tests, 157 assertions`).
+- **Status:** `Committed` (local branch `ui/phase-01-global-fixes`, not merged/pushed/deployed).
