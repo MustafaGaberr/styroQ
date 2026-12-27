@@ -30,7 +30,7 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
     <!--Title-->
     @section('title', config('app.name').' | '.__('web.shop'))
     <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="{{asset('web_assets/css/phase04-shop.css?v=02')}}" />
+    <link rel="stylesheet" href="{{asset('web_assets/css/phase04-shop.css?v=03')}}" />
 
     <style>
         .slier-bg-ly {
@@ -82,6 +82,283 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
                 }
             })
         }
+
+        (function () {
+            function initCustomSelect(wrap) {
+                var select = wrap.querySelector('select');
+                if (!select || wrap.dataset.enhanced === 'true') {
+                    return;
+                }
+                wrap.dataset.enhanced = 'true';
+                wrap.classList.add('sq-select-enhanced');
+
+                var options = Array.prototype.slice.call(select.options);
+                if (!options.length) {
+                    return;
+                }
+
+                var labelId = select.id ? select.id + 'Label' : '';
+                var menuId = (select.id || 'sqSelect') + 'Listbox';
+                var trigger = document.createElement('button');
+                trigger.type = 'button';
+                trigger.className = 'sq-select-trigger';
+                trigger.setAttribute('role', 'combobox');
+                trigger.setAttribute('aria-haspopup', 'listbox');
+                trigger.setAttribute('aria-expanded', 'false');
+                trigger.setAttribute('aria-controls', menuId);
+                if (labelId && document.getElementById(labelId)) {
+                    trigger.setAttribute('aria-labelledby', labelId + ' ' + menuId + 'Value');
+                } else if (select.getAttribute('aria-label')) {
+                    trigger.setAttribute('aria-label', select.getAttribute('aria-label'));
+                }
+
+                var triggerText = document.createElement('span');
+                triggerText.className = 'sq-select-trigger-label';
+                triggerText.id = menuId + 'Value';
+
+                var chevron = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                chevron.setAttribute('class', 'sq-select-chevron');
+                chevron.setAttribute('viewBox', '0 0 24 24');
+                chevron.setAttribute('fill', 'none');
+                chevron.setAttribute('stroke', 'currentColor');
+                chevron.setAttribute('stroke-width', '2.25');
+                chevron.setAttribute('stroke-linecap', 'round');
+                chevron.setAttribute('stroke-linejoin', 'round');
+                chevron.setAttribute('aria-hidden', 'true');
+                var poly = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+                poly.setAttribute('points', '6 9 12 15 18 9');
+                chevron.appendChild(poly);
+
+                trigger.appendChild(triggerText);
+                trigger.appendChild(chevron);
+
+                var menu = document.createElement('ul');
+                menu.className = 'sq-select-menu';
+                menu.id = menuId;
+                menu.setAttribute('role', 'listbox');
+                if (labelId && document.getElementById(labelId)) {
+                    menu.setAttribute('aria-labelledby', labelId);
+                } else if (select.getAttribute('aria-label')) {
+                    menu.setAttribute('aria-label', select.getAttribute('aria-label'));
+                }
+                menu.hidden = true;
+
+                var optionEls = options.map(function (opt, idx) {
+                    var li = document.createElement('li');
+                    li.className = 'sq-select-option';
+                    li.id = menuId + '-opt-' + idx;
+                    li.setAttribute('role', 'option');
+                    li.setAttribute('data-value', opt.value);
+                    li.setAttribute('aria-selected', opt.selected ? 'true' : 'false');
+
+                    var span = document.createElement('span');
+                    span.className = 'sq-select-option-label';
+                    span.textContent = opt.textContent.trim();
+
+                    var check = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                    check.setAttribute('class', 'sq-select-check');
+                    check.setAttribute('viewBox', '0 0 24 24');
+                    check.setAttribute('fill', 'none');
+                    check.setAttribute('stroke', 'currentColor');
+                    check.setAttribute('stroke-width', '2.5');
+                    check.setAttribute('stroke-linecap', 'round');
+                    check.setAttribute('stroke-linejoin', 'round');
+                    check.setAttribute('aria-hidden', 'true');
+                    var checkPoly = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+                    checkPoly.setAttribute('points', '20 6 9 17 4 12');
+                    check.appendChild(checkPoly);
+
+                    li.appendChild(span);
+                    li.appendChild(check);
+                    menu.appendChild(li);
+
+                    li.addEventListener('click', function () {
+                        selectIndex(idx, true);
+                    });
+                    li.addEventListener('mouseenter', function () {
+                        setActiveIndex(idx);
+                    });
+                    return li;
+                });
+
+                var activeIndex = Math.max(0, select.selectedIndex);
+                var isOpen = false;
+                var typeBuffer = '';
+                var typeTimer = null;
+
+                function syncFromSelect() {
+                    var selIdx = Math.max(0, select.selectedIndex);
+                    triggerText.textContent = options[selIdx] ? options[selIdx].textContent.trim() : '';
+                    optionEls.forEach(function (el, i) {
+                        el.setAttribute('aria-selected', i === selIdx ? 'true' : 'false');
+                    });
+                }
+
+                function setActiveIndex(idx) {
+                    if (idx < 0 || idx >= optionEls.length) {
+                        return;
+                    }
+                    activeIndex = idx;
+                    optionEls.forEach(function (el, i) {
+                        el.classList.toggle('is-active', i === idx);
+                    });
+                    trigger.setAttribute('aria-activedescendant', optionEls[idx].id);
+                    if (typeof optionEls[idx].scrollIntoView === 'function') {
+                        optionEls[idx].scrollIntoView({ block: 'nearest' });
+                    }
+                }
+
+                function openMenu() {
+                    if (isOpen) {
+                        return;
+                    }
+                    isOpen = true;
+                    menu.hidden = false;
+                    trigger.setAttribute('aria-expanded', 'true');
+                    setActiveIndex(Math.max(0, select.selectedIndex));
+                }
+
+                function closeMenu(returnFocus) {
+                    if (!isOpen) {
+                        return;
+                    }
+                    isOpen = false;
+                    menu.hidden = true;
+                    trigger.setAttribute('aria-expanded', 'false');
+                    trigger.removeAttribute('aria-activedescendant');
+                    optionEls.forEach(function (el) {
+                        el.classList.remove('is-active');
+                    });
+                    if (returnFocus) {
+                        trigger.focus();
+                    }
+                }
+
+                function selectIndex(idx, shouldClose) {
+                    if (idx < 0 || idx >= options.length) {
+                        return;
+                    }
+                    var changed = select.selectedIndex !== idx;
+                    select.selectedIndex = idx;
+                    syncFromSelect();
+                    if (changed) {
+                        select.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                    if (shouldClose) {
+                        closeMenu(true);
+                    }
+                }
+
+                function handleTypeahead(char) {
+                    clearTimeout(typeTimer);
+                    typeBuffer += char.toLowerCase();
+                    typeTimer = setTimeout(function () {
+                        typeBuffer = '';
+                    }, 500);
+                    var match = options.findIndex(function (opt) {
+                        return opt.textContent.trim().toLowerCase().indexOf(typeBuffer) === 0;
+                    });
+                    if (match >= 0) {
+                        if (!isOpen) {
+                            openMenu();
+                        }
+                        setActiveIndex(match);
+                    }
+                }
+
+                trigger.addEventListener('click', function () {
+                    if (isOpen) {
+                        closeMenu(false);
+                    } else {
+                        openMenu();
+                    }
+                });
+
+                trigger.addEventListener('keydown', function (e) {
+                    switch (e.key) {
+                        case 'ArrowDown':
+                            e.preventDefault();
+                            if (!isOpen) {
+                                openMenu();
+                            } else {
+                                setActiveIndex(Math.min(optionEls.length - 1, activeIndex + 1));
+                            }
+                            break;
+                        case 'ArrowUp':
+                            e.preventDefault();
+                            if (!isOpen) {
+                                openMenu();
+                            } else {
+                                setActiveIndex(Math.max(0, activeIndex - 1));
+                            }
+                            break;
+                        case 'Home':
+                            if (isOpen) {
+                                e.preventDefault();
+                                setActiveIndex(0);
+                            }
+                            break;
+                        case 'End':
+                            if (isOpen) {
+                                e.preventDefault();
+                                setActiveIndex(optionEls.length - 1);
+                            }
+                            break;
+                        case 'Enter':
+                        case ' ':
+                            e.preventDefault();
+                            if (isOpen) {
+                                selectIndex(activeIndex, true);
+                            } else {
+                                openMenu();
+                            }
+                            break;
+                        case 'Escape':
+                            if (isOpen) {
+                                e.preventDefault();
+                                closeMenu(true);
+                            }
+                            break;
+                        case 'Tab':
+                            if (isOpen) {
+                                closeMenu(false);
+                            }
+                            break;
+                        default:
+                            if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                                handleTypeahead(e.key);
+                            }
+                            break;
+                    }
+                });
+
+                document.addEventListener('click', function (e) {
+                    if (isOpen && !wrap.contains(e.target)) {
+                        closeMenu(false);
+                    }
+                });
+
+                if (select.id) {
+                    var assocLabel = document.querySelector('label[for="' + select.id + '"]');
+                    if (assocLabel) {
+                        assocLabel.addEventListener('click', function (e) {
+                            e.preventDefault();
+                            trigger.focus();
+                        });
+                    }
+                }
+
+                select.tabIndex = -1;
+                select.setAttribute('aria-hidden', 'true');
+                wrap.appendChild(trigger);
+                wrap.appendChild(menu);
+                syncFromSelect();
+            }
+
+            document.addEventListener('DOMContentLoaded', function () {
+                document.querySelectorAll('[data-sq-custom-select]').forEach(initCustomSelect);
+            });
+        })();
     </script>
 @endsection
 @section('content')
@@ -137,14 +414,16 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
                                 class="form-control sq-shop-input">
                         </div>
                         <div class="col-12 col-md-4">
-                            <label for="catSelect" class="sq-shop-label">{{__('web.category')}} :</label>
-                            <select id="catSelect" name="cat" class="form-control sq-shop-select" aria-label="{{__('web.category')}}">
-                                <option value="" {{request('cat') ? '' : 'selected'}}>{{__('web.all_categories')}}</option>
-                                @foreach ($shop_categories as $category)
-                                    <option value="{{$category->id}}" {{request('cat') == $category->id ? 'selected' : ''}}>
-                                        {{$category->name}}</option>
-                                @endforeach
-                            </select>
+                            <label id="catSelectLabel" for="catSelect" class="sq-shop-label">{{__('web.category')}} :</label>
+                            <div class="sq-select-wrap" data-sq-custom-select>
+                                <select id="catSelect" name="cat" class="form-control sq-shop-select" aria-label="{{__('web.category')}}">
+                                    <option value="" {{request('cat') ? '' : 'selected'}}>{{__('web.all_categories')}}</option>
+                                    @foreach ($shop_categories as $category)
+                                        <option value="{{$category->id}}" {{request('cat') == $category->id ? 'selected' : ''}}>
+                                            {{$category->name}}</option>
+                                    @endforeach
+                                </select>
+                            </div>
                         </div>
                         <div class="col-6 col-md-2">
                             <input type="submit" value="{{__('web.filter')}}" class="btn btn-default sq-shop-btn-filter">

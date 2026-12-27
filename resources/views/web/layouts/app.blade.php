@@ -172,7 +172,7 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
     <link rel="stylesheet" href="{{asset('web_assets/css/color-schemes/red.css')}}" id="changeable-colors"  /> 
     <!-- Main Style -->
     <link rel="stylesheet" href="{{asset('web_assets/css/style.css?v=02')}}" class="main-style"  />
-    <link rel="stylesheet" href="{{asset('web_assets/css/phase02-header-footer.css?v=02')}}" />
+    <link rel="stylesheet" href="{{asset('web_assets/css/phase02-header-footer.css?v=03')}}" />
     <link rel="stylesheet" href="{{ asset('assets/fontawesome/css/all.css')}}">
     
     <!--<link rel="preconnect" href="https://fonts.googleapis.com">
@@ -605,7 +605,7 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
     <script src="{{asset('web_assets/rs-plugin/js/home-3/rbtools.min.js')}}"></script>
     <script src="{{asset('web_assets/rs-plugin/js/home-3/rs6.min.js')}}"></script>
     <!-- Theme Custom Js -->
-    <script src="{{asset('web_assets/js/custom.js')}}"></script>
+    <script src="{{asset('web_assets/js/custom.js?v=05')}}"></script>
     <!-- Color -->
     <script src="{{asset('web_assets/js/color-panel.js')}}"></script>
     <script src="{{asset('web_assets/rs-plugin/js/home-3/home-3.js')}}"></script>
