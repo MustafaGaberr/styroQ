@@ -397,99 +397,141 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
     </style>
     @endif
     <style>
-        .sticky-icon  {
-	z-index:1;
-	position:fixed;
-	bottom: 5%;
-	right:0%;
-	width:220px;
-	display:flex;
-	flex-direction:column;}  
-.sticky-icon a  {
-	transform:translate(160px,0px);
-	border-radius:50px 0px 0px 50px;
-	text-align:left;
-	margin:2px;
-	text-decoration:none;
-	text-transform:uppercase;
-	padding:10px;
-	font-size:22px;
-	font-weight:700;
-	color:#FFF;
-	font-family:'Oswald', sans-serif;
-	transition:all 0.8s;}
-.sticky-icon a:hover  {
-	color:#FFF;
-	transform:translate(0px,0px);}	
-.sticky-icon a:hover i  {
-	transform:rotate(360deg);}
-.sticky-icon a:focus-visible  {
-	color:#FFF;
-	transform:translate(0px,0px);
-	outline:2px solid #fff;
-	outline-offset:-4px;}
-/*.search_icon a:hover i  {
-	transform:rotate(360deg);}*/
-.whatsapp  {
-	background-color:#17803a;
-	color:#FFF;
-}
-.gmail  {
-	background-color:#d32f35;
-	color:#FFF;}
-.sticky-icon a i.fa-whatsapp  {
-	color:#17803a;
-	background-color:#FFF;
-}
-.sticky-icon a i.fa-envelope  {
-	color:#d32f35;
-	background-color:#FFF;
-}
-	
-.Youtube  {
-	background-color:#fa0910;
-	color:#FFF;}
-	
+        /* Safe horizontal overflow containment without breaking sticky headers or move-top diamond */
+        html,
+        #page,
+        .page-wrapper,
+        .page-wrapper-inner,
+        footer#footer {
+            max-width: 100%;
+            overflow-x: clip;
+        }
+        .get-quote-section {
+            max-width: 100%;
+            overflow-x: clip;
+            overflow-y: visible;
+        }
+        rs-module-wrap {
+            max-width: 100% !important;
+            overflow-x: clip !important;
+        }
 
-	
-.Instagram  {
-	background-color:#FD1D1D;
-	color:#FFF;}
-	
-.Google  {
-	background-color:#d34836;
-	color:#FFF;}						
-.sticky-icon a i {
-	background-color:#FFF;
-	height:40px;
-	width:40px;
-	color:#000;
-	text-align:center;
-	line-height:40px;
-	border-radius:50%;
-	margin-right:20px;
-	transition:all 0.5s;}
-.sticky-icon a i.fa-facebook-f  {
+        /* Modern StyroQ Floating Contact Buttons (FAB Stack) */
+        .sticky-icon {
+            position: fixed;
+            bottom: 22px;
+            right: 18px;
+            z-index: 950;
+            width: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 10px;
+            pointer-events: none;
+        }
+        .sticky-icon a {
+            pointer-events: auto;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 48px;
+            min-width: 48px;
+            padding: 0 14px;
+            margin: 0;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.28);
+            text-decoration: none;
+            color: #FFF;
+            font-size: 13.5px;
+            font-weight: 600;
+            line-height: 1;
+            letter-spacing: 0.02em;
+            gap: 0;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, padding 0.22s ease, gap 0.22s ease;
+        }
+        .sticky-icon a.whatsapp {
+            background-color: #17803a;
+            color: #FFF;
+        }
+        .sticky-icon a.gmail {
+            background-color: #d32f35;
+            color: #FFF;
+        }
+        .sticky-icon a.whatsapp:hover {
+            background-color: #146c31;
+            color: #FFF;
+        }
+        .sticky-icon a.gmail:hover {
+            background-color: #b92228;
+            color: #FFF;
+        }
+        .sticky-icon a i {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            margin: 0;
+            padding: 0;
+            background: transparent;
+            color: #FFF;
+            font-size: 19px;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+        .sticky-icon .sticky-icon-label {
+            display: inline-block;
+            max-width: 0;
+            opacity: 0;
+            overflow: hidden;
+            white-space: nowrap;
+            transition: max-width 0.22s ease, opacity 0.18s ease;
+        }
+        html[lang="ar"] .sticky-icon .sticky-icon-label {
+            font-family: "Cairo", sans-serif !important;
+            font-weight: 700;
+            letter-spacing: 0;
+        }
+        @media (hover: hover) and (pointer: fine) {
+            .sticky-icon a:hover,
+            .sticky-icon a:focus-visible {
+                transform: translateY(-2px);
+                box-shadow: 0 12px 26px rgba(15, 23, 42, 0.34);
+                gap: 8px;
+                padding: 0 16px 0 14px;
+                color: #FFF;
+            }
+            .sticky-icon a:hover .sticky-icon-label,
+            .sticky-icon a:focus-visible .sticky-icon-label {
+                max-width: 110px;
+                opacity: 1;
+            }
+        }
+        .sticky-icon a:focus-visible {
+            outline: 2px solid #00acee;
+            outline-offset: 3px;
+            color: #FFF;
+        }
+        @media (max-width: 767.98px) {
+            .sticky-icon {
+                bottom: 16px;
+                right: 14px;
+                gap: 8px;
+            }
+            .sticky-icon a {
+                width: 44px;
+                height: 44px;
+                min-width: 44px;
+                padding: 0;
+            }
+            .sticky-icon a i {
+                font-size: 18px;
+            }
+        }
+        .sticky-icon a i.fa-facebook-f  {
 	background-color:#FFF;
 	color:#2C80D3;}
-	
-.sticky-icon a i.fa-google-plus-g  {
-	background-color:#FFF;
-	color:#d34836;}
-	
-.sticky-icon a i.fa-instagram  {
-	background-color:#FFF;
-	color:#FD1D1D;}
-	
-.sticky-icon a i.fa-youtube  {
-	background-color:#FFF;
-	color:#fa0910;}
-	
-.sticky-icon a i.fa-gmail  {
-	background-color:#FFF;
-	color:#53c5ff;}
-.fas fa-shopping-cart  {
-	background-color:#FFF;}	
 #myBtn {
 	height:50px;
   display: none;
@@ -558,8 +600,8 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
         
         <!--Start Sticky Icon--> 
         <div class="sticky-icon">
-            <a href="mailto:{{$data['email']}}" class="gmail" aria-label="{{__('web.gmail')}}"><i class="fa-thin fa-envelope" aria-hidden="true"></i> {{__('web.gmail')}} </a>
-            <a href="https://wa.me/{{$data['whatsapp']}}" class="whatsapp" aria-label="{{__('web.whatsapp')}}"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> {{__('web.whatsapp')}} </a>
+            <a href="mailto:{{$data['email']}}" class="gmail" aria-label="{{__('web.gmail')}}"><i class="fa-thin fa-envelope" aria-hidden="true"></i><span class="sticky-icon-label">{{__('web.gmail')}}</span></a>
+            <a href="https://wa.me/{{$data['whatsapp']}}" class="whatsapp" aria-label="{{__('web.whatsapp')}}"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span class="sticky-icon-label">{{__('web.whatsapp')}}</span></a>
         </div>
         <!--End Sticky Icon-->
         
@@ -605,7 +647,7 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
     <script src="{{asset('web_assets/rs-plugin/js/home-3/rbtools.min.js')}}"></script>
     <script src="{{asset('web_assets/rs-plugin/js/home-3/rs6.min.js')}}"></script>
     <!-- Theme Custom Js -->
-    <script src="{{asset('web_assets/js/custom.js?v=05')}}"></script>
+    <script src="{{asset('web_assets/js/custom.js?v=06')}}"></script>
     <!-- Color -->
     <script src="{{asset('web_assets/js/color-panel.js')}}"></script>
     <script src="{{asset('web_assets/rs-plugin/js/home-3/home-3.js')}}"></script>

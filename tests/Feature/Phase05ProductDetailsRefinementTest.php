@@ -73,7 +73,7 @@ class Phase05ProductDetailsRefinementTest extends TestCase
 
         $appView = (string) file_get_contents(resource_path('views/web/layouts/app.blade.php'));
         $this->assertStringContainsString('phase02-header-footer.css?v=03', $appView);
-        $this->assertStringContainsString('custom.js?v=05', $appView);
+        $this->assertStringContainsString('custom.js?v=06', $appView);
 
         $productView = (string) file_get_contents(resource_path('views/web/shop/product.blade.php'));
         $this->assertStringContainsString('phase05-product-details.css?v=02', $productView);
@@ -191,6 +191,18 @@ class Phase05ProductDetailsRefinementTest extends TestCase
         $this->assertStringContainsString('.sq-pd-viewer-stage.is-interactive .sq-pd-viewer-guard', $css);
         $this->assertStringContainsString('width: 100%;', $css);
         $this->assertStringContainsString('.sq-pd-related-add-btn', $css);
+    }
+
+    public function test_global_layout_eliminates_sticky_icon_overflow_and_uses_modern_fabs(): void
+    {
+        $appView = (string) file_get_contents(resource_path('views/web/layouts/app.blade.php'));
+        $this->assertStringNotContainsString('translate(160px', $appView);
+        $this->assertStringContainsString('overflow-x: clip;', $appView);
+        $this->assertStringContainsString('.get-quote-section', $appView);
+        $this->assertStringContainsString('sticky-icon-label', $appView);
+        $this->assertStringContainsString('border-radius: 999px;', $appView);
+        $this->assertStringContainsString('#17803a', $appView);
+        $this->assertStringContainsString('#d32f35', $appView);
     }
 
     #[DataProvider('locales')]

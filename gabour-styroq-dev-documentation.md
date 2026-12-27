@@ -660,3 +660,13 @@ Additional historical observations from 1–2 November: inconsistent AR/EN produ
     - 3D viewer: wheel scroll over guarded stage scrolls page `+350px` smoothly; clicking activates `.is-interactive`; zoom-in button visually zooms model; wheel scroll over active viewer still scrolls `+250px` with zero scroll trap; `Escape` restores guard.
     - Mobile & tablet: exact width match between price box and full-width Add to Cart button (`310.52px` / `676.52px`), zero JS console errors, clean mobile screenshots archived in `screenshots/after/*_v2.png`.
   - `preview-phase05.sqlite` reset to clean initial seed state (`cart qty = 3`).
+
+#### Phase 05 Follow-up Polish 2 — Mobile Overflow, Modern Floating FABs & Full-Row Drawer Accordion (27 December 2026)
+- **Mobile Horizontal Overflow & Modern Contact FABs (`app.blade.php`):**
+  - Root cause: legacy `.sticky-icon` used `width: 220px` + `transform: translate(160px, 0px)` extending `160px` off the right edge, alongside missing `overflow-x: clip` on `html`, `#page`, `.page-wrapper`, `.get-quote-section`, `footer#footer`, and `rs-module-wrap`.
+  - Added safe `overflow-x: clip` containment (preserving `position: sticky` and the downward `.move-top` diamond).
+  - Replaced legacy protruding side tabs with modern circular floating FAB buttons (`48px` desktop / `44px` mobile, clean shadows, white icons, `#17803a` WhatsApp / `#d32f35` Email, smooth leftward pill label reveal on desktop hover/`focus-visible`, zero off-screen transform).
+  - Verified live on `http://127.0.0.1:8095` across `/en/shop`, `/ar/shop`, `/en/shop/1`, `/ar/shop/2` (`390×844` and `375×812` — strict `0px` horizontal overflow and exact viewport-width `#get-quote-section`), and desktop hover pill expansion with zero layout shift and 0 JS console errors.
+  - PHPUnit suite prior to JS-only `v=06` drawer toggle update: **`OK (286 tests, 2727 assertions)`** (including `Phase01GlobalUiFixesTest` and `Phase05ProductDetailsRefinementTest`).
+- **Full-Row Mobile Drawer Accordion Toggle (`custom.js?v=06`, mirrored to `web_assets/js/custom.js`):**
+  - Refactored `.zmm-dropdown-toggle` into shared `toggleZmmSubmenu($li)` and bound delegated click on `li > a` whenever `$li.children('.sub-nav').length > 0`, so clicking anywhere on `Products`/`المنتجات` or `Welcome {name}`/`مرحباً {name}` toggles the accordion (no need to aim for the `+` icon). Per owner request, no new tests were run for this adjustment.

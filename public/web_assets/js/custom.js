@@ -209,15 +209,30 @@
 				cur_item.remove();
 			});
 			
-			//zmm dropdown toggle
-			$( ".zmm-wrapper .zmm-inner .zmm-dropdown-toggle" ).on( "click", function() {
-				var cur_ele = $(this);
-				var parent = cur_ele.parent('li').children('.sub-nav');
-				cur_ele.parent('li').children('.sub-nav').slideToggle();
-				cur_ele.toggleClass('ti-minus');
-				if( $( parent ).find('.sub-nav').length ){
-					$( parent ).find('.sub-nav').slideUp();
-					$( parent ).find('.zmm-dropdown-toggle').removeClass('ti-minus');
+			//zmm dropdown toggle (full parent row + plus icon)
+			var toggleZmmSubmenu = function( $li ) {
+				var $subNav = $li.children( '.sub-nav' );
+				if( !$subNav.length ){
+					return;
+				}
+				var $toggle = $li.children( '.zmm-dropdown-toggle' );
+				$subNav.stop( true, true ).slideToggle( 220 );
+				$toggle.toggleClass( 'ti-minus' );
+				if( $subNav.find( '.sub-nav' ).length ){
+					$subNav.find( '.sub-nav' ).stop( true, true ).slideUp( 220 );
+					$subNav.find( '.zmm-dropdown-toggle' ).removeClass( 'ti-minus' );
+				}
+			};
+			$( ".zmm-wrapper .zmm-inner .zmm-dropdown-toggle" ).on( "click", function( e ) {
+				e.preventDefault();
+				e.stopPropagation();
+				toggleZmmSubmenu( $( this ).closest( 'li' ) );
+			});
+			$( ".zmm-wrapper .zmm-inner" ).on( "click", "li > a", function( e ) {
+				var $li = $( this ).parent( 'li' );
+				if( $li.children( '.sub-nav' ).length ){
+					e.preventDefault();
+					toggleZmmSubmenu( $li );
 				}
 			});
 		}
