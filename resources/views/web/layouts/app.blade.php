@@ -455,23 +455,29 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
             color: #FFF;
         }
         .sticky-icon a.gmail {
-            background-color: #EA4335;
-            color: #FFF;
+            background-color: #FFFFFF;
+            color: #EA4335;
+            border-color: rgba(15, 23, 42, 0.12);
         }
         .sticky-icon a.whatsapp:hover {
             background-color: #1ebe5d;
             color: #FFF;
         }
-        .sticky-icon a.gmail:hover {
-            background-color: #d33426;
-            color: #FFF;
+        .sticky-icon a.gmail:hover,
+        .sticky-icon a.gmail:focus-visible {
+            background-color: #f8fafc;
+            color: #d33426 !important;
         }
         .sticky-icon a .sticky-gmail-svg {
             display: block;
             width: 20px;
             height: 20px;
             flex-shrink: 0;
-            color: #FFF;
+            color: #EA4335;
+        }
+        .sticky-icon a.gmail:hover .sticky-gmail-svg,
+        .sticky-icon a.gmail:focus-visible .sticky-gmail-svg {
+            color: #d33426;
         }
         .sticky-icon a i {
             display: inline-flex;
