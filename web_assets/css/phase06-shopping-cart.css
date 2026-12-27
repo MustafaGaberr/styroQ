@@ -721,42 +721,6 @@
     font-size: 0.85em;
 }
 
-/* Live Sync Status Feedback Strip */
-.sq-cart-page .sq-cart-status-wrap {
-    margin-top: 12px;
-}
-
-.sq-cart-page .sq-cart-status {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 13px;
-    font-weight: 600;
-    line-height: 1.4;
-    padding: 6px 12px;
-    border-radius: 8px;
-    width: 100%;
-    text-align: start;
-}
-
-.sq-cart-page .sq-cart-status.is-loading {
-    background-color: #f0f9ff;
-    border: 1px solid #bae6fd;
-    color: #0369a1;
-}
-
-.sq-cart-page .sq-cart-status.is-success {
-    background-color: #f0fdf4;
-    border: 1px solid #bbf7d0;
-    color: #15803d;
-}
-
-.sq-cart-page .sq-cart-status.is-error {
-    background-color: #fef2f2;
-    border: 1px solid #fecaca;
-    color: #b91c1c;
-}
-
 .sq-cart-page .sq-cart-spinner {
     width: 14px;
     height: 14px;
@@ -953,7 +917,6 @@
 .sq-cart-page[dir="rtl"] .sq-cart-summary-item-qty,
 .sq-cart-page[dir="rtl"] .sq-cart-summary-label,
 .sq-cart-page[dir="rtl"] .sq-cart-savings-banner,
-.sq-cart-page[dir="rtl"] .sq-cart-status,
 .sq-cart-page[dir="rtl"] .sq-cart-checkout-btn,
 .sq-cart-page[dir="rtl"] .sq-cart-continue-btn,
 .sq-cart-page[dir="rtl"] .sq-cart-empty-title,

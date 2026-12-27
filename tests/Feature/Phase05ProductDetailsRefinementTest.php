@@ -72,7 +72,7 @@ class Phase05ProductDetailsRefinementTest extends TestCase
         }
 
         $appView = (string) file_get_contents(resource_path('views/web/layouts/app.blade.php'));
-        $this->assertStringContainsString('phase02-header-footer.css?v=04', $appView);
+        $this->assertStringContainsString('phase02-header-footer.css?v=05', $appView);
         $this->assertStringContainsString('custom.js?v=06', $appView);
 
         $productView = (string) file_get_contents(resource_path('views/web/shop/product.blade.php'));

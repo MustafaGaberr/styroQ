@@ -4,7 +4,7 @@
 
 @section('css')
 <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.min.css" rel="stylesheet">
-<link rel="stylesheet" href="{{asset('web_assets/css/phase06-shopping-cart.css?v=02')}}" />
+<link rel="stylesheet" href="{{asset('web_assets/css/phase06-shopping-cart.css?v=03')}}" />
 <style>
     .product-quantity input[type="number"],
     .product-quantity input[type="number"]:hover,
@@ -38,12 +38,19 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js"></script>
 @if(session('success_message'))
 <script type="text/javascript">
-    jQuery(document).ready(function () {
-        Swal.fire({
-            icon: 'success',
-            title: "{{__('web.thank_you')}}",
-            text: "{{session('success_message')}}",
-        });
+    document.addEventListener('DOMContentLoaded', function () {
+        if (window.styroqToast) {
+            window.styroqToast.success(@json(session('success_message')), {
+                title: @json(__('web.thank_you')),
+                duration: 3800
+            });
+        } else if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                icon: 'success',
+                title: "{{__('web.thank_you')}}",
+                text: "{{session('success_message')}}",
+            });
+        }
     });
 </script>
 @endif
@@ -66,6 +73,8 @@
     const initialServerTotal = @json($initialTotal);
     const isRtlLocale = @json(app()->getLocale() === 'ar');
     const qtyLabel = @json(__('web.quantity'));
+    const loadingLabel = @json(__('web.loading'));
+    const doneLabel = @json(__('web.done'));
     const savingsTemplate = @json(__('web.cart_savings', ['amount' => '__AMOUNT__']));
     const [savingsPrefix = '', savingsSuffix = ''] = String(savingsTemplate).split('__AMOUNT__');
 
@@ -89,6 +98,7 @@
                 lastErrorMessage: '',
                 syncSuccessVisible: false,
                 syncSuccessTimer: null,
+                loadingToastActive: false,
                 saveTimer: null,
                 syncLoopPromise: null
             };
@@ -145,9 +155,27 @@
                     window.updateHeaderCartCount(count);
                 }
             },
+            showSyncLoadingToast() {
+                if (window.styroqToast) {
+                    this.loadingToastActive = true;
+                    window.styroqToast.loading(loadingLabel, { id: 'cart-sync' });
+                }
+            },
+            dismissSyncLoadingToast() {
+                if (this.loadingToastActive && window.styroqToast) {
+                    window.styroqToast.dismiss('cart-sync');
+                }
+                this.loadingToastActive = false;
+            },
             flashSyncSuccess() {
                 if (this.syncSuccessTimer) {
                     clearTimeout(this.syncSuccessTimer);
+                    this.syncSuccessTimer = null;
+                }
+                this.loadingToastActive = false;
+                if (window.styroqToast) {
+                    window.styroqToast.success(doneLabel, { id: 'cart-sync', duration: 2000 });
+                    return;
                 }
                 this.syncSuccessVisible = true;
                 this.syncSuccessTimer = setTimeout(() => {
@@ -182,6 +210,15 @@
                 const text = overrideMessage || (isRtlLocale ? messageAr : messageEn);
                 this.lastErrorMessage = text;
                 this.syncSuccessVisible = false;
+                this.loadingToastActive = false;
+                if (window.styroqToast) {
+                    window.styroqToast.error(text, {
+                        id: 'cart-sync',
+                        title: isRtlLocale ? 'خطأ' : 'Error',
+                        duration: 4500
+                    });
+                    return;
+                }
                 Swal.fire({
                     icon: 'error',
                     title: isRtlLocale ? 'خطأ' : 'Error',
@@ -293,6 +330,7 @@
                     this.serverTotal = 0;
                     this.syncedRevision = requestRevision;
                     this.syncHeaderCount(0);
+                    this.flashSyncSuccess();
                     return;
                 }
 
@@ -335,6 +373,7 @@
                                 payload.append('_token', csrfToken);
 
                                 try {
+                                    this.showSyncLoadingToast();
                                     const response = await axios.post(`${cartDestroyBaseUrl}/${confirmedEntry.id}`, payload, {
                                         headers: {
                                             'X-CSRF-TOKEN': csrfToken,
@@ -395,6 +434,7 @@
                             }
 
                             try {
+                                this.showSyncLoadingToast();
                                 const response = await axios.post(cartUpdateUrl, {
                                     _token: csrfToken,
                                     products: productsPayload,
@@ -437,6 +477,9 @@
                         }
                     } finally {
                         this.busy = false;
+                        if (this.loadingToastActive) {
+                            this.dismissSyncLoadingToast();
+                        }
                     }
                 };
 
@@ -747,21 +790,6 @@
                                     </svg>
                                 </span>
                                 <span>@{{ savingsPrefix }}<strong class="sq-cart-savings-amount"><span class="shop-Price-currencySymbol">{{__('web.currency')}}</span>@{{ formatMoney(discountSavings) }}</strong>@{{ savingsSuffix }}</span>
-                            </div>
-
-                            <div class="sq-cart-status-wrap" v-if="busy || lastSyncFailed || syncSuccessVisible" aria-live="polite">
-                                <div class="sq-cart-status is-loading" v-if="busy" role="status">
-                                    <span class="sq-cart-spinner" aria-hidden="true"></span>
-                                    <span>{{__('web.loading')}}</span>
-                                </div>
-                                <div class="sq-cart-status is-error" v-else-if="lastSyncFailed" role="alert">
-                                    <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
-                                    <span>@{{ lastErrorMessage }}</span>
-                                </div>
-                                <div class="sq-cart-status is-success" v-else-if="syncSuccessVisible" role="status">
-                                    <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
-                                    <span>{{__('web.done')}}</span>
-                                </div>
                             </div>
 
                             <div class="sq-cart-summary-actions">

@@ -195,7 +195,7 @@ class Phase03AuthenticationUiRefinementTest extends TestCase
             $response->assertSee('class="coming-soon sq-auth-section typo-white section-bg-img" dir="'.$dir.'"', false);
             $response->assertSee('class="sq-auth-card"', false);
             $response->assertSee('web_assets/css/phase03-authentication.css?v=01', false);
-            $response->assertSee('web_assets/css/phase02-header-footer.css?v=04', false);
+            $response->assertSee('web_assets/css/phase02-header-footer.css?v=05', false);
             $response->assertSee('<title>'.$case['title'].'</title>', false);
             $response->assertSee(__('web.welcome_to', ['name' => 'StyroQ']), false);
             $response->assertSee('btn btn-default w-100 mt-4">'.$case['button'].'</button>', false);

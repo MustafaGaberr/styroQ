@@ -71,13 +71,13 @@ class Phase06ShoppingCartRefinementTest extends TestCase
         }
 
         $appView = (string) file_get_contents(resource_path('views/web/layouts/app.blade.php'));
-        $this->assertStringContainsString('phase02-header-footer.css?v=04', $appView);
+        $this->assertStringContainsString('phase02-header-footer.css?v=05', $appView);
 
         $productView = (string) file_get_contents(resource_path('views/web/shop/product.blade.php'));
         $this->assertStringContainsString('phase05-product-details.css?v=11', $productView);
 
         $cartView = (string) file_get_contents(resource_path('views/web/shop/cart.blade.php'));
-        $this->assertStringContainsString('phase06-shopping-cart.css?v=02', $cartView);
+        $this->assertStringContainsString('phase06-shopping-cart.css?v=03', $cartView);
     }
 
     public function test_related_products_translation_key_exists_in_en_and_ar(): void
@@ -108,7 +108,7 @@ class Phase06ShoppingCartRefinementTest extends TestCase
         $response->assertOk();
 
         // Scoped Phase 06 layout & direction
-        $response->assertSee('web_assets/css/phase06-shopping-cart.css?v=02', false);
+        $response->assertSee('web_assets/css/phase06-shopping-cart.css?v=03', false);
         $response->assertSee('class="page-title-wrap typo-white sq-cart-header" dir="'.$dir.'"', false);
         $response->assertSee('class="content-wrapper pad-none sq-cart-page" id="cart-app" dir="'.$dir.'"', false);
 

@@ -734,3 +734,10 @@ Additional historical observations from 1–2 November: inconsistent AR/EN produ
     - Live sync status strip rendered only when active (no idle vertical gap), followed by full-width Checkout and secondary Shop buttons.
   - Synchronized cache-buster assertion (`?v=02`) in `tests/Feature/Phase06ShoppingCartRefinementTest.php`.
   - **Tests:** Intentionally **not** re-run per owner request (`بدون تيستات او اختبارات`).
+
+#### Phase 06 Follow-up Polish 2 — Site-Wide Floating Toast System (`window.styroqToast`, 27 December 2026)
+- **Scope (`resources/views/web/layouts/app.blade.php`, `phase02-header-footer.css?v=05` mirrored, `resources/views/web/shop/cart.blade.php`, `phase06-shopping-cart.css?v=03` mirrored, `products.blade.php`, `product.blade.php`, `contact.blade.php`, `login.blade.php`, `register.blade.php`, `checkout.blade.php`):**
+  - Added a reusable zero-dependency floating toast system (`#sq-toast-region` outside `#page`, `window.styroqToast.{show,success,error,warning,info,loading,dismiss,clear}`) supporting RTL/LTR positioning, smooth enter/exit transitions, in-place morphing by `id` (avoiding spam on rapid clicks), hover-to-pause auto-dismiss, accessible close button (`role="alert"` / `role="status"`), and `prefers-reduced-motion`.
+  - Removed the inline `.sq-cart-status-wrap` block from the cart Order Summary card so cart mutations never cause vertical layout shift; wired cart loading/success/error/last-item-removal updates to `window.styroqToast` (`id: 'cart-sync'`).
+  - Wired storefront `addToCart` confirmations (`shop/products`, `shop/product`) and session `success_message` notifications (`contact`, `login`, `register`, `cart`, `checkout`) to `window.styroqToast` with safe `Swal` fallback.
+  - Synchronized cache-buster assertions (`phase02-header-footer.css?v=05`, `phase06-shopping-cart.css?v=03`) in `Phase02`–`Phase06` test files without executing PHPUnit per owner request.
