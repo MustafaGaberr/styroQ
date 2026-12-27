@@ -179,11 +179,12 @@ Retain current brand palette, recognizable navigation/content and business logic
 | 4 | Shop | Product card layouts, consistent buttons, image sizes, search/filter/sort, mobile filters, localized UI, duplicate recommended items | **Awaiting owner approval** ([Draft PR #5](https://github.com/MustafaGaberr/styroQ/pull/5), branch `ui/phase-04-shop`, base `ui/phase-03-authentication`, port `8094`, UI commit `3dd86dc`) — **not** merged/deployed |
 | 5 | Product / 3D | Unified details layout, sufficient 3D contrast and space, dimension labels, interaction hint, synchronized product specifications, remove duplicated related products | Planned |
 | 6 | Cart | Visual organization, currency and quantity clarity; retain existing no-spinner and automatic race-safe persistence | Planned |
-| 7 | Checkout | Form fields, order summary, states and validation; preserve secure payment flow | Planned |
-| 8 | Customer account | Profile, order history, receipt access and display | Planned |
-| 9 | Homepage | Hero/slider, sections, images, reduce layout shift, accessible carousel and video labels | Planned |
-| 10 | Internal pages | Unified dynamic page headers, localized links/text, headings/metadata, product copy/specs (confirm with owner), resources and current certificate versions, blog/contacts; **Blog Cards:** make the entire article card clickable instead of requiring users to click the small Read More link, preserving existing localized article URLs and keyboard accessibility; **Industrial Product Cards:** investigate and fix the incorrectly positioned translucent white hover overlay and poor title contrast on product category pages (including Polystyrene, Polyurethane and Packing & Packaging), preserving dynamic images, titles and links; **Contact Us:** make all four existing contact cards equal in height across desktop and tablet, preserving their content, images and icons | Planned |
-| 11 | Performance / SEO | Address audit findings in §3, SEO titles and crawlability, sitemap/canonical/hreflang checks, optimized assets/caching, cross-device benchmark and accessibility | Planned |
+| 7 | Checkout | Form fields, order summary, states and validation; preserve secure payment flow | **Visually approved locally** ([Draft PR #8](https://github.com/MustafaGaberr/styroQ/pull/8), branch `ui/phase-07-checkout`, HEAD `32ccc4a`, port `8097`) — **not** merged/deployed |
+| 8 | Homepage & Inner Pages | **Updated approved roadmap (27 Dec 2026):** Homepage hero/categories/about/videos/logos, Industrial category grid & product details, Resources, Blogs listing & detail, Contact Us; resolves all 3 previously recorded inner-page backlog items (product card hover overlay, full-card clickable blog navigation, equal-height contact cards) | **Implemented locally / Draft PR pending** (branch `ui/phase-08-homepage-inner-pages`, base `32ccc4a`, port `8098`) |
+| 9 | Customer Account & Settings | Profile, order history, receipt access and display | Planned |
+| 10 | Performance, SEO & Final QA | Address audit findings in §3, SEO titles and crawlability, sitemap/canonical/hreflang checks, optimized assets/caching, cross-device benchmark and accessibility | Planned |
+
+> **Roadmap revision note (27 December 2026):** Approved consolidation from the initial 11-phase table into a 10-phase roadmap: **Phase 08** covers Homepage & Inner Pages, **Phase 09** covers Customer Account & Settings, and **Phase 10** covers Performance, SEO & Final QA. Earlier Phase 01–07 log references to "Phase 10 future backlog" remain immutable historical records pointing to the 3 inner-page items now implemented in Phase 08.
 
 Additional historical observations from 1–2 November: inconsistent AR/EN product links, product dimension differences (ECO Boards), content typos (Roof Panels, Flashing labels), generic image alt text, article heading hierarchy, language mismatch in article title/breadcrumbs, outdated copyright 2024, and possible older certificate file. Re-test each before claiming it persists; verify content/specification changes with authorized business owner. Review Google indexing/metadata and real usage separately. Reported duplicate contact content and lingering Loading text require visual confirmation.
 
@@ -813,3 +814,66 @@ Additional historical observations from 1–2 November: inconsistent AR/EN produ
 - **Verification:**
   - **Tests:** Intentionally **not** re-run per owner request (`ومتعملش تيستات بعد ما تطبق`).
   - **Browser (`http://127.0.0.1:8097`):** Verified `phase07-checkout.css?v=05`, 2-column × 4-row Kuwait shipping grid on desktop EN/AR, 1-column × 8-row grid on mobile (`390×844`), `0px` horizontal overflow, `topDiff = 0px` at `scrollY = 0`, sticky `<aside id="order_review">` at `top: 88px` after `450px` scroll, and accurate total update (`Mubarak Al-Kabeer` `27.463 KWD` → `Border areas` `34.463 KWD`, `+7.000 KWD`).
+
+### 27 December 2026 — Phase 08: Homepage & Inner Pages UI/UX Refinement
+
+- **Date/time and reporting day:** `2026-12-27 16:40 GMT+2` (Reporting day: **27 December 2026**).
+- **Phase / issue IDs:** **Phase 08** (`/`, `/products/{slug}`, `/product/{slug}`, `/resources`, `/blogs`, `/blogs/{postSlug}`, `/category/{slug}`, `/tag/{slug}`, `/contact`). Resolves all 3 previously recorded inner-page backlog items (industrial product card hover overlay, full-card clickable blog navigation, and equal-height contact info cards).
+- **Phase 07 Approval, Roadmap Update & Phase 08 Base:**
+  - Phase 07 (`ui/phase-07-checkout`, verified remote HEAD `32ccc4a`, [Draft PR #8](https://github.com/MustafaGaberr/styroQ/pull/8)) marked **visually approved locally** (not merged).
+  - Updated §6 roadmap to the approved 10-phase sequence: **Phase 08** Homepage & Inner Pages, **Phase 09** Customer Account & Settings, **Phase 10** Performance, SEO & Final QA (preserving all historical records).
+  - Created independent worktree `styroQ-phase-08-homepage-inner-pages` on branch `ui/phase-08-homepage-inner-pages` from `origin/ui/phase-07-checkout` (`32ccc4a`), with isolated `vendor/` copy and independent synthetic SQLite DB (`C:\Users\Musta\.gemini\antigravity\styroq-local-preview\databases\preview-phase08.sqlite`, seeded by `seed_phase08_homepage_inner_pages_fixtures.php`: 3 industrial categories, 9 industrial products with multi-image galleries & technical spec tables, 6 `.pdf`/`.jpg` resources, 14 published bilingual blog posts across 2 pagination pages, unequal-length bilingual addresses).
+  - Stopped unused Phase 06 preview server on port `8096` (PID `46460`). Only **Phase 07 baseline (`http://127.0.0.1:8097`)** and **Phase 08 preview (`http://127.0.0.1:8098`)** remain running for StyroQ; unrelated apps, previous worktrees, branches, and databases are preserved untouched.
+  - Updated reusable `preview_router.php` (outside Git) backward-compatibly to handle non-logo `/storages/images/site/*`, `/storages/images/categories/*`, nested `/storages/images/products/{id}/{file}`, and `/storages/resources/*.{jpg,jpeg,png}` synthetic preview assets.
+- **Production Read-Only Audit (`https://styroq.com`, EN & AR desktop):**
+  - Confirmed live homepage sections in order: Revolution Slider (`#rev_slider_2_1`, 3 active slides, arrows, no dots/text), 3 industrial category cards (`Polystyrene`, `Polyurethane`, `Packing & Packaging`), About Us, YouTube video carousel (4 iframes), and Partner Logos carousel (`#get-quote-section`).
+  - Confirmed all 3 backlog defects live: industrial product card translucent white hover overlay clipping/low contrast; blogs listing clickable only on `Read More` link with `alt="city"` and no dates; contact cards `28px` height mismatch (`310.86px` vs `282.86px`).
+  - Confirmed production JS errors on `/product/eps-sheets` (`TypeError: a is not a function` / `ReferenceError: lightbox is not defined` caused by Lightbox2 loading before jQuery).
+  - Confirmed pre-existing live issues outside Phase 08 scope (deferred to Phase 10 / owner review): missing `dir` on `<html>`, `polystyrene_cursor_imresizer.png` 404, EN homepage/resources heading/data mismatches in DB (e.g., Arabic titles in EN resources, Arabic breadcrumb/meta on EN blog detail, embedded duplicate `<h1>` in article HTML, static `world-map.png` pin).
+- **Changes / files (strictly scoped; ZERO changes to routes, slugs, backend controllers/models, auth, cart, checkout, payment, admin, `database/`, `config/`, `.github/`, or `main`):**
+  - **Scoped Stylesheet (`public/web_assets/css/phase08-homepage-inner-pages.css` mirrored identically to `web_assets/css/phase08-homepage-inner-pages.css` at `?v=02`):**
+    - Scoped under `.sq-inner-header`, `.sq-home-page`, `.sq-category-page`, `.sq-product-page`, `.sq-resources-page`, `.sq-blogs-page`, `.sq-blog-detail-page`, and `.sq-contact-page` using approved StyroQ tokens (`#00acee`, `#0e1319`, `#f8fafc`, `#ffffff`, `#e2e8f0`, `#dc2626`).
+    - Explicit link colors defeating legacy `body.dark-type a { color: #fff }` overrides on light cards/pills/buttons (`.sq-blog-card-link`, `.sq-product-back`, `.sq-article-back`, `.sq-article-meta-cat`, `.sq-resource-btn--show`, pagination).
+    - Arabic prose weight normalization (`font-weight: 400` on body copy inside Phase 08 scopes), RTL logical properties, `:focus-visible` outlines, mobile FAB bottom clearance (`padding-bottom: 84px`), `overflow-x: clip`, and `prefers-reduced-motion`.
+  - **Homepage (`resources/views/web/home.blade.php`):**
+    - Preserved Revolution Slider (`#rev_slider_2_1`), dynamic category carousel, About Us section, 4 YouTube embeds, and partner logo strip. Removed stray `.rs-p-wp-fix` gap, refined arrow/overlay/card contrast, fixed hardcoded `alt="Agricultural Processing"` to `{{ $category->name }}`, added `aria-label` on icon-only category links, added descriptive `title` and responsive `aspect-ratio: 16 / 9` cards on YouTube iframes, and fixed subtitle overlap.
+  - **Industrial Category Pages (`resources/views/web/category.blade.php`) — Backlog #1 RESOLVED:**
+    - Replaced legacy `.portfolio-classic` translucent white hover overlay and click-hijack JS with an equal-height responsive CSS Grid (`.sq-ind-grid`: 3 cols desktop, 2 tablet, 1 mobile).
+    - Single semantic `<a class="sq-ind-card">` per product with clean dark gradient scrim + `#00acee` view badge on hover/focus and **always-visible** high-contrast product title + `Read More` cue for touch/keyboard accessibility.
+  - **Industrial Product Details (`resources/views/web/product.blade.php`):**
+    - Added 3-level breadcrumb (`Home / Category / Product`), 2-column `.sq-product-layout` (main card + clean vertical `.sq-ind-related` sidebar with fixed `alt="{{ $next_product['name'] }}"`), RTL-aware back-to-category pill, valid gallery cards (`<div href>` removed, `data-title` fixed), and styled technical `<table>`/prose inside `.sq-ind-sections` (retaining `StorefrontHtml::clean`).
+    - Moved Lightbox2 JS into `@section('js')` (after jQuery) with `if (typeof lightbox !== 'undefined')` guard — **eliminating the production `TypeError` and `ReferenceError`**.
+  - **Resources Page (`resources/views/web/resources.blade.php`):**
+    - Refined filter pills preserving `.filter-button` / `data-filter` compatibility with `custom.js`.
+    - Equal-height responsive `.sq-resources-grid` (3/2/1 cols), framed file icon + `PDF`/`JPG` extension pill, bottom-aligned `Show`/`Download` actions preserving exact `/storages/resources/...` URLs and `download` attributes, plus empty state.
+  - **Blogs Listing (`resources/views/web/posts/index.blade.php`, `categories/show.blade.php`, `tags/show.blade.php`) — Backlog #2 RESOLVED:**
+    - Replaced nested double-box card layout and hardcoded `alt="city"` with clean equal-height 3/2/1 column `.sq-blogs-grid`.
+    - Full-card clickable navigation via stretched-link `.sq-blog-card-link::after` (zero nested interactive links, visible `:focus-within` ring), localized title/excerpt clamping (removing harsh 30-char truncation), publication dates, category badge, and styled RTL/LTR pagination.
+  - **Blog Details (`resources/views/web/posts/show.blade.php`):**
+    - Added `.sq-inner-header` with localized breadcrumbs (`Home / Blogs / Category`), centered `860px` `.sq-article-shell`, metadata bar, framed featured image, readable `.sq-article-body` typography/tables/lists/blockquotes, and back-to-blogs link while preserving `StorefrontHtml::clean` XSS protection verbatim.
+  - **Contact Us (`resources/views/web/contact.blade.php`) — Backlog #3 RESOLVED:**
+    - Replaced `.col-md-3` cards with `.sq-contact-cards-grid` (4 cols desktop, 2×2 with `grid-auto-rows: 1fr` tablet, 1 col mobile) ensuring **exact equal heights across ALL 4 cards on desktop (`1440px`) and tablet (`768px`)**.
+    - Preserved all backend-driven addresses, phones (`dir="ltr"`), emails, `wa.me`/`mailto` links, background images, and `.g-recaptcha`.
+    - Added explicit `<label for>`, `autocomplete`, `type="tel"`, per-field `@error` inline messages, top-level `role="alert"` error summary, `window.styroqToast.error` hook (alongside existing success toast), `#00acee` submit button, and framed `world-map.png` card removing dead empty `.contact-map` space.
+  - **Tests (`tests/Feature/Phase08HomepageInnerPagesRefinementTest.php`):**
+    - Added 15 regression tests (213 assertions) covering mirrored CSS & `?v=02` cache-buster, scoped CSS rules, and EN/AR rendering/contracts for Homepage, all 3 industrial categories, product details (tables, XSS sanitization, Lightbox guard), resources, blogs listing + pagination, blog detail (sanitization & localized breadcrumbs), and Contact Us (equal-height card markup, labels, invalid/valid POST validation & toast hooks).
+- **Verification & Test Evidence:**
+  - **Full PHPUnit suite** (PHP 8.4.28, isolated `vendor/`, synthetic `APP_KEY`, `-d memory_limit=512M`): **`OK (327 tests, 3243 assertions)`** — 0 failures, 0 errors (up from `312` tests / `3030` assertions).
+  - **BEFORE baseline (`http://127.0.0.1:8097`, `1440×900`):** confirmed Contact card `28.00px` mismatch (`310.86px` vs `282.86px`), category hover white overlay bug, 2 Lightbox2 console errors, YouTube subtitle overlap, nested double blog cards, and `alt="Agricultural Processing"` / `alt="city"`.
+  - **AFTER visual & functional verification (`http://127.0.0.1:8098`, EN & AR at `1440×900`, `768×1024`, `390×844`, `375×812`):**
+    - **0 application JS console errors** (Lightbox2 modal opens cleanly on `/en/product/eps-pipe-insulation`).
+    - **0px horizontal overflow** on every tested page and viewport.
+    - **Contact cards exact equal heights:** EN `1440×900` `[257.31 × 4]` (`heightDiff = 0px`), AR `1440×900` `[233.40 × 4]` (`heightDiff = 0px`), EN `768×1024` `[233.40 × 4]` (`heightDiff = 0px`), AR `768×1024` `[233.40 × 4]` (`heightDiff = 0px`).
+    - **Resources cards exact equal heights:** `[259.86 × 6]` (`heightDiff = 0px`); interactive category filtering (`All` 6 → `Polystyrene` 2 → `All` 6) verified.
+    - **Blogs:** full-card body click navigates to article detail, Tab focus highlight works, `?page=2` shows posts #13 & #14 of 14, and `?v=02` confirmed dark `#0f172a` titles (cyan `#0082b5` on hover), `#0369a1` category pill, and dark back buttons.
+    - **Contact form:** safe local invalid submit triggered inline summary, per-field errors, preserved `old()` input, and floating error toast; valid submit redirected with success toast (`contact_us` cleaned afterward: `Remaining=0`).
+- **Local preview URLs:**
+  - Phase 07 baseline: `http://127.0.0.1:8097`
+  - Phase 08 active preview: `http://127.0.0.1:8098`
+- **Remaining Limitations / Deferred to Phase 10:**
+  - Production database data items (mixed-language resource titles, Arabic category/meta values on some EN blog posts, embedded duplicate `<h1>` in existing article HTML, static `world-map.png` pin) were intentionally NOT modified to preserve backend-driven production content.
+  - Missing `dir` on `<html>`, `polystyrene_cursor_imresizer.png` 404, image optimization, caching, and comprehensive SEO/Lighthouse re-measurement are scheduled for **Phase 10 (Performance, SEO & Final QA)**.
+  - Local preview uses synthetic SQLite partner logos (`[]` seeded) and offline YouTube embeds.
+- **Commit / PR:** Branch `ui/phase-08-homepage-inner-pages` targeting `ui/phase-07-checkout` (PR URL and commit SHA recorded in follow-up update).
+- **Production release:** **Not deployed** — no PR merged, no push to `main`, no Phase 09 started.
+- **Owner approval / Status:** **Awaiting owner approval**.

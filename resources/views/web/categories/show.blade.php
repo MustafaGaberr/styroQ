@@ -1,91 +1,101 @@
 @extends('web.layouts.app')
 
-@section('title', $category->meta_title ?? ($category->name . ' | ' . config('app.name')))
-@section('meta_description', $category->meta_description ?? 'Articles in ' . $category->name)
+@php
+    $isEn = app()->getLocale() === 'en';
+    $catHeading = $isEn ? ($category->name_en ?? $category->name) : $category->name;
+@endphp
+
+@section('title', $category->meta_title ?? ($catHeading . ' | ' . config('app.name')))
+@section('meta_description', $category->meta_description ?? 'Articles in ' . $catHeading)
+
+@section('css')
+<link rel="stylesheet" href="{{ asset('web_assets/css/phase08-homepage-inner-pages.css?v=02') }}" />
+@endsection
 
 @section('content')
-<style>
-  .shop-section {
-    padding: 2rem 0;
-  }
-
-  .shop-section .card {
-    transition: transform 0.3s ease;
-  }
-
-  .shop-section .card:hover {
-    transform: translateY(-5px);
-  }
-
-  .shop-section .card img {
-    height: 200px;
-    object-fit: cover;
-  }
-
-  .pagination_blogs {
-    text-align: center;
-  }
-
-  .pagination_blogs svg {
-    width: 24px !important;
-    height: 24px !important;
-    color: #000;
-  }
-
-  .pagination_blogs span {
-    color: #000 !important;
-  }
-
-  .pagination_blogs p {
-    color: #000 !important;
-  }
-
-  .pagination_blogs a {
-    color: #000 !important;
-  }
-</style>
-<!-- <h1 class="text-2xl font-bold mb-4">Latest Posts</h1> -->
-<div class="content-wrapper pad-none shop-page">
-  <div class="content-inner">
-    <!-- Shop Section -->
-    <section id="shop-section" class="shop-section pad-bottom-65">
-      <div class="container shop">
-        <h1 class="text-2xl font-bold mb-4">{{ $category->name }}</h1>
-        <div class="row g-4">
-          @foreach($posts as $post)
-          <!-- Blog Card 1 -->
-          <div class="col-md-4">
-            <div class="card h-100 shadow-sm border-0">
-              @if($imageUrl = $post->image_url)
-              <img src="{{ $imageUrl }}" class="card-img-top" alt="Blog Title">
-              @endif
-              <div class="card-body">
-                <span class="badge bg-primary mb-2">
-                  {{ $post->category ? $post->category->name : 'Uncategorized' }}
-                </span>
-                <h5 class="card-title">
-                  {{ $post->title }}
-                </h5>
-                <p class="card-text text-muted">
-                  {{ Str::limit(strip_tags($post->excerpt ?? $post->body), 140) }}
-                </p>
-                <a href="{{ route('web.post.show', $post->slug) }}" class="btn btn-outline-primary btn-sm">{{__('web.read_more')}}</a>
-              </div>
-              <div class="card-footer bg-white border-0 text-muted small">
-                <i class="bi bi-calendar-event"></i> {{ optional($post->published_at)->translatedFormat('d M Y') }}
-              </div>
+<!-- page-header -->
+<div class="page-title-wrap typo-white sq-inner-header">
+    <div class="page-title-wrap-inner section-bg-img" data-bg="{{asset('web_assets/images/bg/page-title-bg.jpg')}}">
+        <span class="black-overlay"></span>
+        <div class="container">
+            <div class="row text-center">
+                <div class="col-md-12">
+                    <div class="page-title-inner">
+                        <div id="breadcrumb" class="breadcrumb mb-1 mb-lg-2">
+                            <a href="{{ route('web.home') }}" class="theme-color">{{ __('web.home') }}</a>
+                            <a href="{{ route('web.blogs') }}" class="theme-color">{{ __('web.blogs') }}</a>
+                            <span class="current">{{ $catHeading }}</span>
+                        </div>
+                        <h1 class="page-title mb-0">{{ $catHeading }}</h1>
+                    </div>
+                </div>
             </div>
-          </div>
-         
-         
-          @endforeach
-
         </div>
-
-        <div class="mt-5 pagination_blogs">{{ $posts->links() }}</div>
-      </div>
-    </section>
-  </div>
+    </div>
 </div>
+<!-- page-header -->
 
+<div class="content-wrapper pad-none sq-blogs-page" dir="{{ __('web.dir') }}">
+    <div class="content-inner">
+        <section id="shop-section" class="sq-blogs-section">
+            <div class="container">
+                @if ($posts->isNotEmpty())
+                <div class="sq-blogs-grid">
+                    @foreach($posts as $post)
+                    @php
+                        $postTitle = $isEn ? ($post->title_en ?: $post->title) : ($post->title ?: $post->title_en);
+                        $postExcerptRaw = $isEn ? ($post->excerpt_en ?: $post->body_en ?: $post->excerpt ?: $post->body) : ($post->excerpt ?: $post->body);
+                        $postExcerpt = Str::limit(trim(strip_tags((string) $postExcerptRaw)), 160);
+                        $postCategory = $post->category ? ($isEn ? ($post->category->name_en ?? $post->category->name) : $post->category->name) : null;
+                    @endphp
+                    <article class="sq-blog-card">
+                        @if($imageUrl = $post->image_url)
+                        <div class="sq-blog-card-media">
+                            <img src="{{ $imageUrl }}" alt="{{ strip_tags($postTitle) }}" loading="lazy">
+                        </div>
+                        @endif
+                        <div class="sq-blog-card-body">
+                            @if ($postCategory || $post->published_at)
+                            <div class="sq-blog-card-meta">
+                                @if ($postCategory)
+                                <span class="sq-blog-card-cat">{{ $postCategory }}</span>
+                                @endif
+                                @if ($post->published_at)
+                                <span class="sq-blog-card-date">
+                                    <i class="bi bi-calendar3" aria-hidden="true"></i>
+                                    <time datetime="{{ $post->published_at->toDateString() }}">{{ $post->published_at->translatedFormat('d M Y') }}</time>
+                                </span>
+                                @endif
+                            </div>
+                            @endif
+
+                            <h2 class="sq-blog-card-title">
+                                <a href="{{ route('web.post.show', $post->slug) }}" class="sq-blog-card-link">{{ strip_tags($postTitle) }}</a>
+                            </h2>
+
+                            @if ($postExcerpt !== '')
+                            <p class="sq-blog-card-excerpt">{{ $postExcerpt }}</p>
+                            @endif
+
+                            <span class="sq-blog-card-cta" aria-hidden="true">
+                                {{ __('web.read_more') }}
+                                <i class="bi bi-arrow-right"></i>
+                            </span>
+                        </div>
+                    </article>
+                    @endforeach
+                </div>
+                @else
+                <div class="sq-blogs-empty">
+                    <p class="mb-0">{{ $catHeading }}</p>
+                </div>
+                @endif
+
+                @if ($posts->hasPages())
+                <div class="sq-blogs-pagination">{{ $posts->links() }}</div>
+                @endif
+            </div>
+        </section>
+    </div>
+</div>
 @endsection
