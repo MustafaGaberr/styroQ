@@ -72,7 +72,7 @@ class Phase07CheckoutUiRefinementTest extends TestCase
         $this->assertSame(file_get_contents($rootPath), file_get_contents($publicPath));
 
         $checkoutView = (string) file_get_contents(resource_path('views/web/shop/checkout.blade.php'));
-        $this->assertStringContainsString('phase07-checkout.css?v=04', $checkoutView);
+        $this->assertStringContainsString('phase07-checkout.css?v=05', $checkoutView);
         $this->assertStringNotContainsString('input, select{', $checkoutView);
     }
 
@@ -122,7 +122,7 @@ class Phase07CheckoutUiRefinementTest extends TestCase
         $response->assertOk();
 
         // Scoped Phase 07 layout & breadcrumb
-        $response->assertSee('web_assets/css/phase07-checkout.css?v=04', false);
+        $response->assertSee('web_assets/css/phase07-checkout.css?v=05', false);
         $response->assertSee('class="page-title-wrap typo-white sq-checkout-header" dir="'.$dir.'"', false);
         $response->assertSee('class="content-wrapper pad-none sq-checkout-page" id="cart-app" dir="'.$dir.'"', false);
         $response->assertSee('class="sq-checkout-grid"', false);

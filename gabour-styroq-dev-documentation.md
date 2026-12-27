@@ -800,3 +800,16 @@ Additional historical observations from 1–2 November: inconsistent AR/EN produ
   - Industrial product-card hover overlay and title contrast on product category pages.
 - **Production release:** **Not deployed** — no PR merged, no push to `main`, no Phase 08 started.
 - **Owner approval / Status:** **Draft PR #8 open — Awaiting owner approval**.
+
+#### Phase 07 Follow-up Polish — 2-Column Kuwait Shipping Zones Grid & Sticky Summary Balance (27 December 2026)
+- **Production Shipping Model Verified (Read-Only Backup):**
+  - Inspected `shop_shipping_methods` in the production database backup (`styroqco_db.sql`): shipping options are **8 Kuwait delivery areas/zones** (`3.000`–`10.000 KWD`), not "Standard / Express" tiers: Mubarak Al-Kabeer (`3.000`), Capital And Hawalli (`3.000`), Al Sulaibikhat and Doha (`5.000`), Jahra (`5.000`), Al Farwaniyah (`3.000`), Jaber Al-Ahmad (`5.000`), Ahmadi (`6.000`), and Border areas (`10.000`).
+- **Scope (`public/web_assets/css/phase07-checkout.css` mirrored to `web_assets/css/phase07-checkout.css` at `?v=05`, `resources/views/web/shop/checkout.blade.php`, `tests/Feature/Phase07CheckoutUiRefinementTest.php`):**
+  - Converted `.sq-shipping-list` from a tall single-column stack into a compact responsive **2-column grid** (`4` rows × `2` columns on desktop/tablet, `1` column on `<= 575.98px`) with tighter `.sq-shipping-card` sizing (`min-height: 52px`, `padding: 12px 14px`).
+  - Tightened vertical rhythm on `.sq-checkout-main` (`gap: 18px`), `.sq-checkout-card` (`padding: 22px 24px`), and `textarea#message` (`rows="3"`, `min-height: 88px`).
+  - Tuned sticky Order Summary offset to `top: 88px` (flush top alignment at `scrollY = 0` with `topDiff = 0px`, sticking smoothly beside the form on scroll).
+  - Updated isolated `seed_phase07_checkout_fixtures.php` (outside Git) and `preview-phase07.sqlite` with the 8 real Kuwait delivery zones and prices (`3.000`–`10.000 KWD`).
+  - Synchronized cache-buster assertion (`?v=05`) in `Phase07CheckoutUiRefinementTest.php`.
+- **Verification:**
+  - **Tests:** Intentionally **not** re-run per owner request (`ومتعملش تيستات بعد ما تطبق`).
+  - **Browser (`http://127.0.0.1:8097`):** Verified `phase07-checkout.css?v=05`, 2-column × 4-row Kuwait shipping grid on desktop EN/AR, 1-column × 8-row grid on mobile (`390×844`), `0px` horizontal overflow, `topDiff = 0px` at `scrollY = 0`, sticky `<aside id="order_review">` at `top: 88px` after `450px` scroll, and accurate total update (`Mubarak Al-Kabeer` `27.463 KWD` → `Border areas` `34.463 KWD`, `+7.000 KWD`).

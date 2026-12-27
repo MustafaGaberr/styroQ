@@ -4,7 +4,7 @@
 
 @section('css')
 <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.min.css" rel="stylesheet">
-<link rel="stylesheet" href="{{asset('web_assets/css/phase07-checkout.css?v=04')}}" />
+<link rel="stylesheet" href="{{asset('web_assets/css/phase07-checkout.css?v=05')}}" />
 @endsection
 
 @section('js')
@@ -531,7 +531,7 @@
                                         v-model="data.notes"
                                         id="message"
                                         class="form-control sq-textarea @error('notes') is-invalid @enderror"
-                                        rows="4"
+                                        rows="3"
                                         name="notes"
                                         placeholder="{{__('web.order_notes_placeholder')}}"
                                         @error('notes') aria-invalid="true" aria-describedby="notes-error" @enderror

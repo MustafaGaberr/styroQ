@@ -134,7 +134,7 @@
 .sq-checkout-page .sq-checkout-main {
     display: flex;
     flex-direction: column;
-    gap: 22px;
+    gap: 18px;
     min-width: 0;
 }
 
@@ -190,7 +190,7 @@
     border: 1px solid #e2e8f0;
     border-radius: 14px;
     box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
-    padding: 24px 26px;
+    padding: 22px 24px;
     min-width: 0;
 }
 
@@ -303,7 +303,7 @@
 }
 
 .sq-checkout-page .sq-textarea {
-    min-height: 108px;
+    min-height: 88px;
     resize: vertical;
 }
 
@@ -370,9 +370,9 @@
    6. Selectable Shipping / Delivery Method Cards
    ========================================================================== */
 .sq-checkout-page .sq-shipping-list {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
 }
 
 .sq-checkout-page .sq-shipping-card {
@@ -380,9 +380,10 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 14px;
-    padding: 15px 18px;
-    border-radius: 12px;
+    gap: 10px;
+    min-height: 52px;
+    padding: 12px 14px;
+    border-radius: 10px;
     border: 1.5px solid #e2e8f0;
     background-color: #ffffff;
     cursor: pointer;
@@ -461,9 +462,9 @@
 
 .sq-checkout-page .sq-shipping-name {
     color: #0f172a;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 600;
-    line-height: 1.4;
+    line-height: 1.35;
     overflow-wrap: break-word;
 }
 
@@ -473,7 +474,7 @@
     align-items: baseline;
     gap: 4px;
     color: #0f172a;
-    font-size: 15px;
+    font-size: 13.5px;
     font-weight: 700;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
@@ -493,7 +494,7 @@
     box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
     padding: 24px;
     position: sticky;
-    top: 96px;
+    top: 88px;
     align-self: start;
     min-width: 0;
 }
@@ -874,6 +875,12 @@
 
     .sq-checkout-page .sq-checkout-summary-row.is-total .sq-checkout-summary-val {
         font-size: 20px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .sq-checkout-page .sq-shipping-list {
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
