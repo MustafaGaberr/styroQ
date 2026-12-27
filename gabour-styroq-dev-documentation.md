@@ -4,7 +4,7 @@
 **Repository:** [MustafaGaberr/styroQ](https://github.com/MustafaGaberr/styroQ)  
 **Documentation owner:** Gabour  
 **Period:** November 2026 onward  
-**Reporting allocation:** 27 December 2026 (initialized after the 26 December close; actual creation timestamp retained in Git)  
+**Reporting allocation:** 27 December 2026 (initialized after the 26 December close; updated 28 December 2026 for Phases 09–10; actual timestamps retained in Git)  
 **Purpose:** A single, continuously maintained record of the original condition, verified improvements, remaining work, release evidence, and measurable business impact.
 
 > This is engineering documentation, not a claim that all findings have been resolved. Historical observations remain immutable. Append dated measurements and status changes, never rewrite a baseline to make a later result look better.
@@ -1133,7 +1133,7 @@ Additional historical observations from 1–2 November: inconsistent AR/EN produ
    - PR #8: `ui/phase-07-checkout` (`32ccc4a`) → `ui/phase-06-shopping-cart`
    - PR #9: `ui/phase-08-homepage-inner-pages` (`b9c8314`) → `ui/phase-07-checkout`
    - PR #10: `ui/phase-09-customer-account` (`3561ead`) → `ui/phase-08-homepage-inner-pages`
-   - Phase 10 PR: `ui/phase-10-performance-seo-final-qa` → `ui/phase-09-customer-account`
+   - Phase 10 PR: `ui/phase-10-performance-seo-final-qa` (`bff667f`) → `ui/phase-09-customer-account` *(Draft PR to be opened via compare URL below)*
 2. **For each PR in strict order (#3 → #4 → #5 → #6 → #7 → #8 → #9 → #10 → Phase 10):**
    - Confirm owner approval for that phase and verify green verify-only CI check on the PR.
    - Merge using a **merge commit (`--no-ff`)** — NEVER squash or rebase stacked history.
@@ -1143,6 +1143,6 @@ Additional historical observations from 1–2 November: inconsistent AR/EN produ
 3. **Stop & rollback procedure:** If CI/CD deployment, health check, or live smoke test fails on any step, **STOP** immediately — do not retarget or merge the next PR. Use the automatic rollback/backup produced by `scripts/deploy/remote-deploy.sh` or revert the failing merge commit on `main` via a new commit, verify `https://styroq.com` health, and diagnose offline.
 4. **Post-release verification:** After Phase 10 is live on `https://styroq.com`, submit `https://styroq.com/sitemap.xml` in Google Search Console, run matched desktop/mobile PageSpeed Insights + Lighthouse audits (EN & AR), verify `robots.txt`, `/merchant-feed.xml`, `/facebook-feed.xml`, branded 404, verified email-change flow with real SMTP, and Google OAuth re-confirmation.
 
-- **Commit / PR:** Branch `ui/phase-10-performance-seo-final-qa` — ready to commit, push, and open Draft PR targeting `ui/phase-09-customer-account` (`[Phase 10] Performance, SEO & Final Quality Assurance`).
+- **Commit / PR:** Branch `ui/phase-10-performance-seo-final-qa` pushed to `origin` (implementation commit `bff667f`). Automated Draft PR creation was unavailable in this environment (`git credential fill` returned no API token), so **no PR has been claimed as created**. Open Draft PR `[Phase 10] Performance, SEO & Final Quality Assurance` targeting base `ui/phase-09-customer-account` via direct compare URL: https://github.com/MustafaGaberr/styroQ/compare/ui/phase-09-customer-account...ui/phase-10-performance-seo-final-qa?expand=1
 - **Production release:** **Not deployed** — no PR merged, no push to `main`, awaiting explicit owner approval to begin sequential release.
-- **Owner approval / Status:** **Phase 10 complete locally — Ready for Draft PR & owner approval**.
+- **Owner approval / Status:** **Phase 10 complete & pushed — Open Draft PR via compare URL, then await owner approval**.
