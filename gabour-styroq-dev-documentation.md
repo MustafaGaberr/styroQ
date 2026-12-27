@@ -793,10 +793,10 @@ Additional historical observations from 1–2 November: inconsistent AR/EN produ
 - **Local preview URLs:**
   - Phase 06 baseline: `http://127.0.0.1:8096`
   - Phase 07 active preview: `http://127.0.0.1:8097`
-- **Commit / PR:** Branch `ui/phase-07-checkout` (targeting `ui/phase-06-shopping-cart`), Draft PR pending creation. **Not** merged.
+- **Commit / PR:** Branch `ui/phase-07-checkout`, implementation commit `1e95e42`, [Draft PR #8](https://github.com/MustafaGaberr/styroQ/pull/8) targeting `ui/phase-06-shopping-cart` (`[Phase 07] Checkout & Payment UI/UX Refinement`). **Not** merged.
 - **Phase 10 Future Backlog Retained (Unchanged):**
   - Contact cards equal heights across desktop and tablet.
   - Entire blog cards clickable (preserving localized URLs and keyboard accessibility).
   - Industrial product-card hover overlay and title contrast on product category pages.
 - **Production release:** **Not deployed** — no PR merged, no push to `main`, no Phase 08 started.
-- **Owner approval / Status:** **Draft PR pending — Awaiting owner approval**.
+- **Owner approval / Status:** **Draft PR #8 open — Awaiting owner approval**.
