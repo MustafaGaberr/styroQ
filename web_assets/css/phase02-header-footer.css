@@ -402,19 +402,50 @@ header .header-cart-link .styroq-cart-svg {
     height: 20px;
 }
 
-header .header-cart-badge {
+header .header-cart-badge,
+.zmm-wrapper .zmm-inner .zmm-main-nav .header-cart-badge {
+    width: 22px;
+    height: 22px;
+    min-width: 22px;
+    max-width: 22px;
+    padding: 0;
+    border-radius: 50% !important;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    top: -8px;
+    inset-inline-end: -9px;
     background-color: #00acee !important;
     color: #ffffff !important;
     border: 2px solid #1a1a1d;
-    min-width: 19px;
-    height: 19px;
-    padding: 0 5px;
-    top: -6px;
-    inset-inline-end: -7px;
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 700;
     line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+header .header-cart-badge[data-cart-digits="2"],
+.zmm-wrapper .zmm-inner .zmm-main-nav .header-cart-badge[data-cart-digits="2"] {
+    font-size: 9.5px;
+    letter-spacing: -0.02em;
+}
+
+header .header-cart-badge[data-cart-digits="3"],
+.zmm-wrapper .zmm-inner .zmm-main-nav .header-cart-badge[data-cart-digits="3"] {
+    font-size: 8px;
+    letter-spacing: -0.04em;
+}
+
+header .header-cart-badge[data-cart-digits="4"],
+.zmm-wrapper .zmm-inner .zmm-main-nav .header-cart-badge[data-cart-digits="4"] {
+    font-size: 7px;
+    letter-spacing: -0.06em;
 }
 
 /* Tablet navbar tightening so links stay cleanly aligned */
@@ -706,9 +737,7 @@ header .mobile-header a.zmm-toggle i {
 }
 
 .zmm-wrapper .zmm-inner .zmm-main-nav .header-cart-badge {
-    background-color: #00acee !important;
-    color: #ffffff !important;
-    border: 2px solid #181a1f;
+    border-color: #181a1f;
 }
 
 .zmm-wrapper .zmm-main-nav ul.theme-mobile-menu > li > a.header-lang-link {

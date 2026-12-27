@@ -172,7 +172,7 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
     <link rel="stylesheet" href="{{asset('web_assets/css/color-schemes/red.css')}}" id="changeable-colors"  /> 
     <!-- Main Style -->
     <link rel="stylesheet" href="{{asset('web_assets/css/style.css?v=02')}}" class="main-style"  />
-    <link rel="stylesheet" href="{{asset('web_assets/css/phase02-header-footer.css?v=01')}}" />
+    <link rel="stylesheet" href="{{asset('web_assets/css/phase02-header-footer.css?v=02')}}" />
     <link rel="stylesheet" href="{{ asset('assets/fontawesome/css/all.css')}}">
     
     <!--<link rel="preconnect" href="https://fonts.googleapis.com">
@@ -330,14 +330,18 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
         .header-cart-badge {
             position: absolute;
             top: -8px;
-            inset-inline-end: -10px;
-            min-width: 18px;
-            height: 18px;
-            padding: 0 4px;
+            inset-inline-end: -9px;
+            width: 22px;
+            height: 22px;
+            min-width: 22px;
+            max-width: 22px;
+            padding: 0;
+            border-radius: 50%;
+            box-sizing: border-box;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 10px;
+            font-size: 11px;
             font-weight: 700;
             line-height: 1;
             color: #ffffff;
