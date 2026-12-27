@@ -553,9 +553,8 @@
     width: 100%;
     min-height: 320px;
     border-radius: 12px;
-    border: 1px solid #0095cf;
-    background-color: #00acee;
-    background-image: none;
+    border: 1px solid #e2e8f0;
+    background: radial-gradient(circle at 50% 45%, #f8fafc 0%, #eef2f6 65%, #e2e8f0 100%);
     box-shadow: none;
     overflow: hidden;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
@@ -606,7 +605,7 @@
     justify-content: center;
     gap: 12px;
     padding: 24px;
-    background-color: rgba(0, 172, 238, 0.92);
+    background-color: rgba(248, 250, 252, 0.94);
     backdrop-filter: blur(4px);
     transition: opacity 0.25s ease, visibility 0.25s ease;
 }
@@ -621,8 +620,8 @@
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    border: 3px solid rgba(255, 255, 255, 0.3);
-    border-top-color: #ffffff;
+    border: 3px solid #e2e8f0;
+    border-top-color: #00acee;
     animation: sqPdSpin 0.85s linear infinite;
 }
 
@@ -633,7 +632,7 @@
 }
 
 .sq-product-page #loader-text.sq-pd-loader-text {
-    color: #ffffff;
+    color: #0f172a;
     font-size: 14px;
     font-weight: 600;
     line-height: 1.4;
@@ -642,7 +641,7 @@
 .sq-product-page #progress-bar.sq-pd-progress-bar {
     width: min(240px, 72vw);
     height: 6px;
-    background-color: rgba(255, 255, 255, 0.3);
+    background-color: #e2e8f0;
     border-radius: 999px;
     overflow: hidden;
 }
@@ -650,7 +649,7 @@
 .sq-product-page #progress-fill.sq-pd-progress-fill {
     width: 0%;
     height: 100%;
-    background-color: #ffffff;
+    background-color: #00acee;
     border-radius: 999px;
     transition: width 0.2s ease;
 }
