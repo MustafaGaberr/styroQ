@@ -351,11 +351,17 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
         .zmm-wrapper .zmm-inner .zmm-main-nav .header-cart-link .styroq-cart-svg {
             color: #ffffff;
         }
-        .menu-svg-icon .styroq-icon {
-            width: 1em;
-            height: 1em;
+        .styroq-icon {
+            display: inline-block;
+            width: 1.05em;
+            height: 1.05em;
             vertical-align: -0.15em;
-            margin-inline-end: 0.2em;
+            flex-shrink: 0;
+            color: currentColor;
+            margin-inline-end: 0.3em;
+        }
+        .zmm-wrapper .zmm-inner .zmm-main-nav .styroq-icon {
+            color: #ffffff;
         }
         .styroq-add-to-cart-btn {
             display: inline-flex !important;

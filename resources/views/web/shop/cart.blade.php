@@ -573,7 +573,7 @@
                         <div class="shop text-center">
                             <h2 class="mx-5 text-black-50">{{__('web.cart_empty')}}</h2>
                             <a href="{{route('web.shop')}}" class="btn btn-default mt-5">
-                                <span class="menu-svg-icon">@include('web.partials.icon', ['name' => 'cart'])</span> {{__('web.start_shopping')}}
+                                @include('web.partials.icon', ['name' => 'cart']){{__('web.start_shopping')}}
                             </a>
                         </div>
                         

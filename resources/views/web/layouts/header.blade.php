@@ -115,7 +115,7 @@
                                                 </li> --}}
                                                 <li>
                                                     <a href="javascript:void(0);" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                                                        <span class="menu-svg-icon">@include('web.partials.icon', ['name' => 'logout'])</span> {{__('web.logout')}}
+                                                        @include('web.partials.icon', ['name' => 'logout']){{__('web.logout')}}
                                                     </a>
                                                 </li>
                                             </ul>
@@ -139,7 +139,7 @@
                                         </li>
                                         @else
                                         <li class="{{Route::currentRouteName()=='web.login.show'?'active':''}} menu-item">
-                                            <a href="{{route('web.login.show')}}"><span class="menu-svg-icon">@include('web.partials.icon', ['name' => 'user'])</span> {{__('web.login')}}</a>
+                                            <a href="{{route('web.login.show')}}" class="header-login-link">@include('web.partials.icon', ['name' => 'user']){{__('web.login')}}</a>
                                         </li>
                                         @endif
                                         
