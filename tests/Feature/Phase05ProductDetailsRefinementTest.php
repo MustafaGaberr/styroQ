@@ -76,7 +76,7 @@ class Phase05ProductDetailsRefinementTest extends TestCase
         $this->assertStringContainsString('custom.js?v=06', $appView);
 
         $productView = (string) file_get_contents(resource_path('views/web/shop/product.blade.php'));
-        $this->assertStringContainsString('phase05-product-details.css?v=06', $productView);
+        $this->assertStringContainsString('phase05-product-details.css?v=07', $productView);
 
         $shopView = (string) file_get_contents(resource_path('views/web/shop/products.blade.php'));
         $this->assertStringContainsString('phase04-shop.css?v=03', $shopView);
@@ -126,7 +126,7 @@ class Phase05ProductDetailsRefinementTest extends TestCase
         $response->assertOk();
 
         // Scoped Phase 05 layout & direction
-        $response->assertSee('web_assets/css/phase05-product-details.css?v=06', false);
+        $response->assertSee('web_assets/css/phase05-product-details.css?v=07', false);
         $response->assertSee('class="page-title-wrap typo-white sq-product-header" dir="'.$dir.'"', false);
         $response->assertSee('class="content-wrapper pad-none sq-product-page" dir="'.$dir.'"', false);
 
