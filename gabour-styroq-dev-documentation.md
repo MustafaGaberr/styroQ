@@ -723,3 +723,14 @@ Additional historical observations from 1–2 November: inconsistent AR/EN produ
   - Industrial product-card hover overlay and title contrast on product category pages.
 - **Production release:** **Not deployed** — no PR merged, no push to `main`, no Phase 07 started.
 - **Owner approval / Status:** **Draft PR open — Awaiting owner approval**.
+
+#### Phase 06 Follow-up Polish — Hostinger-Inspired Order Summary Sidebar (27 December 2026)
+- **Scope (`lang/en/web.php`, `lang/ar/web.php`, `resources/views/web/shop/cart.blade.php`, `phase06-shopping-cart.css?v=02` mirrored to `web_assets/css/`):**
+  - Added localized `web.cart_savings` (`"You're saving :amount from offers"` / `"أنت توفّر :amount من العروض"`).
+  - Upgraded the sidebar Order Summary card to a Hostinger-inspired layout showing ONLY real backend values (no taxes, coupons, or extra fees):
+    - Per-item breakdown (`name × qty` with muted strikethrough original line total beside bold discounted total).
+    - Divider + `Subtotal` row + divider + bold `Total` row displaying strikethrough original subtotal beside bold cyan final total when discounts apply.
+    - Soft mint-green savings banner pill (`.sq-cart-savings-banner`) with tag icon highlighting exact offer savings whenever `discountSavings > 0.0005`.
+    - Live sync status strip rendered only when active (no idle vertical gap), followed by full-width Checkout and secondary Shop buttons.
+  - Synchronized cache-buster assertion (`?v=02`) in `tests/Feature/Phase06ShoppingCartRefinementTest.php`.
+  - **Tests:** Intentionally **not** re-run per owner request (`بدون تيستات او اختبارات`).

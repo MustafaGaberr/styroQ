@@ -118,6 +118,7 @@ return [
     'cart_totals' => 'Cart totals',
     'checkout' => 'Checkout',
     'cart_empty' => 'Your cart is empty',
+    'cart_savings' => "You're saving :amount from offers",
     'start_shopping' => 'Start Shopping',
     'billing_details' => 'Billing details',
     'first_name' => 'First name',

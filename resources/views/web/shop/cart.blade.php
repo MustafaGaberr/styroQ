@@ -4,7 +4,7 @@
 
 @section('css')
 <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.min.css" rel="stylesheet">
-<link rel="stylesheet" href="{{asset('web_assets/css/phase06-shopping-cart.css?v=01')}}" />
+<link rel="stylesheet" href="{{asset('web_assets/css/phase06-shopping-cart.css?v=02')}}" />
 <style>
     .product-quantity input[type="number"],
     .product-quantity input[type="number"]:hover,
@@ -66,6 +66,8 @@
     const initialServerTotal = @json($initialTotal);
     const isRtlLocale = @json(app()->getLocale() === 'ar');
     const qtyLabel = @json(__('web.quantity'));
+    const savingsTemplate = @json(__('web.cart_savings', ['amount' => '__AMOUNT__']));
+    const [savingsPrefix = '', savingsSuffix = ''] = String(savingsTemplate).split('__AMOUNT__');
 
     createApp({
         data() {
@@ -73,6 +75,8 @@
                 cart: JSON.parse(JSON.stringify(initialCart)), // Desired displayed state
                 confirmedCart: JSON.parse(JSON.stringify(initialCart)), // Last confirmed server state
                 qtyLabel: qtyLabel,
+                savingsPrefix: savingsPrefix,
+                savingsSuffix: savingsSuffix,
                 serverSubtotal: Number(initialServerSubtotal) || 0,
                 serverTotal: Number(initialServerTotal) || 0,
                 desiredRevision: 0,
@@ -688,6 +692,30 @@
                             <h2 class="sq-cart-summary-title">{{__('web.cart_totals')}}</h2>
 
                             <div class="sq-cart-summary-rows" :class="{ 'is-syncing': busy }">
+                                <!-- Per-item breakdown -->
+                                <div class="sq-cart-summary-items">
+                                    <div class="sq-cart-summary-item" v-for="item in cart" :key="'summary-' + item.product_id">
+                                        <span class="sq-cart-summary-item-name">
+                                            <span class="sq-cart-summary-item-label">@{{ item.name }} <span class="sq-cart-summary-item-qty">&times; @{{ safeDisplayQty(item.qty) }}</span></span>
+                                        </span>
+                                        <span class="sq-cart-summary-item-prices" v-if="Number(item.discount) > 0">
+                                            <span class="sq-cart-summary-strike">
+                                                <span class="shop-Price-currencySymbol">{{__('web.currency')}}</span>@{{ formatMoney(safeDisplayQty(item.qty) * Number(item.price)) }}
+                                            </span>
+                                            <span class="sq-cart-summary-item-price">
+                                                <span class="shop-Price-currencySymbol">{{__('web.currency')}}</span>@{{ formatMoney(safeDisplayQty(item.qty) * Number(item.final_price)) }}
+                                            </span>
+                                        </span>
+                                        <span class="sq-cart-summary-item-prices" v-else>
+                                            <span class="sq-cart-summary-item-price">
+                                                <span class="shop-Price-currencySymbol">{{__('web.currency')}}</span>@{{ formatMoney(safeDisplayQty(item.qty) * Number(item.price)) }}
+                                            </span>
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div class="sq-cart-summary-divider" role="separator"></div>
+
                                 <div class="sq-cart-summary-row">
                                     <span class="sq-cart-summary-label">{{__('web.subtotal')}}</span>
                                     <span class="sq-cart-summary-val">
@@ -695,24 +723,33 @@
                                     </span>
                                 </div>
 
-                                <div class="sq-cart-summary-row is-discount" v-if="discountSavings > 0.0005">
-                                    <span class="sq-cart-summary-label">{{__('web.offer')}}</span>
-                                    <span class="sq-cart-summary-val">
-                                        <span>&minus;</span><span><span class="shop-Price-currencySymbol">{{__('web.currency')}}</span>@{{ formatMoney(discountSavings) }}</span>
-                                    </span>
-                                </div>
-
                                 <div class="sq-cart-summary-divider" role="separator"></div>
 
                                 <div class="sq-cart-summary-row is-total">
                                     <span class="sq-cart-summary-label">{{__('web.total')}}</span>
-                                    <strong class="sq-cart-summary-val">
-                                        <span class="shop-Price-currencySymbol">{{__('web.currency')}}</span>@{{ formatMoney(total) }}
-                                    </strong>
+                                    <span class="sq-cart-summary-total-prices">
+                                        <span class="sq-cart-summary-strike" v-if="discountSavings > 0.0005">
+                                            <span class="shop-Price-currencySymbol">{{__('web.currency')}}</span>@{{ formatMoney(subtotal) }}
+                                        </span>
+                                        <strong class="sq-cart-summary-val">
+                                            <span class="shop-Price-currencySymbol">{{__('web.currency')}}</span>@{{ formatMoney(total) }}
+                                        </strong>
+                                    </span>
                                 </div>
                             </div>
 
-                            <div class="sq-cart-status-wrap" aria-live="polite">
+                            <!-- Soft Green Savings Banner -->
+                            <div class="sq-cart-savings-banner" v-if="discountSavings > 0.0005" role="status">
+                                <span class="sq-cart-savings-icon" aria-hidden="true">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                        <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                                        <line x1="7" y1="7" x2="7.01" y2="7"></line>
+                                    </svg>
+                                </span>
+                                <span>@{{ savingsPrefix }}<strong class="sq-cart-savings-amount"><span class="shop-Price-currencySymbol">{{__('web.currency')}}</span>@{{ formatMoney(discountSavings) }}</strong>@{{ savingsSuffix }}</span>
+                            </div>
+
+                            <div class="sq-cart-status-wrap" v-if="busy || lastSyncFailed || syncSuccessVisible" aria-live="polite">
                                 <div class="sq-cart-status is-loading" v-if="busy" role="status">
                                     <span class="sq-cart-spinner" aria-hidden="true"></span>
                                     <span>{{__('web.loading')}}</span>
