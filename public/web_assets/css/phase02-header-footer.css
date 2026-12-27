@@ -1,0 +1,966 @@
+/*
+ * StyroQ — Phase 02: Scoped Header, Navigation, Mobile Menu & Footer Refinements
+ * Scope strictly limited to: header, .zmm-wrapper, and footer#footer.
+ * Preserves existing brand palette (#00acee, #28292d, #1a1a1d, #0e1319, #ffffff).
+ * No content, structure, or unrelated page components are altered.
+ */
+
+/* ==========================================================================
+   1. Desktop Topbar (header .topbar)
+   ========================================================================== */
+header .topbar {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 6px 0;
+}
+
+header .topbar .basic-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    gap: 16px;
+}
+
+header .topbar .basic-container::before,
+header .topbar .basic-container::after {
+    display: none;
+    content: none;
+}
+
+header .topbar .topbar-items {
+    float: none !important;
+    display: flex;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+}
+
+header .topbar .topbar-items > li {
+    height: auto;
+    line-height: 1.4;
+    padding: 0 !important;
+    display: flex;
+    align-items: center;
+}
+
+header .topbar .header-address {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: #e5e7eb;
+}
+
+header .topbar .header-address img {
+    display: inline-block;
+    width: auto;
+    height: auto;
+    max-height: 32px;
+    vertical-align: middle;
+}
+
+header .topbar .header-address a[href^="tel:"] img {
+    max-height: 22px;
+}
+
+header .topbar .header-address .ti-email {
+    padding-right: 0;
+    margin-inline-start: 6px;
+    margin-inline-end: -6px;
+    font-size: 14px;
+    line-height: 1;
+    color: #00acee;
+    vertical-align: middle;
+}
+
+header .topbar .header-address a {
+    color: #e5e7eb;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    border-radius: 4px;
+    transition: color 0.2s ease;
+}
+
+header .topbar .header-address a:hover {
+    color: #00acee;
+}
+
+header .topbar .header-address a:focus-visible {
+    color: #00acee;
+    outline: 2px solid #00acee;
+    outline-offset: 2px;
+}
+
+header .topbar .social-icons {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+header .topbar .social-icons a {
+    width: 32px;
+    height: 32px;
+    line-height: 32px;
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: #e5e7eb;
+    background-color: transparent;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+header .topbar .social-icons a:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #00acee;
+}
+
+header .topbar .social-icons a:focus-visible {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #00acee;
+    outline: 2px solid #00acee;
+    outline-offset: 2px;
+}
+
+header .topbar .social-icons a span {
+    width: auto;
+    height: auto;
+    line-height: 1;
+    margin: 0;
+    font-size: 13px;
+}
+
+/* ==========================================================================
+   2. Desktop Main Navbar (header .header-inner .sticky-outer .navbar)
+   ========================================================================== */
+header .header-inner .sticky-outer .sticky-head {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+header .header-inner .sticky-outer .sticky-head.header-sticky {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+header .header-inner .navbar .navbar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 74px;
+    gap: 20px;
+}
+
+header .header-inner .sticky-head.header-sticky .navbar .navbar-inner {
+    min-height: 64px;
+}
+
+header .header-inner .navbar .navbar-items {
+    float: none !important;
+    display: flex;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+}
+
+header .header-inner .navbar .navbar-items > li {
+    float: none !important;
+    line-height: normal;
+    display: flex;
+    align-items: center;
+}
+
+header .header-inner .navbar .logo-general,
+header .header-inner .navbar .logo-sticky {
+    align-items: center;
+}
+
+header .header-inner .navbar .sticky-head .logo-general {
+    display: inline-flex;
+}
+
+header .header-inner .navbar .logo-general img {
+    width: auto;
+    height: auto;
+    max-height: 38px;
+    display: block;
+}
+
+header .header-inner .header-sticky .logo-sticky img {
+    width: auto !important;
+    height: auto;
+    max-height: 34px;
+    padding: 0;
+    display: block;
+}
+
+header .header-inner ul.nav.navbar-main {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+}
+
+header .header-inner ul.nav.navbar-main > li {
+    position: relative;
+    display: flex;
+    align-items: center;
+    line-height: normal;
+}
+
+header .header-inner ul.nav.navbar-main > li > a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 13px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: 0.6px;
+    color: #f8fafc;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+header .header-inner .navbar-inner[dir="rtl"] ul.nav.navbar-main > li > a {
+    letter-spacing: 0;
+    font-size: 14px;
+    text-transform: none;
+}
+
+header .header-inner ul.nav.navbar-main > li > a:hover {
+    color: #00acee;
+    background-color: rgba(0, 172, 238, 0.1);
+}
+
+header .header-inner ul.nav.navbar-main > li.active > a {
+    color: #00acee;
+    background-color: rgba(0, 172, 238, 0.14);
+}
+
+header .header-inner ul.nav.navbar-main > li > a:focus-visible {
+    color: #00acee;
+    outline: 2px solid #00acee;
+    outline-offset: 2px;
+}
+
+/* Standardized header icon sizing (spacing handled by flex gap) */
+header .header-shop-link .styroq-cart-svg,
+header .header-login-link .styroq-icon,
+header .navbar-main .dropdown-menu .styroq-icon {
+    width: 16px;
+    height: 16px;
+    margin-inline-end: 0;
+    vertical-align: middle;
+    flex-shrink: 0;
+}
+
+/* Language switcher pill */
+header .header-inner ul.nav.navbar-main > li > a.header-lang-link {
+    padding: 6px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    line-height: 1.2;
+    margin-inline-start: 4px;
+}
+
+header .header-inner ul.nav.navbar-main > li > a.header-lang-link:hover,
+header .header-inner ul.nav.navbar-main > li > a.header-lang-link:focus-visible {
+    border-color: #00acee;
+    background-color: rgba(0, 172, 238, 0.14);
+    color: #00acee;
+}
+
+/* ==========================================================================
+   3. Desktop Dropdowns (Products & Account Menu)
+   ========================================================================== */
+header .header-inner .navbar-main li.dropdown > ul.dropdown-menu {
+    background-color: #1f2228 !important;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-top: 2px solid #00acee;
+    border-radius: 8px;
+    padding: 6px;
+    min-width: 224px;
+    margin-top: 0;
+    top: calc(100% + 4px);
+    left: 0;
+    right: auto;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(6px);
+    transform-origin: top center;
+    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+    display: block;
+    z-index: 1050;
+}
+
+header .header-inner .navbar-inner[dir="rtl"] .navbar-main li.dropdown > ul.dropdown-menu {
+    left: auto;
+    right: 0;
+}
+
+/* Align Account dropdown (second-to-last menu item before language switcher) to end edge */
+header .header-inner .navbar-main li.dropdown:nth-last-child(2) > ul.dropdown-menu {
+    left: auto;
+    right: 0;
+}
+
+header .header-inner .navbar-inner[dir="rtl"] .navbar-main li.dropdown:nth-last-child(2) > ul.dropdown-menu {
+    left: 0;
+    right: auto;
+}
+
+/* Safe hover bridge so cursor moving from trigger to menu does not close it */
+header .header-inner .navbar-main li.dropdown > ul.dropdown-menu::before {
+    content: "";
+    position: absolute;
+    top: -10px;
+    left: 0;
+    right: 0;
+    height: 10px;
+}
+
+header .header-inner .navbar-main li.dropdown:hover > ul.dropdown-menu,
+header .header-inner .navbar-main li.dropdown:focus-within > ul.dropdown-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    border-top-color: #00acee;
+}
+
+header .header-inner .navbar-main .dropdown-menu > li {
+    margin: 0;
+    padding: 0;
+}
+
+header .header-inner .navbar-main .dropdown-menu > li > a,
+header .header-inner .navbar-main .dropdown-menu:not(.mega-dropdown-menu) > li:first-child > a,
+header .header-inner .navbar-main .dropdown-menu:not(.mega-dropdown-menu) > li:last-child > a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px !important;
+    border-radius: 6px;
+    border-bottom: none !important;
+    color: #f1f5f9;
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.4;
+    text-align: start;
+    white-space: nowrap;
+    background-color: transparent;
+    transition: background-color 0.18s ease, color 0.18s ease, padding-inline-start 0.18s ease;
+}
+
+header .header-inner .navbar-main .dropdown-menu > li > a:hover,
+header .header-inner .navbar-main .dropdown-menu > li > a:focus-visible {
+    background-color: rgba(0, 172, 238, 0.14);
+    color: #00acee;
+    padding-left: 14px !important;
+    padding-inline-start: 18px !important;
+    outline: none;
+}
+
+header .header-inner .navbar-main .dropdown-menu > li > a:focus-visible {
+    box-shadow: inset 0 0 0 2px #00acee;
+}
+
+header .header-inner .navbar-inner[dir="rtl"] .navbar-main .dropdown-menu > li > a:hover,
+header .header-inner .navbar-inner[dir="rtl"] .navbar-main .dropdown-menu > li > a:focus-visible {
+    padding-left: 14px !important;
+    padding-right: 18px !important;
+}
+
+/* ==========================================================================
+   4. Cart Icon & Badge
+   ========================================================================== */
+header .header-inner ul.nav.navbar-main > li.header-cart-item > a.header-cart-link {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+}
+
+header .header-cart-link .styroq-cart-svg {
+    width: 20px;
+    height: 20px;
+}
+
+header .header-cart-badge {
+    background-color: #00acee !important;
+    color: #ffffff !important;
+    border: 2px solid #1a1a1d;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    top: -6px;
+    inset-inline-end: -7px;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+/* Tablet navbar tightening so links stay cleanly aligned */
+@media (min-width: 1025px) and (max-width: 1200px) {
+    header .header-inner ul.nav.navbar-main > li > a {
+        padding: 8px 10px;
+        font-size: 12.5px;
+    }
+
+    header .header-inner .navbar-inner[dir="rtl"] ul.nav.navbar-main > li > a {
+        font-size: 13px;
+    }
+}
+
+/* ==========================================================================
+   5. Mobile Header & Mobile Drawer (.zmm-wrapper)
+   ========================================================================== */
+header .mobile-header .sticky-head {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+header .mobile-header .basic-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 64px;
+    position: relative;
+}
+
+header .mobile-header .basic-container::before,
+header .mobile-header .basic-container::after {
+    display: none;
+    content: none;
+}
+
+header .mobile-header .mobile-header-items {
+    float: none !important;
+    display: flex;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+}
+
+header .mobile-header .mobile-header-items > li {
+    height: 64px;
+    line-height: 64px;
+    display: flex;
+    align-items: center;
+}
+
+header .mobile-header .mobile-header-items.pull-center {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0 !important;
+}
+
+header .mobile-header .mobile-header-items.pull-center a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 4px;
+    border-radius: 6px;
+}
+
+header .mobile-header .mobile-header-items.pull-center a:focus-visible {
+    outline: 2px solid #00acee;
+    outline-offset: 2px;
+}
+
+header .mobile-header .mobile-header-items li a img {
+    width: auto;
+    height: auto;
+    max-height: 32px;
+    margin: 0;
+    padding: 0;
+    display: block;
+}
+
+header .mobile-header a.zmm-toggle {
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    color: #ffffff;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+header .mobile-header a.zmm-toggle:hover,
+header .mobile-header a.zmm-toggle:focus-visible {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #00acee;
+}
+
+header .mobile-header a.zmm-toggle:focus-visible {
+    outline: 2px solid #00acee;
+    outline-offset: 2px;
+}
+
+header .mobile-header a.zmm-toggle i {
+    font-size: 20px;
+    line-height: 1;
+}
+
+/* Mobile Drawer */
+.zmm-wrapper {
+    background-color: #181a1f !important;
+    max-width: 340px;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.65);
+}
+
+.zmm-wrapper .zmm-inner {
+    background-color: #181a1f !important;
+    padding: 24px 16px 32px;
+    min-height: 100%;
+}
+
+.zmm-wrapper .zmm-close.close {
+    width: 44px;
+    height: 44px;
+    top: 10px;
+    right: 10px;
+    left: auto;
+    border-radius: 50%;
+    opacity: 0.9;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.zmm-wrapper[dir="rtl"] .zmm-close.close {
+    right: auto;
+    left: 10px;
+}
+
+.zmm-wrapper .zmm-close.close::before,
+.zmm-wrapper .zmm-close.close::after {
+    left: 21px;
+    top: 14px;
+    height: 16px;
+    width: 2px;
+}
+
+.zmm-wrapper .zmm-close.close:hover,
+.zmm-wrapper .zmm-close.close:focus-visible {
+    background-color: rgba(255, 255, 255, 0.1);
+    opacity: 1;
+}
+
+.zmm-wrapper .zmm-close.close:focus-visible {
+    outline: 2px solid #00acee;
+    outline-offset: 2px;
+}
+
+.zmm-wrapper .mobile-logo-part {
+    padding: 8px 0 20px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.zmm-wrapper .mobile-logo-part img {
+    width: auto;
+    height: auto;
+    max-height: 34px;
+    display: inline-block;
+}
+
+.zmm-wrapper .zmm-main-nav ul.theme-mobile-menu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.zmm-wrapper .zmm-main-nav ul.theme-mobile-menu > li {
+    position: relative;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    line-height: normal;
+}
+
+.zmm-wrapper .zmm-main-nav ul.theme-mobile-menu > li:last-child {
+    border-bottom: none;
+}
+
+.zmm-wrapper .zmm-main-nav ul.theme-mobile-menu > li > a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 46px;
+    padding: 10px 14px;
+    padding-inline-end: 48px;
+    border-radius: 8px;
+    color: #f8fafc;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: start;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.zmm-wrapper .zmm-main-nav ul.theme-mobile-menu > li > a:hover,
+.zmm-wrapper .zmm-main-nav ul.theme-mobile-menu > li > a:focus-visible,
+.zmm-wrapper .zmm-main-nav ul.theme-mobile-menu > li.active > a {
+    background-color: rgba(0, 172, 238, 0.12);
+    color: #00acee;
+}
+
+.zmm-wrapper .zmm-main-nav ul.theme-mobile-menu > li > a:focus-visible {
+    outline: 2px solid #00acee;
+    outline-offset: -2px;
+}
+
+.zmm-wrapper .zmm-dropdown-toggle {
+    width: 44px;
+    height: 44px;
+    line-height: 44px;
+    text-align: center;
+    padding: 0;
+    top: 1px;
+    right: 0;
+    left: auto;
+    border-radius: 8px;
+    color: #00acee;
+    font-size: 14px;
+    transition: background-color 0.2s ease;
+}
+
+.zmm-wrapper[dir="rtl"] .zmm-dropdown-toggle {
+    right: auto;
+    left: 0;
+}
+
+.zmm-wrapper .zmm-dropdown-toggle:hover {
+    background-color: rgba(0, 172, 238, 0.12);
+}
+
+.zmm-wrapper .zmm-inner .zmm-main-nav .sub-nav {
+    list-style: none;
+    padding-left: 0;
+    padding-right: 0;
+    padding-inline-start: 16px;
+    margin: 2px 0 8px 0;
+    border-inline-start: 2px solid rgba(0, 172, 238, 0.35);
+}
+
+.zmm-wrapper .zmm-inner .zmm-main-nav .sub-nav > li > a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: #cbd5e1;
+    border-radius: 6px;
+    text-align: start;
+    text-decoration: none;
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.zmm-wrapper .zmm-inner .zmm-main-nav .sub-nav > li > a:hover,
+.zmm-wrapper .zmm-inner .zmm-main-nav .sub-nav > li > a:focus-visible {
+    background-color: rgba(0, 172, 238, 0.1);
+    color: #00acee;
+    outline: none;
+}
+
+.zmm-wrapper .zmm-inner .zmm-main-nav .styroq-icon,
+.zmm-wrapper .zmm-inner .zmm-main-nav .styroq-cart-svg {
+    color: #ffffff;
+    width: 17px;
+    height: 17px;
+    margin-inline-end: 0;
+    flex-shrink: 0;
+}
+
+.zmm-wrapper .zmm-inner .zmm-main-nav .header-cart-link {
+    min-height: 46px;
+}
+
+.zmm-wrapper .zmm-inner .zmm-main-nav .header-cart-badge {
+    background-color: #00acee !important;
+    color: #ffffff !important;
+    border: 2px solid #181a1f;
+}
+
+.zmm-wrapper .zmm-main-nav ul.theme-mobile-menu > li > a.header-lang-link {
+    width: fit-content;
+    min-height: 40px;
+    margin-top: 10px;
+    margin-inline-start: 14px;
+    padding: 6px 18px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* ==========================================================================
+   6. Footer (footer#footer)
+   ========================================================================== */
+footer#footer .footer-middle-wrap {
+    padding: 56px 0 44px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+footer#footer .footer-middle-wrap .row {
+    row-gap: 32px;
+}
+
+footer#footer .footer-widgets .widget {
+    margin-bottom: 0;
+}
+
+footer#footer .widget-title .title {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.4;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    position: relative;
+    text-align: start;
+    color: #ffffff;
+}
+
+footer#footer .widget-title .title::before {
+    content: "";
+    width: 36px;
+    height: 2px;
+    background-color: #00acee;
+    border-radius: 2px;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: auto;
+    top: auto;
+}
+
+footer#footer[dir="rtl"] .widget-title .title::before {
+    right: 0;
+    left: auto;
+}
+
+footer#footer .contact-info {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+footer#footer .contact-info li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #d1d5db;
+    text-align: start;
+}
+
+footer#footer .contact-info li:last-child {
+    margin-bottom: 0;
+}
+
+footer#footer .contact-info li > i {
+    margin: 5px 0 0 0;
+    width: 16px;
+    text-align: center;
+    flex-shrink: 0;
+    font-size: 14px;
+    line-height: 1;
+    color: #00acee;
+}
+
+footer#footer .contact-info li > span {
+    line-height: 1.65;
+    color: #d1d5db;
+}
+
+footer#footer .contact-info li > a {
+    color: #e5e7eb;
+    text-decoration: none;
+    word-break: break-word;
+    border-radius: 4px;
+    transition: color 0.2s ease;
+}
+
+footer#footer .contact-info li > a:hover {
+    color: #00acee;
+}
+
+footer#footer .contact-info li > a:focus-visible {
+    color: #00acee;
+    outline: 2px solid #00acee;
+    outline-offset: 2px;
+}
+
+footer#footer .footer-hours-branch {
+    display: block;
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 14.5px;
+    margin-top: 10px;
+    margin-bottom: 2px;
+}
+
+footer#footer .contact-info li:first-child .footer-hours-branch {
+    margin-top: 0;
+}
+
+footer#footer .menu-quick-links ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+footer#footer .menu-quick-links ul li {
+    padding: 0;
+    margin-bottom: 10px;
+    text-align: start;
+}
+
+footer#footer .menu-quick-links ul li:last-child {
+    margin-bottom: 0;
+}
+
+footer#footer .menu-quick-links ul li a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #e5e7eb;
+    font-size: 14px;
+    line-height: 1.5;
+    text-decoration: none;
+    border-radius: 4px;
+    transition: color 0.2s ease;
+}
+
+footer#footer .menu-quick-links ul li a::before {
+    padding-right: 0;
+    font-size: 11px;
+    color: #00acee;
+    line-height: 1;
+}
+
+footer#footer .menu-quick-links ul li a:hover {
+    color: #00acee;
+}
+
+footer#footer .menu-quick-links ul li a:focus-visible {
+    color: #00acee;
+    outline: 2px solid #00acee;
+    outline-offset: 2px;
+}
+
+footer#footer .contact-info-widget h4 {
+    font-size: 14px;
+    font-weight: 500;
+    color: #cbd5e1;
+    margin-bottom: 14px;
+    text-align: start;
+}
+
+footer#footer .social-icons {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+footer#footer .social-icons a {
+    width: 40px;
+    height: 40px;
+    line-height: 40px;
+    margin: 0;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    font-size: 15px;
+    text-decoration: none;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+footer#footer .social-icons a:hover {
+    background-color: #00acee;
+    border-color: #00acee;
+    color: #ffffff;
+    transform: translateY(-2px);
+}
+
+footer#footer .social-icons a:focus-visible {
+    background-color: #00acee;
+    border-color: #00acee;
+    color: #ffffff;
+    outline: 2px solid #00acee;
+    outline-offset: 2px;
+}
+
+footer#footer .social-icons a span {
+    line-height: 1;
+}
+
+/* Footer Copyright Bar */
+footer#footer .footer-bottom-wrap {
+    padding: 20px 0;
+    background-color: #0e1319;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+footer#footer .footer-bottom-items {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+footer#footer .footer-bottom-items .nav-item-inner {
+    color: #cbd5e1;
+    font-size: 13.5px;
+    line-height: 1.6;
+}
+
+@media (max-width: 767.98px) {
+    footer#footer .footer-middle-wrap {
+        padding: 40px 0 32px;
+    }
+
+    footer#footer[dir="rtl"] .social-icons {
+        padding-right: 62px;
+    }
+
+    footer#footer .footer-bottom-wrap {
+        padding: 18px 76px 24px 20px;
+    }
+}

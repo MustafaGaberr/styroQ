@@ -4,13 +4,13 @@
         <div class="mobile-header-inner">
             <div class="sticky-outer">
                 <div class="sticky-head">
-                    <div class="basic-container clearfix">
+                    <div class="basic-container clearfix" dir="{{__('web.dir')}}">
                         <ul class="nav mobile-header-items pull-left">
-                            <li class="nav-item"><a href="#" class="zmm-toggle img-before"><i class="ti-menu"></i></a></li>
+                            <li class="nav-item"><a href="#" class="zmm-toggle img-before" aria-label="Menu"><i class="ti-menu" aria-hidden="true"></i></a></li>
                         </ul>
                         <ul class="nav mobile-header-items pull-center">
                             <li>
-                                <a href="{{route('web.home')}}" class="img-before"><img src="{{asset('storages/images/site/'.$data['logo_image'])}}" class="img-fluid changeable-dark" title="StyroQ" width="103" height="45" alt="Logo"></a>
+                                <a href="{{route('web.home')}}" class="img-before"><img src="{{asset('storages/images/site/'.$data['logo_image'])}}" class="img-fluid changeable-dark" title="StyroQ" width="110" height="30" alt="Logo"></a>
                             </li>
                         </ul>
                         <ul class="nav mobile-header-items pull-right">
@@ -32,31 +32,29 @@
     <div class="header-inner header-1">
         <!--Topbar-->
         <div class="topbar full-view-switch semi-dark">
-            <div class="basic-container clearfix typo-dark">
+            <div class="basic-container clearfix typo-dark" dir="{{__('web.dir')}}">
                 <ul class="nav topbar-items pull-left">
                     <li class="nav-item">
-                        <ul class="nav header-info">
-                            <div class="header-address">
-                                <img src="{{asset('web_assets/images/7.AL-QatamiLogo-12-white.png')}}" title="Al-Qatami Logo" class="img-fluid changeable-dark" width="75" alt="Al-Qatami">
-                                
-                                {{-- <span class="ti-headphone-alt theme-color"></span>  --}}
-                                <a href="tel:{{$data['hotline']}}">
-                                    {{-- {{$data['hotline']}} --}}
-                                    <img src="{{asset('web_assets/images/viber_image_2022-06-13_10-04-46-943 copy.png')}}" title="{{__('web.call_us')}}" class="img-fluid changeable-dark" width="75" alt="{{__('web.call_us')}}">
-                                </a>
-                                <span class="ti-email theme-color ms-3"></span> 
-                                <a href="mailto:{{$data['email']}}">{{$data['email']}}</a>
-                            </div>
-                        </ul>
+                        <div class="header-address">
+                            <img src="{{asset('web_assets/images/7.AL-QatamiLogo-12-white.png')}}" title="Al-Qatami Logo" class="img-fluid changeable-dark" width="75" alt="Al-Qatami">
+                            
+                            {{-- <span class="ti-headphone-alt theme-color"></span>  --}}
+                            <a href="tel:{{$data['hotline']}}">
+                                {{-- {{$data['hotline']}} --}}
+                                <img src="{{asset('web_assets/images/viber_image_2022-06-13_10-04-46-943 copy.png')}}" title="{{__('web.call_us')}}" class="img-fluid changeable-dark" width="75" alt="{{__('web.call_us')}}">
+                            </a>
+                            <span class="ti-email theme-color" aria-hidden="true"></span>
+                            <a href="mailto:{{$data['email']}}">{{$data['email']}}</a>
+                        </div>
                     </li>
                 </ul>
                 <ul class="nav topbar-items pull-right">
                     <li class="nav-item">
                         <div class="social-icons typo-white">
-                            <a href="{{$data['facebook']}}" class="social-fb"><span class="ti-facebook"></span></a>
-                            <a href="{{$data['instagram']}}" class="social-instagram"><span class="ti-instagram"></span></a>
-                            <a href="{{$data['youtube']}}" class="social-youtube"><span class="ti-youtube"></span></a>
-                            <a href="{{$data['linkedin']}}" class="social-fb"><span class="ti-linkedin"></span></a>
+                            <a href="{{$data['facebook']}}" class="social-fb" aria-label="Facebook"><span class="ti-facebook" aria-hidden="true"></span></a>
+                            <a href="{{$data['instagram']}}" class="social-instagram" aria-label="Instagram"><span class="ti-instagram" aria-hidden="true"></span></a>
+                            <a href="{{$data['youtube']}}" class="social-youtube" aria-label="YouTube"><span class="ti-youtube" aria-hidden="true"></span></a>
+                            <a href="{{$data['linkedin']}}" class="social-fb" aria-label="LinkedIn"><span class="ti-linkedin" aria-hidden="true"></span></a>
                         </div>
                     </li>								
                 </ul>
@@ -73,8 +71,8 @@
                             <!--Overlay Menu Switch-->
                             <ul class="nav navbar-items pull-{{__('web.lang')=='en'?'left':'right'}}">
                                 <li class="list-item">
-                                    <a href="{{route('web.home')}}" class="logo-general"><img src="{{asset('storages/images/site/'.$data['logo_image'])}}" title="StyroQ" class="img-fluid changeable-light" width="130" height="57" alt="Logo" /></a>
-                                    <a href="{{route('web.home')}}" class="logo-sticky"><img src="{{asset('storages/images/site/'.$data['logo_image'])}}"  title="StyroQ" class="img-fluid changeable-light" width="133" height="35" alt="Logo" /></a>
+                                    <a href="{{route('web.home')}}" class="logo-general"><img src="{{asset('storages/images/site/'.$data['logo_image'])}}" title="StyroQ" class="img-fluid changeable-light" width="132" height="36" alt="Logo" /></a>
+                                    <a href="{{route('web.home')}}" class="logo-sticky"><img src="{{asset('storages/images/site/'.$data['logo_image'])}}"  title="StyroQ" class="img-fluid changeable-light" width="128" height="35" alt="Logo" /></a>
                                 </li>
                             </ul>
                             <!-- Menu -->
@@ -85,7 +83,7 @@
                                         <li class="{{Route::currentRouteName()=='web.home'?'active':''}} menu-item">
                                             <a href="{{route('web.home')}}">{{__('web.home')}}</a>
                                         </li>
-                                        <li class="dropdown menu-item dropdown-sub"><a href="javascript:void(0);">{{__('web.products')}}</a>
+                                        <li class="dropdown menu-item dropdown-sub"><a href="javascript:void(0);" aria-haspopup="true">{{__('web.products')}}</a>
                                             <ul class="dropdown-menu">
                                                 @foreach ($categories as $category)
                                                 <li><a href="{{route('web.category', $category->slug)}}">{{app()->getLocale()=='ar'?$category->name_ar:$category->name_en}}</a></li>
@@ -106,7 +104,7 @@
                                         </li>
                                         
                                         @if (Auth::user())
-                                        <li class="dropdown menu-item dropdown-sub"><a href="javascript:void(0);">{{__('web.user_welcome', ['name' => explode(' ', trim(Auth::user()->name))[0]])}}</a>
+                                        <li class="dropdown menu-item dropdown-sub"><a href="javascript:void(0);" aria-haspopup="true">{{__('web.user_welcome', ['name' => explode(' ', trim(Auth::user()->name))[0]])}}</a>
                                             <ul class="dropdown-menu">
                                                 {{-- <li>
                                                     <a href="{{route('web.cart.index')}}" >
@@ -146,9 +144,9 @@
                                         {{-- <li class="{{Route::currentRouteName()=='web.contact'?'active':''}} menu-item"><a href="{{route('web.contact')}}">{{__('web.contact')}}</a> --}}
                                             <li class="menu-item">
                                                 @if (__('web.lang')=='ar')
-                                                <a href="{{ LaravelLocalization::getLocalizedURL('en') }}" style="font-size: medium;">EN</a>    
+                                                <a href="{{ LaravelLocalization::getLocalizedURL('en') }}" class="header-lang-link">EN</a>    
                                                 @else
-                                                <a href="{{ LaravelLocalization::getLocalizedURL('ar') }}" style="font-size: medium;">AR</a>    
+                                                <a href="{{ LaravelLocalization::getLocalizedURL('ar') }}" class="header-lang-link">AR</a>    
                                                 @endif
                                             </li>									
                                         </ul>

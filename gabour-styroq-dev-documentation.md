@@ -86,9 +86,9 @@ Estimated savings are diagnostic opportunities, **not** guaranteed reductions, a
 | A11Y-02 | Insufficient contrast on email and WhatsApp links | **Production verified** (`d726450`, deploy run `52032116382`: darkened `#d32f35`/`#17803a` backgrounds, bold white labels, `focus-visible` ring, original icons preserved; Lighthouse re-measurement scheduled for later benchmark) |
 | A11Y-03 | Carousel dot buttons lack accessible names | Observed; Phase 9 |
 | A11Y-04 | Embedded videos/iframes lack descriptive titles | Observed; Phase 9 |
-| A11Y-05 | Icon-only links and mobile menu close link lack discernible names | **Partially deployed** (`d726450`, deploy run `52032116382`: `aria-label` on floating Email/WhatsApp links, `aria-hidden="true"` on icons, descriptive alt text on topbar/product images); mobile menu close link & remaining icon-only links scheduled for Phase 2 |
-| A11Y-06 | Invalid list structure in header/contact markup | Observed; Phase 2 |
-| BP-01 | Logo displayed with wrong aspect ratio (103×45, intrinsic 1139×311) | Observed; Phase 2 |
+| A11Y-05 | Icon-only links and mobile menu close link lack discernible names | **Partially deployed / Phase 02 Implemented locally** (`d726450` deployed floating button `aria-label`s; branch `ui/phase-02-header-footer` adds `aria-label` on `zmm-toggle`, `zmm-close`, and topbar/footer social links + `aria-hidden="true"` on decorative icons — awaiting visual approval & deploy) |
+| A11Y-06 | Invalid list structure in header/contact markup | **Implemented locally** (branch `ui/phase-02-header-footer`: removed invalid `<ul class="nav header-info"><div>` wrapper in topbar and 4 stray closing `</span>` tags in footer — awaiting visual approval & deploy) |
+| BP-01 | Logo displayed with wrong aspect ratio (103×45, intrinsic 1139×311) | **Implemented locally** (branch `ui/phase-02-header-footer`: updated logo `width`/`height` attributes to match `3.66:1` intrinsic ratio and `width: auto; height: auto` with `max-height` bounds — awaiting visual approval & deploy) |
 | SEO-01 | Products navigation is not crawlable (placeholder navigation target) | Observed; Phase 2/11 |
 | AGENT-01 | Agentic Browsing: CLS and accessibility-tree checks failed (0/2) | Observed; linked to PERF-04/A11Y-03/05 |
 
@@ -174,7 +174,7 @@ Retain current brand palette, recognizable navigation/content and business logic
 | Phase | Scope | Acceptance / initial backlog | State at initialization |
 |---|---|---|---|
 | 1 | Global UI fixes / design system | Remaining broken icons incl. Logout; missing labels, translations, contrast, spacing, reusable styling; dynamic current-year copyright (2027 when year changes); preserve already-fixed icons/cart | **Production verified** (`d726450`, deploy `52032116382`) |
-| 2 | Header / Footer | Accessible navigation and dropdowns, crawlable Products links, mobile drawer, icon contrast and labels, logo ratio, contact markup, consistent language switching | Planned |
+| 2 | Header / Footer | Accessible navigation and dropdowns, crawlable Products links, mobile drawer, icon contrast and labels, logo ratio, contact markup, consistent language switching | **Implemented locally** (branch `ui/phase-02-header-footer`; visual refinement only under content freeze — awaiting owner visual approval; **not** merged/deployed) |
 | 3 | Authentication | Correct page titles/registration button, password recovery wording, translate text, verify Remember Me behavior; preserve safe OAuth | Planned |
 | 4 | Shop | Product card layouts, consistent buttons, image sizes, search/filter/sort, mobile filters, localized UI, duplicate recommended items | Planned |
 | 5 | Product / 3D | Unified details layout, sufficient 3D contrast and space, dimension labels, interaction hint, synchronized product specifications, remove duplicated related products | Planned |
@@ -391,3 +391,46 @@ Additional historical observations from 1–2 November: inconsistent AR/EN produ
   - Confirm `StyroQ CI/CD` run succeeds and health checks pass.
   - Perform the one-time live `site_data` (`copyright`) update via **Admin Dashboard → Settings → `copyright`**.
   - **Phase 02 has NOT been started.**
+
+### 27 December 2026 — Phase 02: Header & Footer Visual Refinement
+
+- **Date/time and reporting day:** `2026-12-27 03:21 GMT+2` (Reporting day: **27 December 2026**).
+- **Phase / issue IDs:** Phase 02 (`A11Y-05`, `A11Y-06`, `BP-01`, header/dropdown/mobile drawer/footer visual refinement under strict content & functionality freeze).
+- **Precondition confirmed:** Phase 01 completed and verified on production; consolidated CI/CD workflow committed at `9e855b3` (`origin/main`).
+- **Before / root cause (verified directly on live `https://styroq.com`, EN & AR, Desktop `1440×900` & Mobile `390×844`):**
+  - **AR RTL misalignment:** Topbar remained LTR, AR desktop footer columns ordered LTR (`اتصل بنا` on left), AR mobile header toggle stayed on left, AR mobile drawer items/icons/close/toggle were all LTR, and AR mobile footer headings/underlines/icons/social links were left-aligned.
+  - **AR Products dropdown contrast/alignment:** Rendered semi-transparent gray over the hero background with left-aligned text extending rightward.
+  - **Logo aspect ratio (`BP-01`):** Mobile logo `103×45` (rendered `103×38.11`, ratio `2.70:1`) and desktop `130×57` vs intrinsic `1139×311` (`3.66:1`).
+  - **Mobile touch targets:** `a.zmm-toggle` was `20×15.33px` (EN) / `20×26px` (AR), `.zmm-close` was `32×32px`, and `.zmm-dropdown-toggle` was `38×45px` (all below `44×44px`).
+  - **Markup/accessibility (`A11Y-05`, `A11Y-06`):** Invalid `<ul class="nav header-info"><div class="header-address">` in topbar, 4 stray unmatched `</span>` tags and malformed `data-bg="images/bg/footer-bg.jpg')}}"` in footer, missing `aria-label` on `zmm-toggle`, `zmm-close`, and social links, missing `dir="ltr"` on footer phone link.
+  - **Mobile floating button overlap:** Fixed bottom-right Email/WhatsApp buttons overlapped the mobile footer copyright text (`390px`) and rightmost Arabic Facebook icon.
+- **Changes / files (strictly scoped; zero changes to `lang/`, `routes/`, `app/`, `config/`, `database/`, `.github/`, or visible EN/AR copy):**
+  - Created `web_assets/css/phase02-header-footer.css` and mirrored identically to `public/web_assets/css/phase02-header-footer.css` (all selectors scoped strictly to `header`, `.zmm-wrapper`, `footer#footer`):
+    - Flex-based topbar and navbar supporting clean RTL mirroring, subtle sticky shadow/border, standardized `16px` header icons, language switcher pill, hover/active/focus-visible states preserving brand palette (`#00acee`, `#28292d`, `#1a1a1d`, `#0e1319`, `#ffffff`).
+    - Solid dark (`#1f2228`) dropdowns with `#00acee` top accent, logical LTR/RTL alignment, hover bridge, and keyboard `:focus-within` reveal.
+    - Refined cart icon/badge (`#00acee` with `#1a1a1d` border ring).
+    - Mobile header & drawer refinements: `44×44px` minimum touch targets on `a.zmm-toggle`, `.zmm-close`, and `.zmm-dropdown-toggle`, true RTL alignment inside `.zmm-wrapper` without altering `custom.js` drawer animation, white SVG icons preserved.
+    - Footer refinements: logical start alignment, `#00acee` accent underlines mirroring in RTL, balanced vertical rhythm, standardized `40×40px` circular social buttons with hover/focus transitions, responsive tablet 2×2 grid (`col-md-6`), and mobile clearance (`padding: 18px 76px 24px 20px` on `.footer-bottom-wrap` + `padding-right: 62px` on `footer#footer[dir="rtl"] .social-icons`) so floating Email/WhatsApp buttons never overlap copyright text or Arabic social icons.
+  - Updated `resources/views/web/layouts/app.blade.php` (included `phase02-header-footer.css?v=01`, added `dir="{{ __('web.dir') }}"` on `.zmm-wrapper`, `aria-label="Close"` on `.zmm-close`, logo `width="128" height="35"`).
+  - Updated `resources/views/web/layouts/header.blade.php` (added `dir="{{ __('web.dir') }}"` on mobile header & topbar containers, `aria-label="Menu"` on `a.zmm-toggle`, removed invalid `<ul class="nav header-info">` wrapper, replaced `ms-3` with CSS logical spacing, added `aria-label` on social links + `aria-hidden="true"` on decorative icons, added `aria-haspopup="true"` on dropdown triggers, replaced inline `style="font-size: medium;"` with `.header-lang-link`, aligned logo `width`/`height` attributes to `3.66:1`).
+  - Updated `resources/views/web/layouts/footer.blade.php` (added `dir="{{ __('web.dir') }}"`, removed malformed `data-bg="images/bg/footer-bg.jpg')}}"`, added `col-md-6` for tablet 2×2 grid, removed 4 stray `</span>` tags, added `dir="ltr"` on phone link, wrapped branch labels in `.footer-hours-branch`, added `aria-label` on social links + `aria-hidden="true"` on icons). Preserved exact backend-driven `$footerCopyright` logic and `now()->year` rollover.
+  - Added `tests/Feature/Phase02HeaderFooterRefinementTest.php` (7 tests, 100 assertions covering EN/AR, guest/auth, mirrored CSS, direction scoping, accessibility labels, logo ratios, category loop, and 2026/2027 copyright rollover).
+- **Test, audit, visual and measurement evidence:**
+  - Full PHPUnit suite (PHP 8.4.28, synthetic `APP_KEY`): **`OK (246 tests, 2181 assertions)`** — 0 errors, 0 failures.
+  - BEFORE screenshots captured read-only on live `https://styroq.com` (EN/AR, Desktop `1440×900` & Mobile `390×844`).
+  - AFTER screenshots & interactive verification on local preview `http://127.0.0.1:8092` (scratch SQLite DB outside repo with exact 3 production categories and localized EN/AR `site_data` copyright strings):
+    - Desktop EN/AR header, logo ratio (`139.17×37.99`, exact `3.66:1`), hover + `focus-within` dropdowns (solid dark `#1f2228`, crisp contrast, RTL right-aligned).
+    - Desktop EN/AR footer (RTL column order verified: `اتصل بنا` right → `وسائل التواصل` left; phone `dir="ltr"`).
+    - Tablet (`768×1024`) EN/AR 2×2 footer grid verified.
+    - Mobile (`390×844`) EN/AR header, drawer (`a.zmm-toggle`, `.zmm-close`, `.zmm-dropdown-toggle` all `44×44px`), RTL drawer layout, white user/cart SVG icons, and mobile footer clearance (`31.41px` clear of floating buttons for copyright text, `17.41px` clear for Arabic Facebook icon).
+    - Authenticated EN/AR desktop header verified with `buyer@example.test` (`WELCOME AHMAD` / `مرحباً Ahmad` dropdown, `#header-cart-count` = `3`, Logout returns cleanly to guest `Login` / `تسجيل الدخول`).
+    - Language switching (`EN ↔ AR`) verified.
+    - Note: direct JS invocation of `window.updateHeaderCartCount(5)` could not run inside the sandboxed browser (`page.evaluate` unavailable); function code and test assertions are intact and unchanged.
+- **Commit / PR:** Branch `ui/phase-02-header-footer` (local only — **not** merged into `main`, **not** pushed).
+- **Production release / deployment run / health checks:** **Not deployed** — stopped at Approval Gate awaiting explicit owner visual approval.
+- **Owner approval:** Pending.
+- **Status:** `Implemented locally` (branch `ui/phase-02-header-footer`).
+- **Remaining risks / next steps:**
+  - Await owner visual approval on local preview (`http://127.0.0.1:8092`).
+  - Do **not** merge, push, deploy, trigger GitHub Actions, or start Phase 03 until approved.
+  - Note: crawlable `Products` link (`SEO-01`, currently `javascript:void(0);`) was intentionally kept unchanged under the Phase 02 strict content/functionality freeze and remains tracked for future decision/phase.

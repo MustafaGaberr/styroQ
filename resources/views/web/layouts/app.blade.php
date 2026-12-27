@@ -172,6 +172,7 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
     <link rel="stylesheet" href="{{asset('web_assets/css/color-schemes/red.css')}}" id="changeable-colors"  /> 
     <!-- Main Style -->
     <link rel="stylesheet" href="{{asset('web_assets/css/style.css?v=02')}}" class="main-style"  />
+    <link rel="stylesheet" href="{{asset('web_assets/css/phase02-header-footer.css?v=01')}}" />
     <link rel="stylesheet" href="{{ asset('assets/fontawesome/css/all.css')}}">
     
     <!--<link rel="preconnect" href="https://fonts.googleapis.com">
@@ -525,12 +526,12 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
         <!--Page Loader-->
         <div class="page-loader"></div>
         <!--Zmm Wrapper-->
-        <div class="zmm-wrapper bg-dark">
-            <a href="#" class="zmm-close close"></a>
+        <div class="zmm-wrapper bg-dark" dir="{{ __('web.dir') }}">
+            <a href="#" class="zmm-close close" aria-label="Close"></a>
             <div class="zmm-inner bg-dark typo-dark">
                 <div class="text-center mobile-logo-part margin-bottom-30">
                     <a href="{{route('web.home')}}" class="img-before">
-                        <img src="{{asset('storages/images/site/'.$data['logo_image'])}}" class="img-fluid changeable-dark" title="StyroQ" width="115" height="50" alt="Logo">
+                        <img src="{{asset('storages/images/site/'.$data['logo_image'])}}" class="img-fluid changeable-dark" title="StyroQ" width="128" height="35" alt="Logo">
                         {{-- <img src="{{asset('web_assets/images/logo-light-2.png')}}" class="img-fluid changeable-dark" title="StyroQ" width="115" height="50" alt="Logo"> --}}
                     </a>
                 </div>
