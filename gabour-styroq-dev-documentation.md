@@ -83,10 +83,10 @@ Estimated savings are diagnostic opportunities, **not** guaranteed reductions, a
 | ID | Finding | Status / phase |
 |---|---|---|
 | A11Y-01 | Missing main landmark | Observed; Phase 1/9 |
-| A11Y-02 | Insufficient contrast on email and WhatsApp links | Implemented locally in Phase 1 (`f56886e`: darkened sticky Gmail `#d32f35` and WhatsApp `#17803a` backgrounds, white 16px bold labels, focus-visible ring); pending owner approval & production Lighthouse re-check |
+| A11Y-02 | Insufficient contrast on email and WhatsApp links | **Production verified** (`d726450`, deploy run `52032116382`: darkened `#d32f35`/`#17803a` backgrounds, bold white labels, `focus-visible` ring, original icons preserved; Lighthouse re-measurement scheduled for later benchmark) |
 | A11Y-03 | Carousel dot buttons lack accessible names | Observed; Phase 9 |
 | A11Y-04 | Embedded videos/iframes lack descriptive titles | Observed; Phase 9 |
-| A11Y-05 | Icon-only links and mobile menu close link lack discernible names | Partially implemented locally in Phase 1 (`f56886e`: `aria-label` on sticky Gmail/WhatsApp links, `aria-hidden="true"` on local SVG icons, alt text on topbar/product images); mobile menu close link & remaining icon-only links scheduled for Phase 2 |
+| A11Y-05 | Icon-only links and mobile menu close link lack discernible names | **Partially deployed** (`d726450`, deploy run `52032116382`: `aria-label` on floating Email/WhatsApp links, `aria-hidden="true"` on icons, descriptive alt text on topbar/product images); mobile menu close link & remaining icon-only links scheduled for Phase 2 |
 | A11Y-06 | Invalid list structure in header/contact markup | Observed; Phase 2 |
 | BP-01 | Logo displayed with wrong aspect ratio (103×45, intrinsic 1139×311) | Observed; Phase 2 |
 | SEO-01 | Products navigation is not crawlable (placeholder navigation target) | Observed; Phase 2/11 |
@@ -162,7 +162,7 @@ Laravel stayed at 13.46.0 on this patch. Do not infer production versions from a
 | 26 Dec | Fix cart race under rapid clicks; coalesced sequential persistence, remove Update Cart, await save before checkout | `50cc225`; 227 tests/1,912 assertions; nine browser race cases passed under 600 ms delay | Deployed |
 | 26 Dec | CI/CD workflows, restricted SSH management, allowlisted payload, backups/rollback and health checks | `747979f` | Configured; no automatic deploy |
 | 26 Dec | Targeted dependency patch, audit and build; successful CI and deployment dry-run | `40671ef`; CI + dry-run links below | CI passed; production dry-run only; no live deployment at report cutoff |
-| 27 Dec reporting allocation | UI Phase 1 implemented locally (global icon fixes, auth copy/titles, EN/AR localization, locale-safe blog/checkout links, dynamic year copyright, design system audit); actual deployment via GitHub Actions pending owner approval | `f56886e` (branch `ui/phase-01-global-fixes`); 239 tests / 2,059 assertions passed; live `styroq.com` BEFORE audit + local preview AFTER verification | Committed (local branch); pending owner visual approval & CI/CD deploy |
+| 27 Dec reporting allocation | UI Phase 1 merged, CI passed, dry-run passed, deployed to production via GitHub Actions, and verified live on `https://styroq.com` (EN/AR) | `d726450` (on `main`); CI `52031559772`, dry-run `52031889364`, deploy `52032116382` (all `success`); 239 tests / 2,069 assertions; 49/49 live HTML/HTTP checks verified | **Deployed; production verified** |
 
 **26 Dec closing checkpoint:** [CI run 52002292796](https://github.com/MustafaGaberr/styroQ/actions/runs/52002292796) successful; 227 tests, 1,912 assertions, Composer and npm production audit clean, Vite build passed. [Production dry-run 52004220827](https://github.com/MustafaGaberr/styroQ/actions/runs/52004220827) successful (4m 3s), reported zero live web-root writes. Do not mark actual deploy complete without a later successful run and production health checks. [CI workflow](https://github.com/MustafaGaberr/styroQ/actions/workflows/ci.yml) · [Deployment workflow](https://github.com/MustafaGaberr/styroQ/actions/workflows/deploy-production.yml).
 
@@ -172,7 +172,7 @@ Retain current brand palette, recognizable navigation/content and business logic
 
 | Phase | Scope | Acceptance / initial backlog | State at initialization |
 |---|---|---|---|
-| 1 | Global UI fixes / design system | Remaining broken icons incl. Logout; missing labels, translations, contrast, spacing, reusable styling; dynamic current-year copyright (2027 when year changes); preserve already-fixed icons/cart | Committed locally (`f56886e`); pending owner visual approval |
+| 1 | Global UI fixes / design system | Remaining broken icons incl. Logout; missing labels, translations, contrast, spacing, reusable styling; dynamic current-year copyright (2027 when year changes); preserve already-fixed icons/cart | **Production verified** (`d726450`, deploy `52032116382`) |
 | 2 | Header / Footer | Accessible navigation and dropdowns, crawlable Products links, mobile drawer, icon contrast and labels, logo ratio, contact markup, consistent language switching | Planned |
 | 3 | Authentication | Correct page titles/registration button, password recovery wording, translate text, verify Remember Me behavior; preserve safe OAuth | Planned |
 | 4 | Shop | Product card layouts, consistent buttons, image sizes, search/filter/sort, mobile filters, localized UI, duplicate recommended items | Planned |
@@ -330,3 +330,28 @@ Additional historical observations from 1–2 November: inconsistent AR/EN produ
 - **Changes / files (`1117fe7`):** Removed `<span class="menu-svg-icon">` wrappers and trailing spaces in `header.blade.php` and `cart.blade.php`, eliminated trailing whitespace in `resources/views/web/partials/icon.blade.php`, and styled `.styroq-icon` identically to `.styroq-cart-svg` (with `#ffffff` inside `.zmm-wrapper .zmm-inner .zmm-main-nav`) in `app.blade.php`.
 - **Verification:** `Phase01GlobalUiFixesTest|StorefrontUiFixesTest` passed (`21 tests, 234 assertions`). Mobile drawer check (`390×844` on `/ar/login`) confirmed `.styroq-icon-user` and `.styroq-cart-svg` share identical bounding geometry (`left: 15`, `right: 29.7`, `14.7×14.7px`) and render white (`#ffffff`), with `0` `.menu-svg-icon` elements remaining.
 - **Status:** `Committed` (local branch `ui/phase-01-global-fixes`, not merged/pushed/deployed).
+
+### 27 December 2026 — Phase 01 Production Deployment & Verification
+
+- **Date/time and reporting day:** `2026-12-27 02:51 GMT+2` (Reporting day: **27 December 2026**).
+- **Phase / issue IDs:** Phase 01 (`A11Y-02`, partial `A11Y-05`, global UI/localization/dynamic copyright release).
+- **Owner approval:** **Approved** — fast-forward merged `ui/phase-01-global-fixes` into `main` and deployed via GitHub Actions.
+- **Deployed commit SHA:** `d726450d9052491b293ada563097ade9e9798c7e` (`d726450`).
+- **GitHub Actions workflow results (all `completed` / `success`):**
+  - **CI (`ci.yml`):** Run [`52031559772`](https://github.com/MustafaGaberr/styroQ/actions/runs/52031559772) — `PHPUnit, Vite Build & Security Audits`: `success` (`00:28:35Z` – `00:29:58Z`).
+  - **Production Dry-Run (`deploy-production.yml`, `mode=dry-run`):** Run [`52031889364`](https://github.com/MustafaGaberr/styroQ/actions/runs/52031889364) — `Verify, Audit, Build & Package`: `success` (`00:31:32Z` – `00:33:50Z`); `Deploy to FastComet (dry-run)`: `success` (`00:33:58Z` – `00:35:41Z`).
+  - **Live Production Deploy (`deploy-production.yml`, `mode=deploy`):** Run [`52032116382`](https://github.com/MustafaGaberr/styroQ/actions/runs/52032116382) — `Verify, Audit, Build & Package`: `success` (`00:35:47Z` – `00:38:01Z`); `Deploy to FastComet (deploy)` (including post-deployment health checks and release SHA recording): `success` (`00:38:09Z` – `00:42:14Z`).
+- **Live production verification (`https://styroq.com`, read-only, no DB writes or real payments):**
+  - **HTTP/redirect checks:** `/en/cart`, `/en/checkout`, `/ar/cart`, `/ar/checkout` → `HTTP 302` to localized login (auth protection intact); `/admin` → `HTTP 200`; `/en/shop/125` & `/ar/shop/125` → `HTTP 200` (test product `0.100 KWD` intact).
+  - **22 storefront pages HTTP 200 + exact titles & fixes verified on live HTML (`verify_live_html.php`):**
+    - `/en` (`STYROQ | Home Page`) & `/ar` (`STYROQ | الصفحة الرئيسية`): exact 3 categories (`Polystyrene`, `Polyurethane`, `Packing & Packaging` / `البوليسترين`, `البولي يوريثين`, `التعبئة والتغليف`); original `fa-thin fa-envelope` & `fa-brands fa-whatsapp` icons with formal labels `Email`/`WhatsApp` and `البريد`/`واتساب` and `#d32f35`/`#17803a` contrast; backend-driven footer copyright preserved with automatic year `2026` (`Copyrights © 2026 AL-Qatami. Reserved by AL-Qatami Insulation Factory` & `Copyrights © 2026 AL-Qatami. Reserved by مصنع القطامي لغرف التبريد`, zero `2024`).
+    - Auth pages: `/en/login` (`STYROQ | Login`), `/ar/login` (`STYROQ | تسجيل الدخول`), `/en/register` (`STYROQ | Register`), `/ar/register` (`STYROQ | إنشاء حساب`), `/en/forgot-password` (`STYROQ | Forgot Password`), `/ar/forgot-password` (`STYROQ | استعادة كلمة المرور`); single `?`, `google-g.svg` intact, Register button correct, no `Remember Me` checkbox, Arabic labels translated.
+    - Shop/products/categories: `#rev_slider_2_1_wrapper` banner visible on EN & AR, Arabic shop labels translated (`مسح`, `أضف إلى السلة`, `د.ك`, `عرض`), `/en/shop/33` & `/ar/shop/33` intact, `/en/shop/125` & `/ar/shop/125` (`0.100 KWD`) intact, Polystyrene 18 cards intact on EN & AR, `/ar/product/eps-pipe-insulation` translated.
+    - Contact (`/en/contact`, `/ar/contact`): `+9651878976` and `info@styroq.com` each appear **once** (no duplication).
+    - Blogs (`/en/blogs`, `/ar/blogs`) & Resources (`/ar/resources`): Arabic heading `المدونات`, `اقرأ المزيد`, all links preserve `/ar/blogs/` and `/en/blogs/` (zero locale-less `href="/blogs/"`), `/ar/resources` translated (`الكل`, `عرض`, `تحميل`).
+    - Mobile drawer CSS: `.zmm-wrapper .zmm-inner .zmm-main-nav .styroq-icon` live, zero `menu-svg-icon`.
+- **Status:** **`Production verified`**.
+- **Remaining risks / next steps:**
+  - Do **not** start Phase 02 until explicitly requested by the owner.
+  - Existing production Lighthouse/PSI baseline remains untouched until a post-UI controlled benchmark is run.
+  - Note: `deploy-production.yml` remains manual-dispatch only (auto-deploy on push disabled by design). Docs-only follow-up commit will not trigger a re-deploy.
