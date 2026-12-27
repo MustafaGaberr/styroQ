@@ -180,7 +180,7 @@ Retain current brand palette, recognizable navigation/content and business logic
 | 5 | Product / 3D | Unified details layout, sufficient 3D contrast and space, dimension labels, interaction hint, synchronized product specifications, remove duplicated related products | Planned |
 | 6 | Cart | Visual organization, currency and quantity clarity; retain existing no-spinner and automatic race-safe persistence | Planned |
 | 7 | Checkout | Form fields, order summary, states and validation; preserve secure payment flow | **Visually approved locally** ([Draft PR #8](https://github.com/MustafaGaberr/styroQ/pull/8), branch `ui/phase-07-checkout`, HEAD `32ccc4a`, port `8097`) — **not** merged/deployed |
-| 8 | Homepage & Inner Pages | **Updated approved roadmap (27 Dec 2026):** Homepage hero/categories/about/videos/logos, Industrial category grid & product details, Resources, Blogs listing & detail, Contact Us; resolves all 3 previously recorded inner-page backlog items (product card hover overlay, full-card clickable blog navigation, equal-height contact cards) | **Implemented locally / Draft PR pending** (branch `ui/phase-08-homepage-inner-pages`, base `32ccc4a`, port `8098`) |
+| 8 | Homepage & Inner Pages | **Updated approved roadmap (27 Dec 2026):** Homepage hero/categories/about/videos/logos, Industrial category grid & product details, Resources, Blogs listing & detail, Contact Us; resolves all 3 previously recorded inner-page backlog items (product card hover overlay, full-card clickable blog navigation, equal-height contact cards) | **Draft PR open — Awaiting owner approval** ([Draft PR #9](https://github.com/MustafaGaberr/styroQ/pull/9), branch `ui/phase-08-homepage-inner-pages`, base `ui/phase-07-checkout`, commit `1af440d`, port `8098`) — **not** merged/deployed |
 | 9 | Customer Account & Settings | Profile, order history, receipt access and display | Planned |
 | 10 | Performance, SEO & Final QA | Address audit findings in §3, SEO titles and crawlability, sitemap/canonical/hreflang checks, optimized assets/caching, cross-device benchmark and accessibility | Planned |
 
@@ -874,6 +874,6 @@ Additional historical observations from 1–2 November: inconsistent AR/EN produ
   - Production database data items (mixed-language resource titles, Arabic category/meta values on some EN blog posts, embedded duplicate `<h1>` in existing article HTML, static `world-map.png` pin) were intentionally NOT modified to preserve backend-driven production content.
   - Missing `dir` on `<html>`, `polystyrene_cursor_imresizer.png` 404, image optimization, caching, and comprehensive SEO/Lighthouse re-measurement are scheduled for **Phase 10 (Performance, SEO & Final QA)**.
   - Local preview uses synthetic SQLite partner logos (`[]` seeded) and offline YouTube embeds.
-- **Commit / PR:** Branch `ui/phase-08-homepage-inner-pages` targeting `ui/phase-07-checkout` (PR URL and commit SHA recorded in follow-up update).
+- **Commit / PR:** Branch `ui/phase-08-homepage-inner-pages`, implementation commit `1af440d`, [Draft PR #9](https://github.com/MustafaGaberr/styroQ/pull/9) targeting `ui/phase-07-checkout` (`[Phase 08] Homepage & Inner Pages UI/UX Refinement`). **Not** merged.
 - **Production release:** **Not deployed** — no PR merged, no push to `main`, no Phase 09 started.
-- **Owner approval / Status:** **Awaiting owner approval**.
+- **Owner approval / Status:** **Draft PR #9 open — Awaiting owner approval**.
