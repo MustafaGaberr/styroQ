@@ -288,3 +288,29 @@ Additional historical observations from 1–2 November: inconsistent AR/EN produ
     - Product ID `46` (`https://styroq.com/ar/shop/46`) displays `ALايزو بوكس` in Arabic (EN: `IZO Box  AL` at `https://styroq.com/en/shop/46`).
 - **Evidence:** Read-only live browser screenshots captured from `https://styroq.com` (desktop `1440×900`) under session `92ed2b98-30ed-4ecd-98d4-8067567c456c/browser_sandbox/screenshots/`.
 - **Production release / approval status:** **Not deployed** — local branch `ui/phase-01-global-fixes` only; awaiting owner approval before merge, push, or CI/CD deployment.
+
+### 27 December 2026 — Phase 01 Pre-Approval Refinements
+
+- **Date/time and reporting day:** `2026-12-27 02:04 GMT+2` (Reporting day: **27 December 2026**).
+- **Phase / issue IDs:** Phase 01 (`A11Y-02`, partial `A11Y-05`, dynamic footer copyright).
+- **Owner decisions applied:**
+  1. **Restore original WhatsApp and Gmail icons:** Replaced the temporary SVG icons in `.sticky-icon` with the original working Font Awesome icons (`<i class="fa-thin fa-envelope" aria-hidden="true"></i>` and `<i class="fa-brands fa-whatsapp" aria-hidden="true"></i>`), removing the stray historical `</i>` and the `.sticky-icon-circle` / `.sticky-icon-label` wrapper styles. Retained contrast, accessibility, and branding improvements (`#17803a` WhatsApp green, `#d32f35` Gmail red, bold white labels, `aria-label` on `<a>`, `aria-hidden="true"` on `<i>`, `focus-visible` outline, localized labels).
+  2. **Preserve backend-driven footer copyright with automatic year:** Updated `footer.blade.php` to keep the existing backend-driven `$data['copyright']` text verbatim while replacing any 4-digit `20xx` year with `now()->year` (automatically rolling over to `2027`+ with no future code change). Falls back to `__('web.copyright', ['year' => now()->year])` only if `$data['copyright']` is empty.
+  3. **Production data & scope preserved untouched:** Test product ID `125` (`0.100 KWD`), all production product names (including ID `46`), article slugs, categories (`Polystyrene`, `Polyurethane`, `Packing & Packaging`), banners, routes, and database records remain completely unchanged.
+- **Changes / files (`2411324`):**
+  - `resources/views/web/layouts/app.blade.php` (restored original Gmail/WhatsApp `<i>` icons, removed `.sticky-icon-circle`/`.sticky-icon-label`, kept `#17803a`/`#d32f35` contrast, `aria-label`, `focus-visible`).
+  - `resources/views/web/partials/icon.blade.php` (removed unused `mail` and `whatsapp` SVG cases; retained `logout`, `user`, `cart`).
+  - `resources/views/web/layouts/footer.blade.php` (preserved backend `$data['copyright']` wording with dynamic `now()->year` replacement + empty fallback).
+  - `tests/Feature/Phase01GlobalUiFixesTest.php` (updated assertions for restored WhatsApp/Gmail icons, `logout`/`user`/`cart` SVG partial, and EN/AR backend-driven copyright rollover for `2026` and `2027` + empty fallback).
+  - `docs/ui-phase-01-design-system-audit.md` (§9 updated to reflect actual icon inventory).
+- **Test, audit, visual and measurement evidence:**
+  - Full PHPUnit regression suite (`php -d memory_limit=512M ./vendor/bin/phpunit` on PHP 8.4.28): **`OK (239 tests, 2069 assertions)`** — 0 errors, 0 failures.
+  - Local preview visual verification (`http://127.0.0.1:8091`, desktop `1440×900`): confirmed restored original `fa-thin fa-envelope` and `fa-brands fa-whatsapp` icons rendering cleanly inside white circles with crisp white text contrast on `#d32f35` / `#17803a` in both EN and AR, `sticky-icon-circle` count `0`, `aria-hidden="true"` on icons, `aria-label` on links, and footer showing `2026` (no `2024`).
+  - Note on local preview copyright text: because the synthetic local `preview.sqlite` lacks `site_data.value_en`/`value_ar` columns used by `SiteData::getValueAttribute()`, the local preview exercised the empty fallback (`__('web.copyright', ['year' => 2026])`); exact preservation of backend-driven EN/AR `$data['copyright']` text with dynamic `2026`/`2027` year replacement is verified by `Phase01GlobalUiFixesTest::test_footer_year_is_dynamic_including_2027`.
+- **Commit / PR:** Branch `ui/phase-01-global-fixes`, code commit `2411324` (previous Phase 01 commits: `f56886e`, `424d51d`, `1bc8449`). Local only — not merged or pushed to `main`.
+- **Production release / deployment run / health checks:** **Not deployed** — awaiting owner final approval before merge/push to `main` and GitHub Actions CI/CD deployment.
+- **Owner approval:** Pending final approval.
+- **Status:** `Committed` (local branch `ui/phase-01-global-fixes`).
+- **Remaining risks / next steps:**
+  - Obtain owner final visual approval of Phase 01 on local preview (`http://127.0.0.1:8091`).
+  - Do not start Phase 02 until approved and deployed.
