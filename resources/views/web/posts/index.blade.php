@@ -35,7 +35,7 @@ high-quality EPS and XPS products,
 class A fire‑retardant products,quality and sustainability,EPS product innovation,excellent customer service')
 
 @section('css')
-<link rel="stylesheet" href="{{ asset('web_assets/css/phase08-homepage-inner-pages.css?v=07') }}" />
+<link rel="stylesheet" href="{{ asset('web_assets/css/phase08-homepage-inner-pages.css?v=08') }}" />
 @endsection
 
 @section('content')

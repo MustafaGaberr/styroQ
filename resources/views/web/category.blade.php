@@ -3,7 +3,7 @@
 @section('title', config('app.name').' | '.$category->name)
 
 @section('css')
-<link rel="stylesheet" href="{{ asset('web_assets/css/phase08-homepage-inner-pages.css?v=07') }}" />
+<link rel="stylesheet" href="{{ asset('web_assets/css/phase08-homepage-inner-pages.css?v=08') }}" />
 @endsection
 
 @section('content')
@@ -40,13 +40,13 @@
                         <img src="{{ asset('storages/images/products/'.$product->image) }}" alt="{{ $product->name }}" loading="lazy" />
                         <div class="sq-ind-card-scrim" aria-hidden="true"></div>
                         <div class="sq-ind-card-overlay">
-                            <div class="sq-ind-card-title-wrap">
-                                <h2 class="sq-ind-card-title">{{ $product->name }}</h2>
-                            </div>
                             <div class="sq-ind-card-icon-wrap" aria-hidden="true">
                                 <span class="sq-ind-card-icon">
                                     <i class="icon-link"></i>
                                 </span>
+                            </div>
+                            <div class="sq-ind-card-title-wrap">
+                                <h2 class="sq-ind-card-title">{{ $product->name }}</h2>
                             </div>
                         </div>
                     </a>

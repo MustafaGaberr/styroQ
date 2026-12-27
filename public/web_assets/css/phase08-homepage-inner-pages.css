@@ -718,10 +718,10 @@ html[lang="ar"] .sq-home-page .sq-videos-section .section-title h2.section-title
     inset-inline: 0;
     bottom: 0;
     z-index: 2;
-    padding: 24px;
+    padding: 20px;
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
+    flex-direction: row;
+    align-items: center;
     gap: 12px;
 }
 
@@ -729,7 +729,9 @@ html[lang="ar"] .sq-home-page .sq-videos-section .section-title h2.section-title
 .sq-category-page .sq-ind-card-title-wrap {
     position: relative;
     display: inline-block;
-    max-width: 100%;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: calc(100% - 56px);
     padding: 10px 16px;
     border-radius: 12px;
     overflow: hidden;
@@ -774,8 +776,9 @@ html[lang="ar"] .sq-category-page .sq-ind-card-title {
     letter-spacing: 0;
 }
 
-/* Signature cyan link-icon badge stacked below the title */
+/* Signature cyan link-icon badge side-by-side with the title */
 .sq-category-page .sq-ind-card-icon-wrap {
+    flex-shrink: 0;
     transform: translateX(0);
     opacity: 1;
     transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.04s,
@@ -814,13 +817,13 @@ html[lang="ar"] .sq-category-page .sq-ind-card-title {
     }
 
     .sq-category-page .sq-ind-card-icon-wrap {
-        transform: translateX(18px);
+        transform: translateX(-14px);
         opacity: 0;
     }
 
     [dir="rtl"] .sq-category-page .sq-ind-card-icon-wrap,
     html[lang="ar"] .sq-category-page .sq-ind-card-icon-wrap {
-        transform: translateX(-18px);
+        transform: translateX(14px);
     }
 
     .sq-category-page .sq-ind-card:hover > img,
