@@ -55,6 +55,19 @@
 </script>
 @endif
 
+@if($errors->has('payment'))
+<script type="text/javascript">
+    document.addEventListener('DOMContentLoaded', function () {
+        if (window.styroqToast) {
+            window.styroqToast.error(@json($errors->first('payment')), {
+                id: 'payment-error',
+                duration: 5000
+            });
+        }
+    });
+</script>
+@endif
+
 @php
     $initialSubtotal = round(collect($products)->sum(fn ($item) => (float) $item->price * (int) $item->qty), 3);
     $initialTotal = round(collect($products)->sum(fn ($item) => (float) $item->final_price * (int) $item->qty), 3);
@@ -612,6 +625,18 @@
         <!-- Shop Section -->
         <section id="shop-section" class="sq-cart-section">
             <div class="container sq-cart-container">
+                @if ($errors->has('payment'))
+                    <div role="alert" aria-live="assertive" style="display:flex;align-items:flex-start;gap:12px;margin-bottom:20px;padding:14px 18px;border-radius:12px;background-color:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:14px;line-height:1.5;text-align:start;">
+                        <span aria-hidden="true" style="flex:0 0 20px;width:20px;height:20px;margin-top:2px;color:#dc2626;display:inline-flex;align-items:center;justify-content:center;">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="8" x2="12" y2="12"></line>
+                                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                            </svg>
+                        </span>
+                        <span>{{ $errors->first('payment') }}</span>
+                    </div>
+                @endif
                 @if (count($products) > 0)
                     <div v-if="cart.length > 0" class="sq-cart-grid" v-cloak>
                         <!-- Cart Items Card -->
