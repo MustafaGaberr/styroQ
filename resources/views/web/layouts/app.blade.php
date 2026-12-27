@@ -451,19 +451,26 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
             transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, padding 0.22s ease, gap 0.22s ease;
         }
         .sticky-icon a.whatsapp {
-            background-color: #17803a;
+            background-color: #25D366;
             color: #FFF;
         }
         .sticky-icon a.gmail {
-            background-color: #d32f35;
+            background-color: #EA4335;
             color: #FFF;
         }
         .sticky-icon a.whatsapp:hover {
-            background-color: #146c31;
+            background-color: #1ebe5d;
             color: #FFF;
         }
         .sticky-icon a.gmail:hover {
-            background-color: #b92228;
+            background-color: #d33426;
+            color: #FFF;
+        }
+        .sticky-icon a .sticky-gmail-svg {
+            display: block;
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
             color: #FFF;
         }
         .sticky-icon a i {
@@ -527,6 +534,10 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
             }
             .sticky-icon a i {
                 font-size: 18px;
+            }
+            .sticky-icon a .sticky-gmail-svg {
+                width: 18px;
+                height: 18px;
             }
         }
         .sticky-icon a i.fa-facebook-f  {
@@ -600,7 +611,7 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
         
         <!--Start Sticky Icon--> 
         <div class="sticky-icon">
-            <a href="mailto:{{$data['email']}}" class="gmail" aria-label="{{__('web.gmail')}}"><i class="fa-thin fa-envelope" aria-hidden="true"></i><span class="sticky-icon-label">{{__('web.gmail')}}</span></a>
+            <a href="mailto:{{$data['email']}}" class="gmail" aria-label="{{__('web.gmail')}}"><svg class="sticky-gmail-svg" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M22 6.25V18a2 2 0 0 1-2 2h-2.5V10.65L12 14.8 6.5 10.65V20H4a2 2 0 0 1-2-2V6.25C2 4.74 3.72 3.87 4.94 4.78L12 10.08l7.06-5.3C20.28 3.87 22 4.74 22 6.25z"/></svg><span class="sticky-icon-label">{{__('web.gmail')}}</span></a>
             <a href="https://wa.me/{{$data['whatsapp']}}" class="whatsapp" aria-label="{{__('web.whatsapp')}}"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span class="sticky-icon-label">{{__('web.whatsapp')}}</span></a>
         </div>
         <!--End Sticky Icon-->

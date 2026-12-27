@@ -201,8 +201,9 @@ class Phase05ProductDetailsRefinementTest extends TestCase
         $this->assertStringContainsString('.get-quote-section', $appView);
         $this->assertStringContainsString('sticky-icon-label', $appView);
         $this->assertStringContainsString('border-radius: 999px;', $appView);
-        $this->assertStringContainsString('#17803a', $appView);
-        $this->assertStringContainsString('#d32f35', $appView);
+        $this->assertStringContainsString('sticky-gmail-svg', $appView);
+        $this->assertStringContainsString('#25D366', $appView);
+        $this->assertStringContainsString('#EA4335', $appView);
     }
 
     #[DataProvider('locales')]

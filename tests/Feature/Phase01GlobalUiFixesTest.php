@@ -205,15 +205,15 @@ class Phase01GlobalUiFixesTest extends TestCase
     {
         $this->prepareGuest($locale);
         $response = $this->get('/'.$locale.'/login');
-        $response->assertSee('<i class="fa-thin fa-envelope" aria-hidden="true"></i>', false);
+        $response->assertSee('sticky-gmail-svg', false);
         $response->assertSee('<i class="fa-brands fa-whatsapp" aria-hidden="true"></i>', false);
         $response->assertSee('aria-label="'.__('web.gmail').'"', false);
         $response->assertSee('aria-label="'.__('web.whatsapp').'"', false);
         $response->assertSee(__('web.whatsapp'), false);
         $response->assertSee(__('web.gmail'), false);
         $response->assertSee('focus-visible', false);
-        $response->assertSee('#17803a', false);
-        $response->assertSee('#d32f35', false);
+        $response->assertSee('#25D366', false);
+        $response->assertSee('#EA4335', false);
         $response->assertDontSee('sticky-icon-circle', false);
         $response->assertDontSee('</i> </i>', false);
         $response->assertDontSee('/public/web_assets/images/polystyrene_cursor', false);
