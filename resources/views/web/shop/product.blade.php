@@ -35,7 +35,7 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
 
 @section('css')
 <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.min.css" rel="stylesheet">
-<link rel="stylesheet" href="{{asset('web_assets/css/phase05-product-details.css?v=09')}}" />
+<link rel="stylesheet" href="{{asset('web_assets/css/phase05-product-details.css?v=10')}}" />
 <style>
     .lb-close {
         position: absolute !important;
@@ -422,8 +422,8 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
                                 disable-zoom
                                 environment-image="neutral"
                                 tone-mapping="aces"
-                                exposure="0.78"
-                                shadow-intensity="1.5"
+                                exposure="0.95"
+                                shadow-intensity="1.4"
                                 shadow-softness="0.65">
                             </model-viewer>
 
