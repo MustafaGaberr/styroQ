@@ -108,36 +108,61 @@ class Phase01GlobalUiFixesTest extends TestCase
     public function test_footer_year_is_dynamic_including_2027(): void
     {
         $this->prepareGuest('en');
+        View::share('data', array_merge(View::shared('data'), [
+            'copyright' => 'Copyrights © 2024 AL-Qatami. Reserved by AL-Qatami Insulation Factory',
+        ]));
+
         Carbon::setTestNow('2026-12-26 12:00:00');
-        $this->get('/en/login')->assertSee('© 2026 AL-Qatami', false)->assertDontSee('2024');
+        $this->get('/en/login')
+            ->assertSee('Copyrights © 2026 AL-Qatami. Reserved by AL-Qatami Insulation Factory', false)
+            ->assertDontSee('2024');
 
         Carbon::setTestNow('2027-01-01 00:00:01');
-        $this->get('/en/login')->assertSee('© 2027 AL-Qatami', false);
+        $this->get('/en/login')
+            ->assertSee('Copyrights © 2027 AL-Qatami. Reserved by AL-Qatami Insulation Factory', false)
+            ->assertDontSee('2024');
 
         $this->locale = 'ar';
         $this->prepareGuest('ar');
+        View::share('data', array_merge(View::shared('data'), [
+            'copyright' => 'Copyrights © 2024 AL-Qatami. Reserved by مصنع القطامي لغرف التبريد',
+        ]));
         Carbon::setTestNow('2027-01-01 00:00:01');
-        $this->get('/ar/login')->assertSee('© 2027', false)->assertSee('جميع الحقوق محفوظة', false);
+        $this->get('/ar/login')
+            ->assertSee('Copyrights © 2027 AL-Qatami. Reserved by مصنع القطامي لغرف التبريد', false)
+            ->assertDontSee('2024');
+
+        View::share('data', array_merge(View::shared('data'), [
+            'copyright' => '',
+        ]));
+        $this->get('/ar/login')
+            ->assertSee(__('web.copyright', ['year' => 2027]), false);
         Carbon::setTestNow();
     }
 
     #[DataProvider('locales')]
-    public function test_sticky_contact_buttons_use_local_svg_and_localized_labels(string $locale): void
+    public function test_sticky_contact_buttons_restore_original_icons_with_accessibility_and_contrast(string $locale): void
     {
         $this->prepareGuest($locale);
         $response = $this->get('/'.$locale.'/login');
-        $response->assertSee('sticky-icon-circle', false);
+        $response->assertSee('<i class="fa-thin fa-envelope" aria-hidden="true"></i>', false);
+        $response->assertSee('<i class="fa-brands fa-whatsapp" aria-hidden="true"></i>', false);
+        $response->assertSee('aria-label="'.__('web.gmail').'"', false);
+        $response->assertSee('aria-label="'.__('web.whatsapp').'"', false);
         $response->assertSee(__('web.whatsapp'), false);
         $response->assertSee(__('web.gmail'), false);
-        $response->assertDontSee('fa-thin fa-envelope', false);
-        $response->assertDontSee('fa-brands fa-whatsapp', false);
+        $response->assertSee('focus-visible', false);
+        $response->assertSee('#17803a', false);
+        $response->assertSee('#d32f35', false);
+        $response->assertDontSee('sticky-icon-circle', false);
+        $response->assertDontSee('</i> </i>', false);
         $response->assertDontSee('/public/web_assets/images/polystyrene_cursor', false);
     }
 
     public function test_local_svg_icon_partial_renders_logout_and_has_no_font_dependency(): void
     {
         $this->prepareGuest('en');
-        foreach (['logout', 'user', 'mail', 'whatsapp', 'cart'] as $name) {
+        foreach (['logout', 'user', 'cart'] as $name) {
             $html = view('web.partials.icon', ['name' => $name])->render();
             $this->assertStringContainsString('<svg', $html);
             $this->assertStringContainsString('aria-hidden="true"', $html);

@@ -105,7 +105,18 @@
                         <ul class="footer-bottom-items text-center">
                             <li class="nav-item">
                                 <div class="nav-item-inner">
-                                    {{ __('web.copyright', ['year' => now()->year]) }}
+                                    @php
+                                        $currentYear = (string) now()->year;
+                                        $rawCopyright = trim((string) ($data['copyright'] ?? ''));
+                                        if ($rawCopyright === '') {
+                                            $footerCopyright = __('web.copyright', ['year' => $currentYear]);
+                                        } elseif (preg_match('/\b20\d{2}\b/', $rawCopyright)) {
+                                            $footerCopyright = preg_replace('/\b20\d{2}\b/', $currentYear, $rawCopyright, 1);
+                                        } else {
+                                            $footerCopyright = $rawCopyright;
+                                        }
+                                    @endphp
+                                    {{ $footerCopyright }}
                                 </div>
                             </li>
                         </ul>

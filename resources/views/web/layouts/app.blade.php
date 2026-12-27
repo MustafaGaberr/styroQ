@@ -403,41 +403,20 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
 	text-transform:uppercase;
 	padding:10px;
 	font-size:22px;
+	font-weight:700;
+	color:#FFF;
 	font-family:'Oswald', sans-serif;
 	transition:all 0.8s;}
 .sticky-icon a:hover  {
 	color:#FFF;
 	transform:translate(0px,0px);}	
-.sticky-icon a:hover .sticky-icon-circle  {
+.sticky-icon a:hover i  {
 	transform:rotate(360deg);}
 .sticky-icon a:focus-visible  {
+	color:#FFF;
 	transform:translate(0px,0px);
 	outline:2px solid #fff;
 	outline-offset:-4px;}
-.sticky-icon .sticky-icon-circle  {
-	display:inline-flex;
-	align-items:center;
-	justify-content:center;
-	vertical-align:middle;
-	height:40px;
-	width:40px;
-	border-radius:50%;
-	background-color:#FFF;
-	margin-right:20px;
-	transition:all 0.5s;}
-.sticky-icon .sticky-icon-circle .styroq-icon  {
-	width:20px;
-	height:20px;}
-.sticky-icon .sticky-icon-label  {
-	vertical-align:middle;
-	font-size:16px;
-	font-weight:700;
-	letter-spacing:0.5px;
-	color:#FFF;}
-.sticky-icon a.whatsapp .sticky-icon-circle  {
-	color:#17803a;}
-.sticky-icon a.gmail .sticky-icon-circle  {
-	color:#d32f35;}
 /*.search_icon a:hover i  {
 	transform:rotate(360deg);}*/
 .whatsapp  {
@@ -448,11 +427,11 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
 	background-color:#d32f35;
 	color:#FFF;}
 .sticky-icon a i.fa-whatsapp  {
-	color:#4ac95a;
+	color:#17803a;
 	background-color:#FFF;
 }
 .sticky-icon a i.fa-envelope  {
-	color:#f1464c;
+	color:#d32f35;
 	background-color:#FFF;
 }
 	
@@ -568,8 +547,8 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
         
         <!--Start Sticky Icon--> 
         <div class="sticky-icon">
-            <a href="mailto:{{$data['email']}}" class="gmail" aria-label="{{__('web.gmail')}}"><span class="sticky-icon-circle">@include('web.partials.icon', ['name' => 'mail'])</span><span class="sticky-icon-label">{{__('web.gmail')}}</span></a>
-            <a href="https://wa.me/{{$data['whatsapp']}}" class="whatsapp" aria-label="{{__('web.whatsapp')}}"><span class="sticky-icon-circle">@include('web.partials.icon', ['name' => 'whatsapp'])</span><span class="sticky-icon-label">{{__('web.whatsapp')}}</span></a>
+            <a href="mailto:{{$data['email']}}" class="gmail" aria-label="{{__('web.gmail')}}"><i class="fa-thin fa-envelope" aria-hidden="true"></i> {{__('web.gmail')}} </a>
+            <a href="https://wa.me/{{$data['whatsapp']}}" class="whatsapp" aria-label="{{__('web.whatsapp')}}"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> {{__('web.whatsapp')}} </a>
         </div>
         <!--End Sticky Icon-->
         
