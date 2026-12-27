@@ -3,7 +3,7 @@
 @section('title', config('app.name').' | '.__('web.home_page'))
 
 @section('css')
-<link rel="stylesheet" href="{{ asset('web_assets/css/phase08-homepage-inner-pages.css?v=05') }}" />
+<link rel="stylesheet" href="{{ asset('web_assets/css/phase08-homepage-inner-pages.css?v=06') }}" />
 @if(__('web.dir') == 'rtl')
 <style>
     .ar-x-large{
