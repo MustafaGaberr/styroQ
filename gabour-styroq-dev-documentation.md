@@ -322,3 +322,11 @@ Additional historical observations from 1–2 November: inconsistent AR/EN produ
 - **Verification note:** Rebuilt local-only scratch preview SQLite database (outside repository) to mirror the exact 3 production categories (`Polystyrene`/`البوليسترين`, `Polyurethane`/`البولي يوريثين`, `Packing & Packaging`/`التعبئة والتغليف`) and production `site_data` columns (`value_en`/`value_ar`). Zero changes to production categories, routes, or database.
 - **Tests:** `php -l lang/ar/web.php`, `php -l lang/en/web.php`, and `Phase01GlobalUiFixesTest` passed (`12 tests, 157 assertions`).
 - **Status:** `Committed` (local branch `ui/phase-01-global-fixes`, not merged/pushed/deployed).
+
+### 27 December 2026 — Mobile Drawer Login Icon Color & Alignment Fix (Phase 01)
+
+- **Date/time and reporting day:** `2026-12-27 02:23 GMT+2` (Reporting day: **27 December 2026**).
+- **Before / root cause:** Wrapping the inline SVG icons (`user`, `logout`, `cart`) in `<span class="menu-svg-icon">` caused `.typo-dark span { color: #252525; }` (`style.css:448`) to turn the user icon nearly invisible inside the dark mobile drawer (`.zmm-inner.bg-dark.typo-dark`), and the extra space after `</span>` plus trailing whitespace made `تسجيل الدخول` shift relative to `المتجر` (`.header-shop-link`).
+- **Changes / files (`1117fe7`):** Removed `<span class="menu-svg-icon">` wrappers and trailing spaces in `header.blade.php` and `cart.blade.php`, eliminated trailing whitespace in `resources/views/web/partials/icon.blade.php`, and styled `.styroq-icon` identically to `.styroq-cart-svg` (with `#ffffff` inside `.zmm-wrapper .zmm-inner .zmm-main-nav`) in `app.blade.php`.
+- **Verification:** `Phase01GlobalUiFixesTest|StorefrontUiFixesTest` passed (`21 tests, 234 assertions`). Mobile drawer check (`390×844` on `/ar/login`) confirmed `.styroq-icon-user` and `.styroq-cart-svg` share identical bounding geometry (`left: 15`, `right: 29.7`, `14.7×14.7px`) and render white (`#ffffff`), with `0` `.menu-svg-icon` elements remaining.
+- **Status:** `Committed` (local branch `ui/phase-01-global-fixes`, not merged/pushed/deployed).
