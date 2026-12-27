@@ -191,16 +191,25 @@ html[lang="ar"] .sq-contact-page .sq-contact-label {
 }
 
 .sq-home-page .service-box-style-2 .service-box-inner {
+    display: block;
     position: relative;
     border-radius: 16px;
     overflow: hidden;
     background: #141b24;
     border: 1px solid rgba(255, 255, 255, 0.12);
     box-shadow: 0 14px 34px rgba(0, 0, 0, 0.32);
+    color: inherit !important;
+    text-decoration: none !important;
+    cursor: pointer;
     transform: translateZ(0);
     transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
                 border-color 0.45s ease,
                 box-shadow 0.45s ease;
+}
+
+.sq-home-page .service-box-style-2 a.service-box-inner:focus-visible {
+    outline: 3px solid #00acee;
+    outline-offset: 3px;
 }
 
 .sq-home-page .service-box-style-2:hover .service-box-inner,
@@ -293,7 +302,8 @@ html[lang="ar"] .sq-contact-page .sq-contact-label {
 }
 
 .sq-home-page .service-box-style-2 .service-main-content .service-title a,
-.sq-home-page .service-box-style-2 .service-overlay-content .service-title a {
+.sq-home-page .service-box-style-2 .service-overlay-content .service-title a,
+.sq-home-page .service-box-style-2 .sq-service-title-text {
     color: #ffffff !important;
     font-size: 18px;
     font-weight: 700;
@@ -302,16 +312,14 @@ html[lang="ar"] .sq-contact-page .sq-contact-label {
     transition: color 0.22s ease;
 }
 
+.sq-home-page .service-box-style-2:hover .sq-service-title-text,
+.sq-home-page .service-box-style-2:focus-within .sq-service-title-text,
 .sq-home-page .service-box-style-2 .service-main-content .service-title a:hover,
-.sq-home-page .service-box-style-2 .service-overlay-content .service-title a:hover,
-.sq-home-page .service-box-style-2 a:focus-visible {
+.sq-home-page .service-box-style-2 .service-overlay-content .service-title a:hover {
     color: #38bdf8 !important;
-    outline: 2px solid #00acee;
-    outline-offset: 2px;
-    border-radius: 4px;
 }
 
-.sq-home-page .service-box-style-2 .service-link a.link {
+.sq-home-page .service-box-style-2 .service-link .link {
     width: 38px;
     height: 38px;
     line-height: 1;
@@ -326,18 +334,20 @@ html[lang="ar"] .sq-contact-page .sq-contact-label {
     text-decoration: none;
 }
 
-.sq-home-page .service-box-style-2 .service-link a.link i {
+.sq-home-page .service-box-style-2 .service-link .link i {
     transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.sq-home-page .service-box-style-2 .service-link a.link:hover {
+.sq-home-page .service-box-style-2:hover .service-link .link,
+.sq-home-page .service-box-style-2:focus-within .service-link .link {
     background: #0095cf;
     color: #ffffff !important;
     transform: scale(1.06);
     box-shadow: 0 6px 16px rgba(0, 172, 238, 0.35);
 }
 
-.sq-home-page .service-box-style-2 .service-link a.link:hover i {
+.sq-home-page .service-box-style-2:hover .service-link .link i,
+.sq-home-page .service-box-style-2:focus-within .service-link .link i {
     transform: translate(2px, -2px);
 }
 

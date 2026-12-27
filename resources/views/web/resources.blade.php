@@ -3,7 +3,7 @@
 @section('title', config('app.name').' | '.__('web.resources'))
 
 @section('css')
-<link rel="stylesheet" href="{{ asset('web_assets/css/phase08-homepage-inner-pages.css?v=04') }}" />
+<link rel="stylesheet" href="{{ asset('web_assets/css/phase08-homepage-inner-pages.css?v=05') }}" />
 @endsection
 
 @section('content')

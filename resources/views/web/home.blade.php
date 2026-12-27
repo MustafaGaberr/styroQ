@@ -3,7 +3,7 @@
 @section('title', config('app.name').' | '.__('web.home_page'))
 
 @section('css')
-<link rel="stylesheet" href="{{ asset('web_assets/css/phase08-homepage-inner-pages.css?v=04') }}" />
+<link rel="stylesheet" href="{{ asset('web_assets/css/phase08-homepage-inner-pages.css?v=05') }}" />
 @if(__('web.dir') == 'rtl')
 <style>
     .ar-x-large{
@@ -56,28 +56,28 @@
                             @foreach ($categories as $category)
                             <div class="item">
                                 <div class="service-box-wrap service-box-style-2">
-                                    <div class="service-box-inner">
+                                    <a href="{{route('web.category', $category->slug)}}" class="service-box-inner sq-service-card-link" aria-label="{{$category->name}}">
                                         <div class="service-thumb">
                                             <img class="img-fluid squared w-100" src="{{asset('storages/images/categories/'.$category->image)}}" title="{{$category->name}}" alt="{{$category->name}}">
                                         </div>
                                         <div class="service-main-content">
-                                            <div class="mb-0 service-title"><a href="{{route('web.category', $category->slug)}}">{{$category->name}}</a></div>
-                                            <div class="service-link">
-                                                <a href="{{route('web.category', $category->slug)}}" class="link" aria-label="{{$category->name}}"><i class="ti-arrow-top-right" aria-hidden="true"></i></a>
+                                            <div class="mb-0 service-title"><span class="sq-service-title-text">{{$category->name}}</span></div>
+                                            <div class="service-link" aria-hidden="true">
+                                                <span class="link"><i class="ti-arrow-top-right"></i></span>
                                             </div>
                                         </div>
                                         <div class="service-overlay-content">
                                             <div class="service-meta">
-                                                <div class="mb-2 service-title"><a href="{{route('web.category', $category->slug)}}">{{$category->name}}</a></div>
-                                                <div class="service-link">
-                                                    <a href="{{route('web.category', $category->slug)}}" class="link" aria-label="{{$category->name}}"><i class="ti-arrow-top-right" aria-hidden="true"></i></a>
+                                                <div class="mb-2 service-title"><span class="sq-service-title-text">{{$category->name}}</span></div>
+                                                <div class="service-link" aria-hidden="true">
+                                                    <span class="link"><i class="ti-arrow-top-right"></i></span>
                                                 </div>
                                             </div>
                                             <div class="service-desc">
                                                 <p class="mb-0">{{$category->description}}</p>
                                             </div>
                                         </div>
-                                    </div>
+                                    </a>
                                 </div>
                             </div>
                             @endforeach
