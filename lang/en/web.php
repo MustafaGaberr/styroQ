@@ -91,7 +91,7 @@ return [
     'home_page' => 'Home Page',
     'currency' => 'KWD',
     'loading' => 'Loading...',
-    'gmail' => 'Gmail',
+    'gmail' => 'Email',
     'whatsapp' => 'WhatsApp',
     'call_us' => 'Call us',
     'copyright' => 'Copyright © :year AL-Qatami Insulation Factory. All rights reserved.',
