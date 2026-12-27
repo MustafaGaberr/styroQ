@@ -716,7 +716,7 @@ Additional historical observations from 1–2 November: inconsistent AR/EN produ
 - **Local preview URLs:**
   - Phase 05 baseline: `http://127.0.0.1:8095`
   - Phase 06 active preview: `http://127.0.0.1:8096`
-- **Branch / Draft PR:** Branch `ui/phase-06-shopping-cart`, Draft PR targeting `ui/phase-05-product-details` (`[Phase 06] Shopping Cart UI/UX Refinement`) — PR number/URL recorded in follow-up commit below.
+- **Commit / PR:** Branch `ui/phase-06-shopping-cart`, implementation commit `a9faceb`, [Draft PR #7](https://github.com/MustafaGaberr/styroQ/pull/7) targeting `ui/phase-05-product-details` (`[Phase 06] Shopping Cart UI/UX Refinement`). **Not** merged.
 - **Phase 10 Future Backlog Retained (Unchanged):**
   - Contact cards equal heights across desktop and tablet.
   - Entire blog cards clickable (preserving localized URLs and keyboard accessibility).
