@@ -140,7 +140,7 @@ class Phase02HeaderFooterRefinementTest extends TestCase
         $html = $response->getContent();
 
         // Stylesheet loaded
-        $response->assertSee('web_assets/css/phase02-header-footer.css?v=01', false);
+        $response->assertSee('web_assets/css/phase02-header-footer.css?v=02', false);
 
         // Direction scoped to header, drawer, and footer (NOT forced on <html>)
         $response->assertSee('<html class="no-js" lang="'.$locale.'">', false);
@@ -230,5 +230,52 @@ class Phase02HeaderFooterRefinementTest extends TestCase
         $response->assertSee('data-cart-count="3"', false);
         $response->assertSee('window.updateHeaderCartCount', false);
         $response->assertSee('aria-haspopup="true"', false);
+    }
+
+    public function test_circular_cart_badge_css_rules_enforced(): void
+    {
+        $css = (string) file_get_contents(base_path('public/web_assets/css/phase02-header-footer.css'));
+
+        $this->assertStringContainsString('width: 22px;', $css);
+        $this->assertStringContainsString('height: 22px;', $css);
+        $this->assertStringContainsString('min-width: 22px;', $css);
+        $this->assertStringContainsString('max-width: 22px;', $css);
+        $this->assertStringContainsString('padding: 0;', $css);
+        $this->assertStringContainsString('border-radius: 50% !important;', $css);
+        $this->assertStringContainsString('[data-cart-digits="2"]', $css);
+        $this->assertStringContainsString('[data-cart-digits="3"]', $css);
+        $this->assertStringContainsString('[data-cart-digits="4"]', $css);
+    }
+
+    #[DataProvider('cartQuantities')]
+    public function test_cart_badge_renders_exact_quantity_and_digit_bucket(string $locale, int $qty, int $expectedDigits): void
+    {
+        $user = $this->prepareAuthenticated($locale);
+        DB::table('shop_carts')->where('user_id', $user->id)->delete();
+        DB::table('shop_carts')->insert([
+            'user_id' => $user->id,
+            'product_id' => 1,
+            'qty' => $qty,
+        ]);
+
+        $response = $this->actingAs($user)->get('/'.$locale.'/contact');
+        $response->assertOk();
+        $response->assertSee(
+            'id="header-cart-count" data-cart-count="'.$qty.'" data-cart-digits="'.$expectedDigits.'" class="bg-info rounded-circle header-cart-badge" style=""',
+            false
+        );
+        $response->assertSee('>'.$qty.'</span>', false);
+    }
+
+    public static function cartQuantities(): array
+    {
+        $cases = [];
+        foreach (['en', 'ar'] as $locale) {
+            foreach ([1 => 1, 4 => 1, 9 => 1, 23 => 2, 99 => 2, 101 => 3, 999 => 3] as $qty => $digits) {
+                $cases["{$locale}_{$qty}"] = [$locale, $qty, $digits];
+            }
+        }
+
+        return $cases;
     }
 }

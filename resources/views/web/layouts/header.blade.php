@@ -121,6 +121,8 @@
                                         <li class="menu-item header-cart-item">
                                             @php
                                             $cart = \App\Repository\Facades\ShopCartFacade::count(Auth::user()->id);
+                                            $cartQty = max(0, (int) $cart);
+                                            $cartDigits = min(4, strlen((string) $cartQty));
                                             @endphp
                                             <a href="{{route('web.cart.index')}}" class="header-cart-link" aria-label="{{__('web.cart')}}">
                                                 <span class="header-cart-icon-wrap">
@@ -129,9 +131,7 @@
                                                         <circle cx="20" cy="21" r="1"></circle>
                                                         <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
                                                     </svg>
-                                                    <span id="header-cart-count" data-cart-count="{{$cart}}" class="bg-info rounded-circle header-cart-badge" style="{{$cart > 0 ? '' : 'display:none;'}}">
-                                                        {{$cart}}
-                                                    </span>
+                                                    <span id="header-cart-count" data-cart-count="{{$cartQty}}" data-cart-digits="{{$cartDigits}}" class="bg-info rounded-circle header-cart-badge" style="{{$cartQty > 0 ? '' : 'display:none;'}}">{{$cartQty}}</span>
                                                 </span>
                                             </a>
                                         </li>
@@ -165,9 +165,12 @@
         <script>
             window.updateHeaderCartCount = function (count) {
                 var normalized = Math.max(0, parseInt(count, 10) || 0);
+                var text = String(normalized);
+                var digits = text.length >= 4 ? '4' : String(text.length);
                 document.querySelectorAll('[data-cart-count]').forEach(function (el) {
-                    el.textContent = String(normalized);
-                    el.setAttribute('data-cart-count', String(normalized));
+                    el.textContent = text;
+                    el.setAttribute('data-cart-count', text);
+                    el.setAttribute('data-cart-digits', digits);
                     el.style.display = normalized > 0 ? '' : 'none';
                 });
             };
