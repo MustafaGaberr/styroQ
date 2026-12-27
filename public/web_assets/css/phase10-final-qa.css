@@ -1,0 +1,458 @@
+/* ==========================================================================
+   StyroQ Phase 10 — Performance, SEO, Error Pages, FAB Safety & Accessibility
+   Mirrored identically: public/web_assets/css/phase10-final-qa.css
+                      &  web_assets/css/phase10-final-qa.css
+   ========================================================================== */
+
+/* 1. Skip-to-content accessibility link (A11Y-01) */
+.sq-skip-link {
+    position: fixed;
+    top: -100px;
+    inset-inline-start: 16px;
+    z-index: 10050;
+    padding: 10px 18px;
+    background: #0e1319;
+    color: #ffffff !important;
+    border: 2px solid #00acee;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.35);
+    transition: top 0.15s ease;
+}
+.sq-skip-link:focus,
+.sq-skip-link:focus-visible {
+    top: 12px;
+    outline: 2px solid #00acee;
+    outline-offset: 2px;
+}
+
+/* 2. Fast, non-blocking page loader dismissal + pure-CSS safety fallback */
+@keyframes sqLoaderSafetyHide {
+    to {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+    }
+}
+.page-loader {
+    transition: opacity 0.14s ease, visibility 0.14s ease;
+    animation: sqLoaderSafetyHide 0.15s ease 0.65s forwards;
+}
+.page-loader.is-loaded {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
+/* 3. CLS elimination — reserve exact RS6 heights from home-3.js before hydration */
+#rev_slider_2_1_wrapper {
+    direction: ltr !important;
+    width: 100%;
+    min-height: 550px;
+    background: #0e1319;
+    overflow: hidden;
+}
+@media (max-width: 1239.98px) {
+    #rev_slider_2_1_wrapper {
+        min-height: 500px;
+    }
+}
+@media (max-width: 1023.98px) {
+    #rev_slider_2_1_wrapper {
+        min-height: 350px;
+    }
+}
+@media (max-width: 777.98px) {
+    #rev_slider_2_1_wrapper {
+        min-height: 250px;
+    }
+}
+
+/* Pre-hydration Owl Carousel reservations to stop #services-section & video jumps */
+.service-main-wrapper:not(.owl-loaded) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 30px;
+}
+.service-main-wrapper:not(.owl-loaded) > .item:nth-child(n+4) {
+    display: none;
+}
+.blog-main-wrapper:not(.owl-loaded) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+}
+.blog-main-wrapper:not(.owl-loaded) > .item:nth-child(n+4) {
+    display: none;
+}
+.image-carousel-wrap:not(.owl-loaded) {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 30px;
+    align-items: center;
+}
+.image-carousel-wrap:not(.owl-loaded) > .item:nth-child(n+6) {
+    display: none;
+}
+@media (max-width: 1022.98px) {
+    .service-main-wrapper:not(.owl-loaded),
+    .blog-main-wrapper:not(.owl-loaded) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .service-main-wrapper:not(.owl-loaded) > .item:nth-child(n+3),
+    .blog-main-wrapper:not(.owl-loaded) > .item:nth-child(n+3) {
+        display: none;
+    }
+    .image-carousel-wrap:not(.owl-loaded) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .image-carousel-wrap:not(.owl-loaded) > .item:nth-child(n+4) {
+        display: none;
+    }
+}
+@media (max-width: 766.98px) {
+    .service-main-wrapper:not(.owl-loaded),
+    .blog-main-wrapper:not(.owl-loaded) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .service-main-wrapper:not(.owl-loaded) > .item:nth-child(n+2),
+    .blog-main-wrapper:not(.owl-loaded) > .item:nth-child(n+2) {
+        display: none;
+    }
+    .image-carousel-wrap:not(.owl-loaded) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .image-carousel-wrap:not(.owl-loaded) > .item:nth-child(n+3) {
+        display: none;
+    }
+}
+
+/* Preserve natural aspect ratio when explicit width/height attributes are set */
+header .header-address img,
+.mobile-header img,
+footer img,
+.sq-pd-main-img,
+.sq-pd-related-media img,
+.sq-ind-card img,
+.sq-blog-card-media img,
+.sq-article-hero img,
+.sq-about-media img,
+.client img {
+    height: auto;
+}
+
+/* 4. <html dir="rtl"> compatibility for legacy header floats & directional arrows */
+html[dir="rtl"] header .navbar-inner .pull-left {
+    float: right;
+}
+html[dir="rtl"] header .navbar-inner .pull-right {
+    float: left;
+}
+html[dir="rtl"] .sq-product-back i.bi-arrow-left,
+html[dir="rtl"] .sq-ind-related-cta i.bi-arrow-right,
+html[dir="rtl"] .sq-blog-card-cta i.bi-arrow-right,
+html[dir="rtl"] .sq-article-back i.bi-arrow-left {
+    transform: scaleX(-1);
+}
+
+/* 5. YouTube Lite Facade inside approved Phase 08 .sq-video-card */
+.sq-video-card {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: linear-gradient(135deg, #0e1319 0%, #1e293b 100%);
+    overflow: hidden;
+    border-radius: 12px;
+}
+.sq-video-poster {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.25s ease, opacity 0.2s ease;
+}
+.sq-video-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(180deg, rgba(14, 19, 25, 0.08) 0%, rgba(14, 19, 25, 0.42) 100%);
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+.sq-video-play-btn {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 4;
+    width: 64px;
+    height: 46px;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: rgba(220, 38, 38, 0.94);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    transition: transform 0.18s ease, background-color 0.18s ease, opacity 0.2s ease;
+}
+.sq-video-play-btn svg {
+    width: 24px;
+    height: 24px;
+    fill: currentColor;
+}
+.sq-video-card:hover .sq-video-play-btn,
+.sq-video-play-btn:focus-visible {
+    background: #b91c1c;
+    transform: translate(-50%, -50%) scale(1.06);
+}
+.sq-video-play-btn:focus-visible {
+    outline: 3px solid #00acee;
+    outline-offset: 3px;
+}
+.sq-video-card.is-playing .sq-video-poster,
+.sq-video-card.is-playing .sq-video-play-btn,
+.sq-video-card.is-playing::before,
+.sq-video-card.is-playing .sq-video-drag-layer {
+    opacity: 0;
+    pointer-events: none;
+}
+.sq-video-card iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    z-index: 2;
+}
+.sq-video-card.is-playing iframe {
+    z-index: 5;
+}
+
+/* 6. Floating Action Buttons (FABs) — Contrast (A11Y-02) & Non-Obstruction (9B) */
+.sticky-icon {
+    right: auto;
+    inset-inline-end: 18px;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.sticky-icon a.whatsapp {
+    /* WCAG AA >= 5.1:1 contrast for white label text while preserving WhatsApp brand identity */
+    background-color: #17803a !important;
+    color: #ffffff !important;
+}
+.sticky-icon a.whatsapp:hover,
+.sticky-icon a.whatsapp:focus-visible {
+    background-color: #12662e !important;
+    color: #ffffff !important;
+}
+.sticky-icon a.gmail {
+    background-color: #ffffff !important;
+    color: #c5221f !important;
+    border-color: rgba(15, 23, 42, 0.16) !important;
+}
+.sticky-icon a.gmail .sticky-gmail-svg {
+    color: #c5221f !important;
+}
+.sticky-icon a.gmail:hover,
+.sticky-icon a.gmail:focus-visible {
+    background-color: #f8fafc !important;
+    color: #a50e0e !important;
+}
+body.zmm-open .sticky-icon,
+body.sq-input-focused .sticky-icon {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transform: translateY(12px);
+}
+@media (max-width: 1024px) {
+    .sticky-icon {
+        bottom: 12px;
+        inset-inline-end: 10px;
+        gap: 8px;
+    }
+    .sticky-icon a {
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        padding: 0;
+    }
+    /* Ensure content, forms, checkout, cart, account & footer clear bottom FABs */
+    .sq-account-section,
+    .sq-receipt-section,
+    .sq-checkout-section,
+    .sq-contact-form-section,
+    .sq-pd-section,
+    .sq-shop-page .shop-section,
+    .sq-category-section,
+    .sq-product-section,
+    .sq-resources-section,
+    .sq-blogs-section,
+    .sq-article-section {
+        padding-bottom: 104px !important;
+    }
+    footer#footer .footer-bottom-wrap {
+        padding-inline-end: 68px !important;
+        padding-inline-start: 20px !important;
+    }
+    footer#footer[dir="rtl"] .social-icons {
+        padding-inline-end: 58px !important;
+        padding-right: 0 !important;
+    }
+    footer#footer[dir="ltr"] .social-icons {
+        padding-inline-end: 58px !important;
+    }
+}
+
+/* 7. Global accessible focus-visible outlines */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex="0"]:focus-visible {
+    outline: 2px solid #00acee;
+    outline-offset: 2px;
+}
+
+/* 8. Phase 09 security UI additions (email change confirm + Google reconfirmation) */
+.sq-email-confirm-wrap {
+    display: none;
+}
+.sq-email-confirm-wrap.is-email-changed {
+    display: flex;
+    flex-direction: column;
+}
+.sq-field-hint {
+    margin: 6px 0 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: #475569;
+}
+.sq-pending-email-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+.sq-inline-form {
+    margin: 0;
+}
+.sq-reconfirm-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 16px;
+}
+.sq-meta-pill--verified {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+}
+
+/* 9. Branded Bilingual Error Page (404) */
+.sq-error-page {
+    min-height: 62vh;
+    display: flex;
+    align-items: center;
+    padding: 72px 0 112px;
+    background: radial-gradient(circle at top, #172030 0%, #0e1319 72%);
+    color: #f8fafc;
+}
+.sq-error-card {
+    max-width: 580px;
+    margin: 0 auto;
+    padding: 44px 32px;
+    text-align: center;
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-top: 4px solid #00acee;
+    border-radius: 16px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+}
+.sq-error-brand img {
+    height: 40px;
+    width: auto;
+    max-width: 100%;
+    margin-bottom: 16px;
+}
+.sq-error-code {
+    font-size: clamp(60px, 12vw, 96px);
+    font-weight: 800;
+    line-height: 1;
+    color: #00acee;
+    margin-bottom: 12px;
+    letter-spacing: 0.04em;
+}
+.sq-error-title {
+    margin: 0 0 12px;
+    font-size: clamp(22px, 3.2vw, 28px);
+    font-weight: 700;
+    color: #ffffff;
+}
+.sq-error-message {
+    margin: 0 0 28px;
+    font-size: 15px;
+    line-height: 1.7;
+    color: #cbd5e1;
+}
+.sq-error-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+.sq-error-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 0 24px;
+    border-radius: 10px;
+    font-size: 14.5px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
+}
+.sq-error-btn--primary {
+    background: #00acee;
+    color: #0e1319 !important;
+}
+.sq-error-btn--primary:hover {
+    background: #38bdf8;
+    color: #0e1319 !important;
+    transform: translateY(-1px);
+}
+.sq-error-btn--secondary {
+    background: transparent;
+    color: #f8fafc !important;
+    border: 1px solid rgba(248, 250, 252, 0.35);
+}
+.sq-error-btn--secondary:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: #ffffff;
+    color: #ffffff !important;
+    transform: translateY(-1px);
+}
+
+/* 10. Reduced motion preference across global enhancements */
+@media (prefers-reduced-motion: reduce) {
+    .page-loader,
+    .sticky-icon,
+    .sq-video-poster,
+    .sq-video-play-btn,
+    .sq-error-btn,
+    .sq-skip-link {
+        transition: none !important;
+        animation-duration: 0.01ms !important;
+    }
+}

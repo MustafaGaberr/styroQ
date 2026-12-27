@@ -35,7 +35,7 @@
 
 <!-- page-header -->
 <div class="page-title-wrap typo-white sq-account-header" dir="{{ __('web.dir') }}">
-    <div class="page-title-wrap-inner section-bg-img" data-bg="{{ asset('web_assets/images/bg/page-title-bg.jpg') }}">
+    <div class="page-title-wrap-inner section-bg-img" style="background-image: url('{{ asset('web_assets/images/bg/page-title-bg.jpg') }}');" data-bg="{{ asset('web_assets/images/bg/page-title-bg.jpg') }}">
         <span class="black-overlay"></span>
         <div class="container">
             <div class="row text-center">
@@ -323,8 +323,8 @@
                         </div>
                     </div>
                     <div class="move-top page-scroll">
-                        <a href="#page">
-                            <i class="bi bi-arrow-up"></i>
+                        <a href="#page" aria-label="{{ __('web.back_to_top') }}">
+                            <i class="bi bi-arrow-up" aria-hidden="true"></i>
                         </a>
                     </div>
                 </div>

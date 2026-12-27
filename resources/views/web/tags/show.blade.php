@@ -4,8 +4,25 @@
     $isEn = app()->getLocale() === 'en';
 @endphp
 
-@section('title', $tag->name . ' | ' . config('app.name'))
-@section('meta_description', 'Articles tagged with ' . $tag->name)
+@section('title', $tag->name . ' | ' . config('app.name') . ($posts->currentPage() > 1 ? ' - '.$posts->currentPage() : ''))
+@section('meta_description', __('web.meta_description_blogs'))
+@section('seo_pagination_links')
+@if($posts->previousPageUrl())
+<link rel="prev" href="{{ \App\Support\StorefrontSeo::toProductionUrl($posts->previousPageUrl()) }}">
+@endif
+@if($posts->nextPageUrl())
+<link rel="next" href="{{ \App\Support\StorefrontSeo::toProductionUrl($posts->nextPageUrl()) }}">
+@endif
+@endsection
+@section('structured_data')
+<script type="application/ld+json">
+{!! json_encode(\App\Support\StorefrontSeo::breadcrumbSchema([
+    ['name' => __('web.home'), 'url' => route('web.home')],
+    ['name' => __('web.blogs'), 'url' => route('web.blogs')],
+    ['name' => '#'.$tag->name, 'url' => route('web.tag.show', $tag->slug)],
+]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}
+</script>
+@endsection
 
 @section('css')
 <link rel="stylesheet" href="{{ asset('web_assets/css/phase08-homepage-inner-pages.css?v=08') }}" />
@@ -14,7 +31,7 @@
 @section('content')
 <!-- page-header -->
 <div class="page-title-wrap typo-white sq-inner-header">
-    <div class="page-title-wrap-inner section-bg-img" data-bg="{{asset('web_assets/images/bg/page-title-bg.jpg')}}">
+    <div class="page-title-wrap-inner section-bg-img" style="background-image: url('{{asset('web_assets/images/bg/page-title-bg.jpg')}}');" data-bg="{{asset('web_assets/images/bg/page-title-bg.jpg')}}">
         <span class="black-overlay"></span>
         <div class="container">
             <div class="row text-center">

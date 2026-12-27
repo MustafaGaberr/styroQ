@@ -56,106 +56,63 @@ Route::get('reset-password/{token}', [ResetPasswordController::class, 'showReset
 Route::post('reset-password', [ResetPasswordController::class, 'reset'])->name('password.update');
 
 Route::get('/sitemap.xml', function () {
-    $posts = Post::all();
-    //$product_category = ProductCategory::all();
+    $posts = Post::published()->orderByDesc('updated_at')->get();
+    $productCategories = ProductCategory::all();
     $products = Product::all();
     $productsv = App\Models\Product::all();
-    //dd($products);
-    return response()->view('sitemap', compact('posts','products','productsv'))->header('Content-Type', 'application/xml');
+
+    return response()->view('sitemap', compact('posts', 'productCategories', 'products', 'productsv'))
+        ->header('Content-Type', 'application/xml; charset=UTF-8');
 });
 
 Route::get('/merchant-feed.xml', function () {
-    
     $products = Product::with('category')->get();
-    $productsv = App\Models\Product::all();
+    $seoBase = \App\Support\StorefrontSeo::productionBaseUrl();
 
-        $xml = new \XMLWriter();
-        $xml->openMemory();
-        $xml->startDocument('1.0', 'UTF-8');
-        $xml->setIndent(true);
+    $xml = new \XMLWriter();
+    $xml->openMemory();
+    $xml->startDocument('1.0', 'UTF-8');
+    $xml->setIndent(true);
 
-        // Root <rss>
-        $xml->startElement('rss');
-        $xml->writeAttribute('version', '2.0');
-        $xml->writeAttribute('xmlns:g', 'http://base.google.com/ns/1.0');
+    $xml->startElement('rss');
+    $xml->writeAttribute('version', '2.0');
+    $xml->writeAttribute('xmlns:g', 'http://base.google.com/ns/1.0');
 
-        // <channel>
-        $xml->startElement('channel');
-        $xml->writeElement('title', 'StyroQ');
-        $xml->writeElement('link', url('/'));
-        $xml->writeElement('description', 'Product feed for Google Merchant Center');
-        //dd($products[0]);
-        foreach ($products as $p) {
-            $xml->startElement('item');
+    $xml->startElement('channel');
+    $xml->writeElement('title', 'StyroQ');
+    $xml->writeElement('link', $seoBase.'/en');
+    $xml->writeElement('description', 'Product feed for Google Merchant Center');
 
-            $xml->writeElement('g:id', $p->id);
-            $xml->writeElement('title', htmlspecialchars($p->name));
-            $xml->writeElement('description', htmlspecialchars($p->description));
-            $xml->writeElement('link', url('/product/'.$p->id));
-            $xml->writeElement('g:image_link', url('/storages/images/shop/'.$p->image));
-            $xml->writeElement('g:condition', 'new');
+    foreach ($products as $p) {
+        $xml->startElement('item');
+        $xml->writeElement('g:id', (string) $p->id);
+        $xml->writeElement('title', trim(strip_tags((string) $p->name)));
+        $xml->writeElement('description', trim(strip_tags((string) $p->description)));
+        $xml->writeElement('link', $seoBase.'/en/shop/'.$p->id);
+        $xml->writeElement('g:image_link', $seoBase.'/storages/images/shop/'.$p->image);
+        $xml->writeElement('g:condition', 'new');
+        $xml->writeElement('g:price', number_format((float) $p->final_price, 3, '.', '').' KWD');
+        $xml->writeElement('g:availability', 'in stock');
+        $xml->writeElement('g:brand', trim((string) ($p->brand ?? 'StyroQ')));
 
-            // Price
-            $xml->writeElement('g:price', number_format($p->final_price, 2) . ' kwt');
-
-            // Availability
-            $xml->writeElement('g:availability',  'in stock');
-
-            // Brand example
-            $xml->writeElement('g:brand', htmlspecialchars($p->brand ?? 'Styro Q'));
-
-            // GTIN / MPN if you have them
-            if ($p->gtin)  $xml->writeElement('g:gtin', $p->gtin);
-            if ($p->mpn)   $xml->writeElement('g:mpn', $p->mpn);
-
-            // Category (Google Taxonomy optional)
-            if ($p->category) {
-                $xml->writeElement('g:google_product_category', $p->category->name);
-            }
-
-            $xml->endElement(); // </item>
+        if (! empty($p->gtin)) {
+            $xml->writeElement('g:gtin', (string) $p->gtin);
         }
-        
-        /*foreach ($productsv as $p) {
-            $xml->startElement('item');
+        if (! empty($p->mpn)) {
+            $xml->writeElement('g:mpn', (string) $p->mpn);
+        }
+        if ($p->category) {
+            $xml->writeElement('g:google_product_category', trim(strip_tags((string) $p->category->name)));
+        }
 
-            $xml->writeElement('g:id', $p->id);
-            $xml->writeElement('title', htmlspecialchars($p->name));
-            $xml->writeElement('description', htmlspecialchars($p->description));
-            $xml->writeElement('link', url('/product/'.$p->id));
-            $xml->writeElement('g:image_link', url('/storages/images/products/'.$p->image));
-            $xml->writeElement('g:condition', 'new');
+        $xml->endElement(); // </item>
+    }
 
-            // Price
-            $xml->writeElement('g:price', number_format($p->price, 2) . ' kwt');
+    $xml->endElement(); // </channel>
+    $xml->endElement(); // </rss>
 
-            // Availability
-            $xml->writeElement('g:availability', $p->stock > 0 ? 'in stock' : 'out of stock');
-
-            // Brand example
-            $xml->writeElement('g:brand', htmlspecialchars($p->brand ?? 'Brand'));
-
-            // GTIN / MPN if you have them
-            if ($p->gtin)  $xml->writeElement('g:gtin', $p->gtin);
-            if ($p->mpn)   $xml->writeElement('g:mpn', $p->mpn);
-
-            // Category (Google Taxonomy optional)
-            if ($p->google_category) {
-                $xml->writeElement('g:google_product_category', $p->google_category);
-            }
-
-            $xml->endElement(); // </item>
-        }*/
-
-        $xml->endElement(); // </channel>
-        $xml->endElement(); // </rss>
-
-        $output = $xml->outputMemory();
-
-        return response($output, 200)
-            ->header('Content-Type', 'application/xml');
-    
-    //return response()->view('sitemap', compact('posts','products'))->header('Content-Type', 'application/xml');
+    return response($xml->outputMemory(), 200)
+        ->header('Content-Type', 'application/xml; charset=UTF-8');
 });
 
 Route::group(['as' => 'web.', 'prefix' => LaravelLocalization::setLocale(), 'middleware' => ['localeSessionRedirect', 'localizationRedirect', 'localeViewPath']], function () {
@@ -207,8 +164,20 @@ Route::group(['as' => 'web.', 'prefix' => LaravelLocalization::setLocale(), 'mid
 
     Route::group(["middleware" => ["auth"]], function () {
         Route::get('/account', [AccountController::class, 'profile'])->name('account.profile');
-        Route::put('/account/profile', [AccountController::class, 'updateProfile'])->name('account.profile.update');
-        Route::put('/account/password', [AccountController::class, 'updatePassword'])->name('account.password.update');
+        Route::put('/account/profile', [AccountController::class, 'updateProfile'])
+            ->middleware(ThrottleAuthentication::class.':account')->name('account.profile.update');
+        Route::get('/account/email/verify/{id}/{token}', [AccountController::class, 'verifyEmailChange'])
+            ->name('account.email.verify');
+        Route::delete('/account/email/pending', [AccountController::class, 'cancelEmailChange'])
+            ->name('account.email.cancel');
+        Route::post('/account/reconfirm/google', [AccountController::class, 'startGoogleReconfirmation'])
+            ->middleware(ThrottleAuthentication::class.':account')->name('account.reconfirm.google');
+        Route::post('/account/reconfirm/email', [AccountController::class, 'sendEmailReconfirmation'])
+            ->middleware(ThrottleAuthentication::class.':account')->name('account.reconfirm.email');
+        Route::get('/account/reconfirm/verify/{id}/{token}', [AccountController::class, 'verifyEmailReconfirmation'])
+            ->name('account.reconfirm.verify');
+        Route::put('/account/password', [AccountController::class, 'updatePassword'])
+            ->middleware(ThrottleAuthentication::class.':account')->name('account.password.update');
         Route::get('/account/orders', [AccountController::class, 'orders'])->name('account.orders');
         Route::resource('cart', CartsController::class);
         Route::post('/cart_update', [CartsController::class, 'update'])->name('cart_update');

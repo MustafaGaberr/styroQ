@@ -143,7 +143,7 @@ class Phase02HeaderFooterRefinementTest extends TestCase
         $response->assertSee('web_assets/css/phase02-header-footer.css?v=05', false);
 
         // Direction scoped to header, drawer, and footer (NOT forced on <html>)
-        $response->assertSee('<html class="no-js" lang="'.$locale.'">', false);
+        $response->assertSee('<html class="no-js" lang="'.$locale.'" dir="'.$dir.'">', false);
         $response->assertSee('<div class="zmm-wrapper bg-dark" dir="'.$dir.'">', false);
         $response->assertSee('<footer id="footer" class="footer footer-1 footer-bg-img" dir="'.$dir.'">', false);
         $this->assertSame(3, substr_count($html, 'dir="'.$dir.'"') >= 3 ? 3 : substr_count($html, 'dir="'.$dir.'"'));

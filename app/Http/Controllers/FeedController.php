@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Product;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 
 class FeedController extends Controller
@@ -16,8 +17,11 @@ class FeedController extends Controller
         $ttl = 60 * 30; // 30 minutes (adjust as needed)
 
         $xml = Cache::remember($cacheKey, $ttl, function () {
-            // Select only published products and load necessary fields
-            $products = Product::where('published', true)->get();
+            $query = Product::query();
+            if (Schema::hasColumn('products', 'published')) {
+                $query->where('published', true);
+            }
+            $products = $query->get();
 
             // Render a Blade view into a string
             return View::make('feeds.facebook', compact('products'))->render();

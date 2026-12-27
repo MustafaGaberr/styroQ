@@ -1,6 +1,17 @@
 @extends('web.layouts.app')
 
 @section('title', config('app.name').' | '.$product->name)
+@section('meta_description', Str::limit(trim(strip_tags((string) $product->description)), 160) ?: __('web.default_meta_description'))
+@section('use_quill', '1')
+@section('structured_data')
+<script type="application/ld+json">
+{!! json_encode(\App\Support\StorefrontSeo::breadcrumbSchema(array_values(array_filter([
+    ['name' => __('web.home'), 'url' => route('web.home')],
+    $product->category ? ['name' => $product->category->name, 'url' => route('web.category', $product->category->slug)] : null,
+    ['name' => $product->name, 'url' => route('web.product', $product->slug)],
+]))), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}
+</script>
+@endsection
 
 @section('css')
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/css/lightbox.min.css">
@@ -10,7 +21,7 @@
 @section('content')
 <!-- page-header -->
 <div class="page-title-wrap typo-white sq-inner-header">
-    <div class="page-title-wrap-inner section-bg-img" data-bg="{{asset('web_assets/images/bg/page-title-bg.jpg')}}">
+    <div class="page-title-wrap-inner section-bg-img" style="background-image: url('{{asset('web_assets/images/bg/page-title-bg.jpg')}}');" data-bg="{{asset('web_assets/images/bg/page-title-bg.jpg')}}">
         <span class="black-overlay"></span>
         <div class="container">
             <div class="row text-center">
@@ -52,7 +63,7 @@
                             @foreach ($images as $image)
                             <div class="sq-gallery-card">
                                 <a href="{{asset('storages/images/products/'.$product->id.'/'.$image->image)}}" class="sq-gallery-card-link" data-lightbox="gallery" data-title="{{ $image->description ?: $product->name }}">
-                                    <img src="{{asset('storages/images/products/'.$product->id.'/'.$image->image)}}" alt="{{ $image->description ?: $product->name }}" loading="lazy">
+                                    <img src="{{asset('storages/images/products/'.$product->id.'/'.$image->image)}}" alt="{{ $image->description ?: $product->name }}" width="600" height="450" @if($loop->first) fetchpriority="high" decoding="async" @else loading="lazy" decoding="async" @endif>
                                 </a>
                                 @if ($image->description)
                                 <div class="sq-gallery-caption">
@@ -118,7 +129,7 @@
                         </div>
                     </div>
                     <div class="move-top page-scroll">
-                        <a href="#page" aria-label="{{ __('web.home') }}">
+                        <a href="#page" aria-label="{{ __('web.back_to_top') }}">
                             <i class="bi bi-arrow-up" aria-hidden="true"></i>
                         </a>
                     </div>

@@ -6,7 +6,7 @@
                 <div class="sticky-head">
                     <div class="basic-container clearfix" dir="{{__('web.dir')}}">
                         <ul class="nav mobile-header-items pull-left">
-                            <li class="nav-item"><a href="#" class="zmm-toggle img-before" aria-label="Menu"><i class="ti-menu" aria-hidden="true"></i></a></li>
+                            <li class="nav-item"><a href="#mobile-menu" class="zmm-toggle img-before" aria-label="Menu" aria-expanded="false"><i class="ti-menu" aria-hidden="true"></i></a></li>
                         </ul>
                         <ul class="nav mobile-header-items pull-center">
                             <li>
@@ -36,12 +36,12 @@
                 <ul class="nav topbar-items pull-left">
                     <li class="nav-item">
                         <div class="header-address">
-                            <img src="{{asset('web_assets/images/7.AL-QatamiLogo-12-white.png')}}" title="Al-Qatami Logo" class="img-fluid changeable-dark" width="75" alt="Al-Qatami">
+                            <img src="{{asset('web_assets/images/7.AL-QatamiLogo-12-white.png')}}" title="Al-Qatami Logo" class="img-fluid changeable-dark" width="75" height="44" alt="Al-Qatami">
                             
                             {{-- <span class="ti-headphone-alt theme-color"></span>  --}}
                             <a href="tel:{{$data['hotline']}}">
                                 {{-- {{$data['hotline']}} --}}
-                                <img src="{{asset('web_assets/images/viber_image_2022-06-13_10-04-46-943 copy.png')}}" title="{{__('web.call_us')}}" class="img-fluid changeable-dark" width="75" alt="{{__('web.call_us')}}">
+                                <img src="{{asset('web_assets/images/viber_image_2022-06-13_10-04-46-943 copy.png')}}" title="{{__('web.call_us')}}" class="img-fluid changeable-dark" width="75" height="21" alt="{{__('web.call_us')}}">
                             </a>
                             <span class="ti-email theme-color" aria-hidden="true"></span>
                             <a href="mailto:{{$data['email']}}">{{$data['email']}}</a>
@@ -83,8 +83,8 @@
                                         <li class="{{Route::currentRouteName()=='web.home'?'active':''}} menu-item">
                                             <a href="{{route('web.home')}}">{{__('web.home')}}</a>
                                         </li>
-                                        <li class="dropdown menu-item dropdown-sub"><a href="javascript:void(0);" aria-haspopup="true">{{__('web.products')}}</a>
-                                            <ul class="dropdown-menu">
+                                        <li class="dropdown menu-item dropdown-sub"><a href="#products-submenu" aria-haspopup="true" aria-expanded="false" aria-controls="products-submenu" onclick="event.preventDefault();">{{__('web.products')}}</a>
+                                            <ul id="products-submenu" class="dropdown-menu">
                                                 @foreach ($categories as $category)
                                                 <li><a href="{{route('web.category', $category->slug)}}">{{app()->getLocale()=='ar'?$category->name_ar:$category->name_en}}</a></li>
                                                 @endforeach
@@ -104,7 +104,7 @@
                                         </li>
                                         
                                         @if (Auth::user())
-                                        <li class="dropdown menu-item dropdown-sub{{ request()->routeIs('web.account.*', 'web.shop.showorder') ? ' active' : '' }}"><a href="javascript:void(0);" aria-haspopup="true">{{__('web.user_welcome', ['name' => explode(' ', trim(Auth::user()->name))[0]])}}</a>
+                                        <li class="dropdown menu-item dropdown-sub{{ request()->routeIs('web.account.*', 'web.shop.showorder') ? ' active' : '' }}"><a href="{{ route('web.account.profile') }}" aria-haspopup="true" aria-expanded="false">{{__('web.user_welcome', ['name' => explode(' ', trim(Auth::user()->name))[0]])}}</a>
                                             <ul class="dropdown-menu">
                                                 <li class="{{ request()->routeIs('web.account.profile') ? 'active' : '' }}">
                                                     <a href="{{ route('web.account.profile') }}">
@@ -117,7 +117,7 @@
                                                     </a>
                                                 </li>
                                                 <li>
-                                                    <a href="javascript:void(0);" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                                                    <a href="{{ route('web.logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
                                                         @include('web.partials.icon', ['name' => 'logout']){{__('web.logout')}}
                                                     </a>
                                                 </li>

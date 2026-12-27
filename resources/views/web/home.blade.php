@@ -1,6 +1,39 @@
 @extends('web.layouts.app')
 
 @section('title', config('app.name').' | '.__('web.home_page'))
+@section('use_revslider', '1')
+@section('use_quill', '1')
+
+@section('seo_preload')
+@if(!empty($data['header_image']))
+<link rel="preload" as="image" href="{{ asset('storages/images/site/'.$data['header_image']) }}" fetchpriority="high">
+@endif
+@endsection
+
+@section('structured_data')
+<script type="application/ld+json">
+{!! json_encode(array_filter([
+    "\x40context" => "https://schema.org",
+    "@type" => "Organization",
+    "name" => "StyroQ — AL-Qatami Insulation Material Factory",
+    "url" => \App\Support\StorefrontSeo::productionUrl('/'.app()->getLocale()),
+    "logo" => !empty($data['logo_image']) ? \App\Support\StorefrontSeo::absoluteAssetUrl('/storages/images/site/'.$data['logo_image']) : \App\Support\StorefrontSeo::absoluteAssetUrl('/web_assets/images/logo-light-2.png'),
+    "email" => $data['email'] ?? null,
+    "telephone" => $data['hotline'] ?? null,
+    "address" => !empty($data['address']) ? [
+        "@type" => "PostalAddress",
+        "streetAddress" => $data['address'],
+        "addressCountry" => "KW",
+    ] : null,
+    "sameAs" => array_values(array_filter([
+        $data['facebook'] ?? null,
+        $data['instagram'] ?? null,
+        $data['youtube'] ?? null,
+        $data['linkedin'] ?? null,
+    ], fn ($u) => is_string($u) && str_starts_with($u, 'http'))),
+], fn ($v) => $v !== null && $v !== []), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}
+</script>
+@endsection
 
 @section('css')
 <link rel="stylesheet" href="{{ asset('web_assets/css/phase08-homepage-inner-pages.css?v=08') }}" />
@@ -26,20 +59,20 @@
         <rs-module-wrap id="rev_slider_2_1_wrapper" data-alias="home-3" data-source="gallery" style="visibility:hidden;background:transparent;padding:0;margin:0px auto;margin-top:0;margin-bottom:0;">
             <rs-module id="rev_slider_2_1" style="" data-version="6.6.7">
                 <rs-slides style="overflow: hidden; position: absolute;">
-                    <rs-slide style="position: absolute;" data-key="rs-6" data-title="Slide" data-thumb="rs-plugin/assets/slidermask-100x50.jpg" data-duration="8970" data-anim="ms:600;r:0;" data-in="o:0;" data-out="a:false;">
-                        <img src="{{asset('storages/images/site/'.$data['header_image'])}}" alt="{{ $data['home_title_1'] ?? config('app.name') }}" class="rev-slidebg tp-rs-img rs-lazyload" data-lazyload="{{asset('storages/images/site/'.$data['header_image'])}}" data-no-retina>
+                    <rs-slide style="position: absolute;" data-key="rs-6" data-title="Slide" data-duration="8970" data-anim="ms:600;r:0;" data-in="o:0;" data-out="a:false;">
+                        <img src="{{asset('storages/images/site/'.$data['header_image'])}}" alt="{{ $data['home_title_1'] ?? config('app.name') }}" class="rev-slidebg tp-rs-img" fetchpriority="high" decoding="async" width="1920" height="740" data-no-retina>
                     </rs-slide>
-                    <rs-slide style="position: absolute;" data-key="rs-7" data-title="Slide" data-thumb="rs-plugin/assets/slidermask-100x50.jpg" data-duration="8970" data-anim="ms:600;" data-in="o:0;" data-out="a:false;">
-                        <img src="{{asset('storages/images/site/'.$data['header_image2'])}}" alt="{{ $data['home_title_2'] ?? config('app.name') }}" class="rev-slidebg tp-rs-img rs-lazyload" data-lazyload="{{asset('storages/images/site/'.$data['header_image2'])}}" data-no-retina>
+                    <rs-slide style="position: absolute;" data-key="rs-7" data-title="Slide" data-duration="8970" data-anim="ms:600;" data-in="o:0;" data-out="a:false;">
+                        <img src="{{asset('storages/images/site/'.$data['header_image2'])}}" alt="{{ $data['home_title_2'] ?? config('app.name') }}" class="rev-slidebg tp-rs-img rs-lazyload" data-lazyload="{{asset('storages/images/site/'.$data['header_image2'])}}" width="1920" height="740" data-no-retina>
                     </rs-slide>
                     @if ($data['header_image3'])
-                    <rs-slide style="position: absolute;" data-key="rs-8" data-title="Slide" data-thumb="rs-plugin/assets/slidermask-100x50.jpg" data-duration="8970" data-anim="ms:600;" data-in="o:0;" data-out="a:false;">
-                        <img src="{{asset('storages/images/site/'.$data['header_image3'])}}" alt="{{ $data['home_title_3'] ?? config('app.name') }}" class="rev-slidebg tp-rs-img rs-lazyload" data-lazyload="{{asset('storages/images/site/'.$data['header_image3'])}}" data-no-retina>
+                    <rs-slide style="position: absolute;" data-key="rs-8" data-title="Slide" data-duration="8970" data-anim="ms:600;" data-in="o:0;" data-out="a:false;">
+                        <img src="{{asset('storages/images/site/'.$data['header_image3'])}}" alt="{{ $data['home_title_3'] ?? config('app.name') }}" class="rev-slidebg tp-rs-img rs-lazyload" data-lazyload="{{asset('storages/images/site/'.$data['header_image3'])}}" width="1920" height="740" data-no-retina>
                     </rs-slide>
                     @endif
                     @if ($data['header_image4'])
-                    <rs-slide style="position: absolute;" data-key="rs-9" data-title="Slide" data-thumb="rs-plugin/assets/slidermask-100x50.jpg" data-duration="8970" data-anim="ms:600;" data-in="o:0;" data-out="a:false;">
-                        <img src="{{asset('storages/images/site/'.$data['header_image4'])}}" alt="{{ config('app.name') }}" class="rev-slidebg tp-rs-img rs-lazyload" data-lazyload="{{asset('storages/images/site/'.$data['header_image4'])}}" data-no-retina>
+                    <rs-slide style="position: absolute;" data-key="rs-9" data-title="Slide" data-duration="8970" data-anim="ms:600;" data-in="o:0;" data-out="a:false;">
+                        <img src="{{asset('storages/images/site/'.$data['header_image4'])}}" alt="{{ config('app.name') }}" class="rev-slidebg tp-rs-img rs-lazyload" data-lazyload="{{asset('storages/images/site/'.$data['header_image4'])}}" width="1920" height="740" data-no-retina>
                     </rs-slide>
                     @endif
                 </rs-slides>
@@ -58,7 +91,7 @@
                                 <div class="service-box-wrap service-box-style-2">
                                     <a href="{{route('web.category', $category->slug)}}" class="service-box-inner sq-service-card-link" aria-label="{{$category->name}}">
                                         <div class="service-thumb">
-                                            <img class="img-fluid squared w-100" src="{{asset('storages/images/categories/'.$category->image)}}" title="{{$category->name}}" alt="{{$category->name}}">
+                                            <img class="img-fluid squared w-100" src="{{asset('storages/images/categories/'.$category->image)}}" title="{{$category->name}}" alt="{{$category->name}}" width="400" height="533" decoding="async">
                                         </div>
                                         <div class="service-main-content">
                                             <div class="mb-0 service-title"><span class="sq-service-title-text">{{$category->name}}</span></div>
@@ -98,7 +131,7 @@
                                 <div class="about-wrap-details">
                                     <div class="text-center">
                                         <div class="about-img sq-about-media">
-                                            <img src="{{asset('storages/images/site/'.$data['about_us_image'])}}" title="{{$data['about_us_title']}}" width="460" height="460" alt="{{$data['about_us_title']}}">
+                                            <img src="{{asset('storages/images/site/'.$data['about_us_image'])}}" title="{{$data['about_us_title']}}" width="460" height="460" alt="{{$data['about_us_title']}}" loading="lazy" decoding="async">
                                         </div>
                                     </div>
                                 </div>
@@ -142,8 +175,13 @@
                             @for ($v = 1; $v <= 4; $v++)
                             @php($videoId = trim((string) ($data['video'.$v.'_link'] ?? '')))
                             <div class="item">
-                                <div class="sq-video-card" data-video-id="{{ $videoId }}">
-                                    <iframe src="https://www.youtube.com/embed/{{ $videoId }}" title="{{ __('web.video_title') }} {{ $v }}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+                                <div class="sq-video-card" data-video-id="{{ $videoId }}" data-video-title="{{ __('web.video_title') }} {{ $v }}">
+                                    @if($videoId !== '')
+                                    <img class="sq-video-poster" src="https://i.ytimg.com/vi/{{ $videoId }}/hqdefault.jpg" alt="{{ __('web.video_title') }} {{ $v }}" width="480" height="270" loading="lazy" decoding="async" onerror="this.style.display='none'">
+                                    @endif
+                                    <button type="button" class="sq-video-play-btn" aria-label="{{ __('web.video_title') }} {{ $v }}">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z"/></svg>
+                                    </button>
                                     <div class="sq-video-drag-layer" aria-hidden="true"></div>
                                 </div>
                             </div>
@@ -167,7 +205,7 @@
                                     @foreach ($data['logos'] as $logo)
                                     <div class="item">
                                         <div class="client">
-                                            <img src="{{asset('storages/'.$logo)}}" title="partner_{{ $loop->iteration }}" class="img-fluid mb-0" width="120" alt="partner_{{ $loop->iteration }}" />
+                                            <img src="{{asset('storages/'.$logo)}}" title="partner_{{ $loop->iteration }}" class="img-fluid mb-0" width="120" height="60" alt="partner_{{ $loop->iteration }}" loading="lazy" decoding="async" />
                                         </div>
                                     </div>
                                     @endforeach
@@ -177,7 +215,7 @@
                     </div>
                     @endif
                     <div class="move-top page-scroll">
-                        <a href="#page" aria-label="{{ __('web.home') }}">
+                        <a href="#page" aria-label="{{ __('web.back_to_top') }}">
                             <i class="bi bi-arrow-up" aria-hidden="true"></i>
                         </a>
                     </div>
@@ -194,14 +232,41 @@
     (function () {
         var dragState = null;
 
+        function mountAndPlay(card) {
+            if (!card) {
+                return;
+            }
+            var videoId = (card.getAttribute('data-video-id') || '').trim();
+            if (!videoId) {
+                return;
+            }
+            var iframe = card.querySelector('iframe');
+            if (!iframe) {
+                iframe = document.createElement('iframe');
+                iframe.setAttribute('title', card.getAttribute('data-video-title') || 'StyroQ Video');
+                iframe.setAttribute('frameborder', '0');
+                iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture');
+                iframe.setAttribute('allowfullscreen', '');
+                iframe.setAttribute('src', 'https://www.youtube.com/embed/' + encodeURIComponent(videoId) + '?autoplay=1&rel=0');
+                card.appendChild(iframe);
+            } else {
+                var currentSrc = iframe.getAttribute('src') || '';
+                if (currentSrc.indexOf('autoplay=1') === -1) {
+                    var sep = currentSrc.indexOf('?') === -1 ? '?' : '&';
+                    iframe.setAttribute('src', currentSrc + sep + 'autoplay=1&rel=0');
+                }
+            }
+            card.classList.add('is-playing');
+        }
+
         document.addEventListener('pointerdown', function (e) {
-            var layer = e.target.closest ? e.target.closest('.sq-video-drag-layer') : null;
+            var layer = e.target.closest ? (e.target.closest('.sq-video-drag-layer') || e.target.closest('.sq-video-play-btn')) : null;
             if (!layer) {
                 dragState = null;
                 return;
             }
             dragState = {
-                layer: layer,
+                card: layer.closest('.sq-video-card'),
                 x: e.clientX,
                 y: e.clientY
             };
@@ -213,25 +278,20 @@
             }
             var dx = Math.abs(e.clientX - dragState.x);
             var dy = Math.abs(e.clientY - dragState.y);
-            var layer = dragState.layer;
+            var card = dragState.card;
             dragState = null;
 
-            // Only unlock inline YouTube playback on a clean click (not a mouse drag)
-            if (dx <= 6 && dy <= 6) {
-                var card = layer.closest('.sq-video-card');
-                if (!card) {
-                    return;
-                }
-                card.classList.add('is-playing');
-                var iframe = card.querySelector('iframe');
-                var videoId = (card.getAttribute('data-video-id') || '').trim();
-                if (iframe && videoId) {
-                    var currentSrc = iframe.getAttribute('src') || '';
-                    if (currentSrc.indexOf('autoplay=1') === -1) {
-                        var sep = currentSrc.indexOf('?') === -1 ? '?' : '&';
-                        iframe.setAttribute('src', currentSrc + sep + 'autoplay=1&rel=0');
-                    }
-                }
+            // Only mount inline YouTube playback on a clean click (not a mouse drag)
+            if (dx <= 6 && dy <= 6 && card) {
+                mountAndPlay(card);
+            }
+        });
+
+        document.addEventListener('click', function (e) {
+            var btn = e.target.closest ? e.target.closest('.sq-video-play-btn') : null;
+            if (btn && e.detail === 0) {
+                // Keyboard activation (Enter / Space)
+                mountAndPlay(btn.closest('.sq-video-card'));
             }
         });
     })();

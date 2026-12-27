@@ -21,6 +21,7 @@ class ThrottleAuthentication
         'customer' => [60, 5, 60],
         'admin' => [30, 5, 300],
         'recovery' => [30, 3, 900],
+        'account' => [30, 5, 300],
     ];
 
     public function handle(Request $request, Closure $next, string $flow): Response
@@ -29,10 +30,14 @@ class ThrottleAuthentication
         $prefix = 'styroq:auth:'.$flow.':';
         $ip = inet_pton($request->ip() ?? '') ?: 'unknown';
         $ipKey = $prefix.'ip:'.hash('sha256', $ip);
-        $account = $this->normalizedEmail($request->input('email'));
-        $accountKey = $account === null
-            ? null
-            : $prefix.'account:'.hash_hmac('sha256', $account, (string) config('app.key'));
+        if ($flow === 'account' && $request->user('web')) {
+            $accountKey = $prefix.'user:'.hash_hmac('sha256', (string) $request->user('web')->getAuthIdentifier(), (string) config('app.key'));
+        } else {
+            $account = $this->normalizedEmail($request->input('email'));
+            $accountKey = $account === null
+                ? null
+                : $prefix.'account:'.hash_hmac('sha256', $account, (string) config('app.key'));
+        }
 
         try {
             $retryAfter = $this->reserve($ipKey, $ipAttempts, 60);

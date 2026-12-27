@@ -17,9 +17,10 @@
 			$('body').addClass('rtl');
 		}
 		
-		/* Page Loader */
-		$window.load(function() {
-			$(".page-loader").fadeOut("slow");
+		/* Page Loader (fast non-blocking dismissal) */
+		$(".page-loader").addClass("is-loaded");
+		$window.on('load', function() {
+			$(".page-loader").addClass("is-loaded");
 		});
 		
 		/* Smooth Scroll Links */
@@ -48,11 +49,11 @@
 		}
 		
 		/*Paroller Background*/
-		if( $('.paroller-bg').length ){
+		if( $('.paroller-bg').length && typeof $.fn.paroller === 'function' ){
 			$('.paroller-bg').paroller();
 		}
 		/*Paroller Foreground*/
-		if( $('.paroller-fore').length ){
+		if( $('.paroller-fore').length && typeof $.fn.paroller === 'function' ){
 			$('.paroller-fore').paroller();
 		}
 		
@@ -133,6 +134,7 @@
 			var openZmmDrawer = function() {
 				$zmmWrapper.stop( true, false );
 				$( 'html, body' ).addClass( 'zmm-open' );
+				$( 'a.zmm-toggle' ).attr( 'aria-expanded', 'true' );
 				if( isZmmRtl() ){
 					$zmmWrapper.css( { left: "auto", visibility: "visible" } ).animate( { right: "0" }, { duration: 500, specialEasing: { right: "easeInOutExpo" } } );
 				} else {
@@ -142,6 +144,7 @@
 			var closeZmmDrawer = function() {
 				$zmmWrapper.stop( true, false );
 				$( 'html, body' ).removeClass( 'zmm-open' );
+				$( 'a.zmm-toggle' ).attr( 'aria-expanded', 'false' );
 				var hideAfter = function() {
 					if( !$( 'body' ).hasClass( 'zmm-open' ) ){
 						$zmmWrapper.css( 'visibility', 'hidden' );
@@ -309,7 +312,7 @@
 			}
 			
 			//Portfolio code
-			if( $( ".isotope-grid" ).length ){
+			if( $( ".isotope-grid" ).length && typeof $.fn.isotope === 'function' ){
 				var parent_width = $( ".isotope-grid" ).width();
 				var gutter_size = $( ".isotope-grid" ).data( "gutter" );
 				var grid_cols = $( ".isotope-grid" ).data( "cols" );
@@ -434,7 +437,7 @@
 		}
 
 		/* Contact Form 1 Validation and Submit */	
-		if( $('#contact-form-1').length ){
+		if( $('#contact-form-1').length && typeof $.fn.bootstrapValidator === 'function' ){
 
 			$('#contact-form-1').bootstrapValidator({
 				message: 'This value is not valid',
@@ -487,7 +490,7 @@
 		}
 		
 		/* Contact Form 2 Validation and Submit */	
-		if( $('#contact-form-2').length ){
+		if( $('#contact-form-2').length && typeof $.fn.bootstrapValidator === 'function' ){
 
 			$('#contact-form-2').bootstrapValidator({
 				message: 'This value is not valid',
@@ -547,7 +550,7 @@
 		}
 
 		/* Subscribe Form Validation and Submit */
-		if( $('.subscribe-form').length ){
+		if( $('.subscribe-form').length && typeof $.fn.bootstrapValidator === 'function' ){
 			$( ".subscribe-form" ).each(function() {
 				var cur_subs_frm = $(this);
 				cur_subs_frm.bootstrapValidator({
@@ -1115,7 +1118,7 @@
 		zoacresSetStickyOuterHeight();
 		
 		//Portfolio code
-		if( $( ".isotope-grid" ).length ){
+		if( $( ".isotope-grid" ).length && typeof $.fn.isotope === 'function' ){
 			$( ".isotope-grid" ).each(function( index ) {
 				
 				var cur_portfolio = $(this);
@@ -1383,7 +1386,7 @@
 		}
 		
 		/* Circle Counter Shortcode Script */
-		if( $( '.circle-progress-circle' ).length ){
+		if( $( '.circle-progress-circle' ).length && typeof $.fn.circleProgress === 'function' ){
 			var circle = $( '.circle-progress-circle' );
 			circle.appear(function() {
 							  
@@ -1642,7 +1645,7 @@
 		var autoplaytime = cur_owl.data("autoplaytime");
 		var autoplaypause = cur_owl.data("autoplaypause");
 		var smartspeed = cur_owl.data("smartspeed");
-		var rtl = $( "body.rtl" ).length ? true : false;
+		var rtl = ( $( "body.rtl" ).length || document.documentElement.getAttribute("dir") === "rtl" ) ? true : false;
 		
 		$(cur_owl).owlCarousel({
 			rtl: rtl,
@@ -1664,6 +1667,12 @@
 				1023:{
 					items: items
 				}
+			}
+		});
+		// Accessible names for Owl Carousel pagination dots (A11Y-03)
+		$(cur_owl).find('.owl-dot').each(function(idx) {
+			if (!this.getAttribute('aria-label')) {
+				this.setAttribute('aria-label', 'Slide ' + (idx + 1));
 			}
 		});
 		

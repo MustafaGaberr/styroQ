@@ -1,8 +1,9 @@
 @extends('web.layouts.app')
 
-@section('title', env('APP_NAME') .' | '. $product->name )
+@section('title', config('app.name') .' | '. $product->name )
 @section('meta_title', $product->name)
-@section('meta_description', ((strip_tags($product->description))) )
+@section('meta_description', Str::limit(trim(strip_tags((string) $product->description)), 160) ?: __('web.default_meta_description'))
+@section('use_quill', '1')
 
 @section('meta_keywords', 'polystyrene manufacturer,expanded polystyrene / Expanded Polystyrene (EPS),extruded polystyrene / Extruded Polystyrene (XPS),polystyrene factory,polystyrene products,polystyrene insulation,Styrofoam supplier,styrofoam blocks / EPS styrofoam blocks,GCC / GCC region,Qatar,Saudi Arabia / KSA,
 largest expanded polystyrene manufacturer in Qatar,leading polystyrene manufacturers in Saudi Arabia and the GCC region,Insulation EPS,Lightweight fill EPS,Packaging EPS,EPS formwork,XPS polystyrene boards,EPS foam panels for thermal insulation,expanded polystyrene blocks,external insulation system / EIFS,insulating brick filling,lightweight packaging solutions,
@@ -31,10 +32,9 @@ innovative polystyrene solutions,
 high-quality EPS and XPS products,
 class A fire‑retardant products,quality and sustainability,EPS product innovation,excellent customer service')
 
-@section('og_image', ('https://www.styroq.com/storages/images/shop/'.$product->image))
+@section('og_image', ('https://styroq.com/storages/images/shop/'.$product->image))
 
 @section('css')
-<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.min.css" rel="stylesheet">
 <link rel="stylesheet" href="{{asset('web_assets/css/phase05-product-details.css?v=11')}}" />
 <style>
     .lb-close {
@@ -52,7 +52,6 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
 @endsection
 
 @section('js')
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.7.8/axios.min.js" integrity="sha512-v8+bPcpk4Sj7CKB11+gK/FnsbgQ15jTwZamnBf/xDmiQDcgOIYufBo6Acu1y30vrk8gg5su4x0CG3zfPaq5Fcg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
     function addToCart(id){
@@ -201,6 +200,70 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
                 var initialOrbit = modelViewer.getAttribute('camera-orbit') || 'auto auto auto';
                 var initialFov = modelViewer.getAttribute('field-of-view') || 'auto';
 
+                if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    modelViewer.removeAttribute('auto-rotate');
+                }
+
+                // Lazy-load model-viewer JS only when the 3D card nears the viewport or receives interaction
+                var viewerScriptLoaded = false;
+                var loadModelViewerScript = function () {
+                    if (viewerScriptLoaded) {
+                        return;
+                    }
+                    viewerScriptLoaded = true;
+                    var script = document.createElement('script');
+                    script.type = 'module';
+                    script.src = 'https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js';
+                    document.head.appendChild(script);
+                };
+                if (viewerStage) {
+                    viewerStage.addEventListener('pointerenter', loadModelViewerScript, { once: true });
+                    viewerStage.addEventListener('focus', loadModelViewerScript, { once: true });
+                    viewerStage.addEventListener('click', loadModelViewerScript, { once: true });
+                    if ('IntersectionObserver' in window) {
+                        var mvObserver = new IntersectionObserver(function (entries) {
+                            entries.forEach(function (entry) {
+                                if (entry.isIntersecting) {
+                                    loadModelViewerScript();
+                                    mvObserver.disconnect();
+                                }
+                            });
+                        }, { rootMargin: '250px 0px' });
+                        mvObserver.observe(viewerStage);
+                    } else {
+                        loadModelViewerScript();
+                    }
+
+                    // Keyboard controls for 3D viewer stage
+                    viewerStage.addEventListener('keydown', function (e) {
+                        var key = e.key;
+                        if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '+', '=', '-', '0', ' '].indexOf(key) === -1) {
+                            return;
+                        }
+                        if (e.target && e.target.tagName === 'BUTTON' && key === ' ') {
+                            return;
+                        }
+                        e.preventDefault();
+                        activateViewer();
+                        loadModelViewerScript();
+                        if (key === '+' || key === '=') {
+                            adjustFov(-5);
+                        } else if (key === '-') {
+                            adjustFov(5);
+                        } else if (key === '0') {
+                            modelViewer.cameraOrbit = initialOrbit;
+                            modelViewer.fieldOfView = initialFov;
+                        } else if (key === ' ' && rotateBtn) {
+                            rotateBtn.click();
+                        } else if (typeof modelViewer.getCameraOrbit === 'function') {
+                            var orbit = modelViewer.getCameraOrbit();
+                            var dTheta = key === 'ArrowLeft' ? 0.25 : (key === 'ArrowRight' ? -0.25 : 0);
+                            var dPhi = key === 'ArrowUp' ? -0.15 : (key === 'ArrowDown' ? 0.15 : 0);
+                            modelViewer.cameraOrbit = (orbit.theta + dTheta) + 'rad ' + Math.max(0.2, Math.min(Math.PI - 0.2, orbit.phi + dPhi)) + 'rad ' + orbit.radius + 'm';
+                        }
+                    });
+                }
+
                 var resetBtn = document.getElementById('sqPdViewerReset');
                 var zoomInBtn = document.getElementById('sqPdViewerZoomIn');
                 var zoomOutBtn = document.getElementById('sqPdViewerZoomOut');
@@ -259,26 +322,42 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
         });
     })();
 </script>
+@php
+    $seoCanonicalProduct = \App\Support\StorefrontSeo::canonicalForRequest(request());
+    $seoProductImages = [\App\Support\StorefrontSeo::absoluteAssetUrl('/storages/images/shop/'.$product->image)];
+    foreach ($images as $gImg) {
+        $seoProductImages[] = \App\Support\StorefrontSeo::absoluteAssetUrl('/storages/images/shop_products/'.$gImg);
+    }
+    $productSchema = array_filter([
+        "\x40context" => "https://schema.org",
+        "@type" => "Product",
+        "name" => $product->name,
+        "image" => $seoProductImages,
+        "description" => trim(strip_tags((string) $product->description)),
+        "sku" => filled($product->sku ?? null) ? (string) $product->sku : null,
+        "brand" => [
+            "@type" => "Brand",
+            "name" => filled($product->brand ?? null) ? (string) $product->brand : "StyroQ",
+        ],
+        "offers" => [
+            "@type" => "Offer",
+            "priceCurrency" => "KWD",
+            "price" => number_format((float) $product->final_price, 3, '.', ''),
+            "availability" => "https://schema.org/InStock",
+            "url" => $seoCanonicalProduct,
+        ],
+    ], fn ($v) => $v !== null && $v !== '');
+    $breadcrumbSchema = \App\Support\StorefrontSeo::breadcrumbSchema([
+        ['name' => __('web.home'), 'url' => route('web.home')],
+        ['name' => __('web.shop'), 'url' => route('web.shop')],
+        ['name' => $product->name, 'url' => $seoCanonicalProduct],
+    ]);
+@endphp
 <script type="application/ld+json">
-{!! json_encode([
-    "\x40context" => "https://schema.org",
-    "@type" => "Product",
-    "name" => $product->name,
-    "image" => ['https://www.styroq.com/storages/images/shop/'.$product->image],
-    "description" => strip_tags($product->description),
-    "sku" => $product->sku ?? "",
-    "brand" => [
-        "@type" => "Brand",
-        "name" => $product->brand ?? "StyroQ"
-    ],
-    "offers" => [
-        "@type" => "Offer",
-        "priceCurrency" => "kwt",
-        "price" => $product->price,
-        "availability" => "https://schema.org/InStock",
-        "url" => url()->current()
-    ]
-], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_HEX_TAG | JSON_HEX_AMP) !!}
+{!! json_encode($productSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_HEX_TAG | JSON_HEX_AMP) !!}
+</script>
+<script type="application/ld+json">
+{!! json_encode($breadcrumbSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}
 </script>
 @endsection
 
@@ -292,7 +371,7 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
 
 <!-- page-header -->
 <div class="page-title-wrap typo-white sq-product-header" dir="{{__('web.dir')}}">
-    <div class="page-title-wrap-inner section-bg-img" data-bg="{{asset('web_assets/images/bg/page-title-bg.jpg')}}">
+    <div class="page-title-wrap-inner section-bg-img" style="background-image: url('{{asset('web_assets/images/bg/page-title-bg.jpg')}}');" data-bg="{{asset('web_assets/images/bg/page-title-bg.jpg')}}">
         <span class="black-overlay"></span>
         <div class="container">
             <div class="row text-center">
@@ -341,6 +420,8 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
                                         <img id="sqPdMainImg"
                                              src="{{$mainImageUrl}}"
                                              class="img-fluid sq-pd-main-img"
+                                             width="600" height="450"
+                                             fetchpriority="high" decoding="async"
                                              alt="{{$product->name}}">
                                         <span class="sq-pd-zoom-hint" aria-hidden="true">
                                             <i class="bi bi-arrows-fullscreen"></i>
@@ -416,13 +497,14 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
                 <!-- Product Hero Card End -->
 
                 @if ($hasModel)
-                    <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
-                    <!-- 3D Product Viewer Card -->
+                    <!-- 3D Product Viewer Card (model-viewer script loaded lazily via IntersectionObserver) -->
                     <div class="sq-pd-viewer-card">
-                        <div id="sqPdViewerStage" class="sq-pd-viewer-stage">
+                        <div id="sqPdViewerStage" class="sq-pd-viewer-stage" tabindex="0" role="region" aria-label="{{ __('web.viewer_3d_label') }}: {{ $product->name }}">
                             <model-viewer
                                 id="myModel"
                                 src="{{ '/public/models/'.$product->box_models }}"
+                                poster="{{$mainImageUrl}}"
+                                loading="lazy"
                                 alt="{{$product->name}}"
                                 camera-controls
                                 auto-rotate
@@ -481,7 +563,7 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
                                 <div class="col-12 col-sm-6 col-md-4 d-flex">
                                     <div class="sq-pd-related-card">
                                         <div class="sq-pd-related-media">
-                                            <img src="{{asset(env('STORAGE_PATH').'/images/shop/'.$next_product['image'])}}" class="img-fluid" alt="{{$next_product['name']}}" />
+                                            <img src="{{asset((env('STORAGE_PATH') ?: 'storages').'/images/shop/'.$next_product['image'])}}" class="img-fluid" width="320" height="240" loading="lazy" decoding="async" alt="{{$next_product['name']}}" />
                                         </div>
                                         <div class="sq-pd-related-body">
                                             <a href="{{route('web.shop.show', $next_product['id'])}}" class="sq-pd-related-title-link">
@@ -531,8 +613,8 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
                         </div>
                     </div>
                     <div class="move-top page-scroll">
-                        <a href="#page">
-                            <i class="bi bi-arrow-up"></i>
+                        <a href="#page" aria-label="{{ __('web.back_to_top') }}">
+                            <i class="bi bi-arrow-up" aria-hidden="true"></i>
                         </a>
                     </div>
                 </div>

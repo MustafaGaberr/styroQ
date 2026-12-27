@@ -181,8 +181,8 @@ Retain current brand palette, recognizable navigation/content and business logic
 | 6 | Cart | Visual organization, currency and quantity clarity; retain existing no-spinner and automatic race-safe persistence | Planned |
 | 7 | Checkout | Form fields, order summary, states and validation; preserve secure payment flow | **Visually approved locally** ([Draft PR #8](https://github.com/MustafaGaberr/styroQ/pull/8), branch `ui/phase-07-checkout`, HEAD `32ccc4a`, port `8097`) — **not** merged/deployed |
 | 8 | Homepage & Inner Pages | **Updated approved roadmap (27 Dec 2026):** Homepage hero/categories/about/videos/logos, Industrial category grid & product details, Resources, Blogs listing & detail, Contact Us; resolves all 3 previously recorded inner-page backlog items (product card hover overlay, full-card clickable blog navigation, equal-height contact cards) | **Visually approved locally** ([Draft PR #9](https://github.com/MustafaGaberr/styroQ/pull/9), branch `ui/phase-08-homepage-inner-pages`, base `ui/phase-07-checkout`, HEAD `b9c8314`, port `8098`) — **not** merged/deployed |
-| 9 | Customer Account & Settings | Profile, password/security settings (Google OAuth compatible), order history, receipt access and display | **Branch pushed — Ready for Draft PR / Awaiting owner approval** (branch `ui/phase-09-customer-account`, base `ui/phase-08-homepage-inner-pages`, commit `e2f1f40`, port `8099`) — **not** merged/deployed |
-| 10 | Performance, SEO & Final QA | Address audit findings in §3, SEO titles and crawlability, sitemap/canonical/hreflang checks, optimized assets/caching, cross-device benchmark and accessibility | Planned |
+| 9 | Customer Account & Settings | Profile, password/security settings (Google OAuth compatible), order history, receipt access and display | **Owner approved locally — Draft PR #10 open** ([PR #10](https://github.com/MustafaGaberr/styroQ/pull/10), branch `ui/phase-09-customer-account`, base `ui/phase-08-homepage-inner-pages`, HEAD `3561ead`, port `8099`) — **not** merged/deployed |
+| 10 | Performance, SEO & Final QA | Address audit findings in §3, SEO titles and crawlability, sitemap/canonical/hreflang checks, optimized assets/caching, cross-device benchmark and accessibility | **Implemented & verified locally — Ready for Draft PR** (branch `ui/phase-10-performance-seo-final-qa`, base `ui/phase-09-customer-account`, port `8100`, `OK (353 tests, 3605 assertions)`) — **not** merged/deployed |
 
 > **Roadmap revision note (27 December 2026):** Approved consolidation from the initial 11-phase table into a 10-phase roadmap: **Phase 08** covers Homepage & Inner Pages, **Phase 09** covers Customer Account & Settings, and **Phase 10** covers Performance, SEO & Final QA. Earlier Phase 01–07 log references to "Phase 10 future backlog" remain immutable historical records pointing to the 3 inner-page items now implemented in Phase 08.
 
@@ -208,6 +208,12 @@ Additional historical observations from 1–2 November: inconsistent AR/EN produ
 | 2026-11-01 (time unknown) | Homepage EN | Desktop | Unknown | 51 / 74 / 100 / 92 | ~8.3s / not captured / not captured | 1 Nov report |
 | 2026-11-01 (time unknown) | Homepage AR | Desktop | Unknown | 50 / 74 / 100 / 92 | ~8.9s / not captured / not captured | 1 Nov report |
 | 2026-12-26 22:56:34 GMT+2 | /en | Desktop | Unknown | 53 / 70 / 96 / 92 | 3.5s / 0.371 / 70ms | PSI PDF SHA-256 in §3 |
+| 2026-12-27 20:13 GMT+2 | Live prod `https://styroq.com/en` (Phase 01) | Desktop (1-run) | `9e855b3` | 36 / 81 / 69 / 92 | 5.67s / 0.495 / 0ms | `benchmarks-prod.json` (read-only) |
+| 2026-12-27 20:13 GMT+2 | Live prod `https://styroq.com/en` (Phase 01) | Mobile (1-run) | `9e855b3` | 29 / 85 / 69 / 92 | 16.77s / 0.720 / 168ms | `benchmarks-prod.json` (read-only) |
+| 2026-12-27 19:54 GMT+2 | Phase 09 local `127.0.0.1:8099/en` | Desktop (3-run median) | `3561ead` | 42 / 94 / 96 / 92 | 3.03s / 1.000 / 0ms | `benchmarks-before-p09.json` |
+| 2026-12-27 19:54 GMT+2 | Phase 09 local `127.0.0.1:8099/ar` | Desktop (3-run median) | `3561ead` | 39 / 93 / 77 / 92 | 3.46s / 1.000 / 9ms | `benchmarks-before-p09.json` |
+| 2026-12-27 20:20 GMT+2 | Phase 10 local `127.0.0.1:8100/en` | Desktop (3-run median) | Phase 10 HEAD | 76 / 100 / 77 / 100 | 2.61s / 0.049 / 7ms | `benchmarks-after-p10.json` |
+| 2026-12-27 20:20 GMT+2 | Phase 10 local `127.0.0.1:8100/ar` | Desktop (3-run median) | Phase 10 HEAD | 75 / 100 / 77 / 100 | 2.70s / 0.049 / 3ms | `benchmarks-after-p10.json` |
 
 ## 8. Required update after every task/phase (agent handoff)
 
@@ -929,6 +935,214 @@ Additional historical observations from 1–2 November: inconsistent AR/EN produ
   - **Site-wide 404 template (`resources/views/errors/404.blade.php`):** Unauthorized order access correctly returned HTTP 404 with zero data leakage, but the generic 404 view still renders third-party hosting placeholder copy (`"Sorry! This Bage Not Found..."` / domain pricing cards). Replace in Phase 10.
   - **Mobile floating FAB edge overlap:** Pre-existing global bottom-right WhatsApp/Email FABs slightly overlap the right edge of form inputs/cards on `<= 768px` (consistent across Phases 05–09; address globally if desired in Phase 10).
   - Existing Phase 10 backlog (missing `dir` on `<html>`, `polystyrene_cursor_imresizer.png` 404, image/cache optimization, Lighthouse/PSI re-measurement, SEO/canonical/hreflang checks) remains scheduled.
-- **Commit / PR:** Branch `ui/phase-09-customer-account`, implementation commit `e2f1f40` (pushed to `origin`). Draft PR creation via CLI unavailable (`gh` CLI not installed on host); ready for 1-click Draft PR targeting `ui/phase-08-homepage-inner-pages` titled `[Phase 09] Customer Account, Settings & Orders UI/UX Refinement`.
-- **Production release:** **Not deployed** — no PR merged, no push to `main`, no Phase 10 started.
-- **Owner approval / Status:** **Branch pushed — Ready for Draft PR / Awaiting owner approval**.
+- **Commit / PR:** Branch `ui/phase-09-customer-account`, implementation commit `e2f1f40`, docs commit `3561ead` (pushed to `origin`). [Draft PR #10](https://github.com/MustafaGaberr/styroQ/pull/10) open targeting `ui/phase-08-homepage-inner-pages` titled `[Phase 09] Customer Account, Settings & Orders UI/UX Refinement`.
+- **Production release:** **Not deployed** — no PR merged, no push to `main`.
+- **Owner approval / Status:** **Approved locally to proceed to Phase 10** ([Draft PR #10](https://github.com/MustafaGaberr/styroQ/pull/10) open — **not** merged or deployed).
+
+### 28 December 2026 — Phase 10: Performance, SEO & Final Quality Assurance
+
+- **Date/time and reporting day:** `2026-12-27 20:22 GMT+2` (Reporting day: **28 December 2026** — December 27 report closed at Phase 08 `b9c8314`; all Phase 09 and Phase 10 work belongs to December 28, 2026).
+- **Phase / issue IDs:** **Phase 10** — Final planned development phase before sequential release (`PERF-02/03/04/05/09/11/12`, `A11Y-01/02/03/05`, `SEO-01`, Draft PR #10 security follow-ups, branded 404/500/503 error pages, floating FAB overlap fix, missing `polystyrene_cursor_imresizer.png` mirror fix, 20-journey final E2E QA, and sequential release plan).
+- **Base & isolation:**
+  - Branched `ui/phase-10-performance-seo-final-qa` from verified remote `origin/ui/phase-09-customer-account` (`3561eadc941cb63cf09efc794353c1d7f5e5cee2`).
+  - Independent worktree: `styroQ-phase-10-performance-seo-final-qa` with real copied `vendor/` and `node_modules/` directories (no NTFS junctions; `vendor/myfatoorah/library/.mf-env` confirmed `development`).
+  - Independent outside-Git synthetic database: `C:\Users\Musta\.gemini\antigravity\styroq-local-preview\databases\preview-phase10.sqlite` (`seed_phase10_final_qa_fixtures.php`, seeded identically to `preview-phase09.sqlite` for controlled comparisons).
+  - Stopped unused Phase 08 preview server on port `8098` (PID `43276`). **Only** Phase 09 baseline (`http://127.0.0.1:8099`) and Phase 10 final preview (`http://127.0.0.1:8100`) remain active for StyroQ. All previous branches, worktrees, databases, and artifacts are preserved untouched.
+
+#### A. Phase 09 Security Follow-Ups (Draft PR #10 Gates — Zero DB Schema Changes)
+- **Extended rate limiting (`app/Http/Middleware/ThrottleAuthentication.php`):** Added `'account' => [30, 5, 300]` flow keyed per authenticated user ID (HMAC-hashed), clearing on verified success (`AUTHENTICATED`) and returning `HTTP 429` with `Retry-After` and `Cache-Control: private, no-store` after 5 failed attempts.
+- **Verified email-change flow (`app/Http/Controllers/Web/AccountController.php`, `app/Mail/{VerifyAccountEmailChangeMail,AccountEmailChangeNoticeMail}.php`, `resources/views/emails/*`):**
+  - Name-only updates save immediately with explicit allowlist protection.
+  - Changing email on password accounts requires valid `current_password`; changing email on Google-only accounts requires fresh identity confirmation (`styroq.account.reconfirmed_at` within 600s).
+  - Keeps existing email active until the replacement mailbox owner clicks a 30-minute signed verification link (`URL::temporarySignedRoute`), notifies the old email address, supports pending-request cancellation (`DELETE /account/email/pending`), checks uniqueness inside a `lockForUpdate()` transaction, invalidates `password_resets` tokens for both addresses, rotates `remember_token`, regenerates session/CSRF token, preserves `google_id`, and **never alters historical `shop_orders.email`**.
+- **Fresh identity confirmation for Google-only accounts (`SocialController.php`, `AccountController.php`, `AccountReconfirmationMail.php`):**
+  - Existing session possession alone is **rejected** for setting an initial password or changing email on Google-only accounts.
+  - Supports **two** framework-native confirmation paths: Google OAuth re-authentication (`POST /account/reconfirm/google`, strictly matching `hash_equals($signedIn->google_id, $identity->getId())`) or a single-use 15-minute signed email link (`POST /account/reconfirm/email`). Confirmation marker is consumed on password set.
+  - Fixed broken Google icon path on profile card (`web_assets/images/google-g.svg` → `web_assets/images/icons/google-g.svg`).
+- **Exception caching defense-in-depth (`app/Exceptions/Handler.php`):** Enforced `Cache-Control: private, no-store` on error responses for `web.shop.showorder`, `web.shop.resume-payment`, and `web.account.*`.
+- **Password update hardening:** Invalidates `password_resets` tokens, rotates `remember_token`, regenerates session and CSRF token on every password update while preserving `google_id`.
+
+#### B. Frontend Performance, Media, 3D Viewer & YouTube Optimizations
+- **Removed legacy bloat & duplicates (`resources/views/web/layouts/app.blade.php`):**
+  - Removed obfuscated `eval(function(p,a,c,k,e,r)...)` cloaking script and global parser `MutationObserver`.
+  - Removed duplicate `color_panel.css` (both copies), `color-panel.js`, duplicate `popper.min.js`, dead RS5 `jquery.themepunch.*.js`, redundant CDN Font Awesome `6.5.0`, legacy `font-awesome.min.css`, global Lightbox2 preload, and unused `jquery.paroller.min.js`, `jquery.circle.progress.min.js`, `isotope.pkgd.min.js`, `validator.min.js` (with safe `typeof $.fn.* === 'function'` guards in mirrored `custom.js`).
+  - Removed unused SweetAlert2 CDN CSS/JS from `shop/products`, `shop/product`, and `contact` (`window.styroqToast` is built in globally).
+  - Scoped **Revolution Slider 6** CSS/JS strictly to `home` and `shop/products` (`@section('use_revslider', '1')`) and **Quill** display CSS strictly to views rendering `.ql-snow` (`@section('use_quill', '1')`).
+  - Loaded local Font Awesome, icon fonts, Owl/Magnific CSS, and trimmed `Cairo` (`400;500;600;700;800`, `display=swap`) non-render-blocking via `preload`/`onload` + `<noscript>`.
+- **Eliminated `.page-loader` blocking & CLS (`phase10-final-qa.css?v=01`, mirrored to `web_assets/css/`):**
+  - Dismisses `.page-loader` immediately on `DOMContentLoaded` with a `0.65s` pure-CSS safety fallback and `<noscript>` hide.
+  - Reserved exact Revolution Slider 6 responsive heights from `home-3.js` (`550/500/350/250px`) and pre-hydration CSS Grid reservations for Owl Carousels (`service-main-wrapper`, `blog-main-wrapper`, `image-carousel-wrap`), cutting homepage desktop CLS from **`1.000` → `0.049` (-95.1%)** and shop desktop CLS from **`0.363` → `0.049` (-86.5%)**.
+- **Image delivery & LCP prioritization:** Added `fetchpriority="high"` + `<link rel="preload" as="image">` on homepage Slide 1 (removed `rs-lazyload` from Slide 1), removed invalid `slidermask-100x50.jpg` `data-thumb`, added exact `width`/`height` dimensions across header, category, product, blog, and partner images (`height: auto` preserved), inline background URLs on `.section-bg-img` headers, and `loading="lazy" decoding="async"` on below-the-fold images (including About Us 3D PNG untouched).
+- **3D `<model-viewer>` optimization (`resources/views/web/shop/product.blade.php`):** Added `loading="lazy"`, `poster`, `IntersectionObserver` deferred module script loading (`rootMargin: 250px` + instant load on hover/focus/click), `prefers-reduced-motion` auto-rotate check, and full keyboard stage controls (`Arrow` orbit, `+`/`-` zoom, `0` reset, `Space` rotate, `Escape` exit), preserving all Phase 05 visuals, lighting, scroll-safe guard, mobile touch, and fallback states.
+- **YouTube Lite Facade (`resources/views/web/home.blade.php`):** Replaced 4 eager `youtube.com/embed` iframes with responsive 16:9 poster + play button facades preserving mouse-grab drag (LTR/RTL) and inline playback inside the same `.sq-video-card` on clean click or keyboard activation.
+
+#### C. Technical SEO, Structured Data, Sitemap, Feeds & `robots.txt`
+- **New `App\Support\StorefrontSeo` helper + `config('app.canonical_url')` (`https://styroq.com`):**
+  - Production canonical URLs (`https://styroq.com/...`, never `localhost`/`127.0.0.1`), normalized apex (no `www.`), clean `?page=N` pagination (`N > 1` only), reciprocal `hreflang` (`en`, `ar`, `x-default`).
+  - Automatic `noindex, nofollow` on private/auth/transactional/error routes and filtered shop search queries (`?s=`, `?cat=`).
+- **`<head>` upgrades (`app.blade.php`):** Added `<html lang dir>`, localized meta/OG/Twitter descriptions, `og:locale` (`en_US`/`ar_KW`) + `og:locale:alternate`, fixed `name="twitter:image"`, `rel="prev"`/`rel="next"` pagination links, and updated `custom.js` Owl RTL detection to honor `html[dir="rtl"]`.
+- **Crawlability (`SEO-01`):** Replaced `javascript:void(0);` links in `header.blade.php` and `account/partials/nav.blade.php` with crawlable anchors; replaced hidden `<h1 style="display:none;">Products</h1>` on `/shop` with `.visually-hidden` localized `<h1>`.
+- **Structured Data (JSON-LD, real backend data only):** Added `Organization` (homepage), corrected `Product` + `Offer` (`"priceCurrency": "KWD"`, server-authoritative 3-decimal `final_price`, canonical URL, gallery images, omitted empty `sku`), `BlogPosting` (article detail), and `BreadcrumbList` (all inner public pages). Zero invented ratings/reviews/stock.
+- **Sitemap, `robots.txt` & feeds:** Updated `/sitemap.xml` to emit valid UTF-8 XML with `xmlns:xhtml` reciprocal alternates, published posts only, production `https://styroq.com` URLs, and zero private routes; updated mirrored `robots.txt` & `public/robots.txt` disallowing private/admin/auth/receipt paths; fixed `/merchant-feed.xml` (`KWD`, `/en/shop/{id}`, stripped tags) and `/facebook-feed.xml` (`<?php echo '<?xml...'; ?>` fixing PHP 8.4 `short_open_tag` 500 + `Schema::hasColumn` guard).
+
+#### D. Backlog Closures & Accessibility Improvements
+- **9A. Branded Bilingual Error Pages:** Replaced third-party hosting placeholder in `resources/views/errors/404.blade.php` with a clean bilingual StyroQ 404 card (`noindex, nofollow`, logo, Back to Homepage & Visit Shop CTAs, zero data/stack leaks); added standalone zero-DB `500.blade.php` and `503.blade.php`.
+- **9B. Floating Action Buttons (WhatsApp & Email):** Mirrored to logical `inset-inline-end` (`right` in EN, `left` in AR), enforced WCAG AA contrast (`#17803a` WhatsApp, `#c5221f` Gmail), auto-hid FABs when `body.zmm-open` or when any `input`/`textarea`/`select` is focused (`body.sq-input-focused`), and added mobile/tablet bottom clearance (`padding-bottom: 104px`) on form/page sections and footer.
+- **9C. Missing Asset Fix:** Mirrored `public/web_assets/images/polystyrene_cursor_imresizer.png` (`32×32`, `1,707` bytes) into `web_assets/images/polystyrene_cursor_imresizer.png` (live prod `/web_assets/...` previously returned `404`; verified `HTTP 200` on `8100`).
+- **Accessibility (`A11Y-01/02/03/05`):** Added `<main id="main-content">`, `.sq-skip-link`, `aria-label` on Owl `.owl-dot` pagination buttons, `aria-label="{{ __('web.back_to_top') }}"` across all `.move-top` links, `aria-expanded` sync on mobile drawer toggle, RTL directional arrow mirroring, global `:focus-visible` outlines, keyboard-accessible 3D viewer stage, and `prefers-reduced-motion` support. *(Note: automated Lighthouse scores are not a claim of full WCAG 2.2 AA compliance.)*
+
+#### E. Performance Measurements — Controlled Before / After & Live Production Snapshot
+
+> **Measurement context distinction:**
+> - Historical references (§2 `1 Nov 2026` & §3 `26 Dec 2026` PSI PDF `EN desktop`: Perf `53`, A11Y `70`, BP `96`, SEO `92`, LCP `3.5s`, CLS `0.371`, `9,913 KiB`) are immutable reference data, **not** controlled baselines.
+> - PageSpeed Insights API returned `HTTP 429` (unauthenticated quota limit); local Lighthouse (`chrome.exe --headless=new`) was used consistently for all runs below.
+> - Production post-deployment scores will be measured separately after the approved sequential release. **Do not claim production gains from local Lighthouse results.**
+
+##### Controlled Phase 09 (`127.0.0.1:8099`) vs Phase 10 (`127.0.0.1:8100`) — Before / After
+
+`home` reports **3-run medians**; inner pages report **matched 1-run controlled audits** under identical Chrome, viewport, throttling, and SQLite fixtures. Note: `account`, `cart`, and `checkout` show SEO `69` **intentionally** because `<meta name="robots" content="noindex, nofollow">` was added to block private pages from search indexing.
+
+| Page | Locale | Device | Perf (B→A) | A11Y (B→A) | BP (B→A) | SEO (B→A) | FCP s (B→A) | LCP s (B→A) | CLS (B→A) | TBT ms (B→A) | SI s (B→A) | Transfer KiB (B→A, Δ%) | Reqs (B→A) |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| home | EN | desktop | 42→76 (+34) | 94→100 | 96→77 | 92→100 | 1.86→1.48 | 3.03→2.61 | 1→0.049 | 0→7 | 10.87→2.23 | 3947.3→3889.1 (-1.5%) | 86→62 |
+| home | EN | mobile | 52→53 (+1) | 93→100 | 73→77 | 92→100 | 10.97→7.5 | 18.09→14.47 | 0→0 | 208→211 | 21.14→9.53 | 5647.7→3890 (-31.1%) | 138→62 |
+| home | AR | desktop | 39→75 (+36) | 93→100 | 77→77 | 92→100 | 2.19→1.54 | 3.46→2.7 | 1→0.049 | 9→3 | 6.24→2.32 | 5658→3893.2 (-31.2%) | 138→62 |
+| home | AR | mobile | 51→52 (+1) | 93→100 | 73→77 | 92→100 | 9.18→6.99 | 15.57→14.61 | 0→0 | 231→240 | 17.6→9.74 | 5650.9→3892.9 (-31.1%) | 132→62 |
+| category | EN | desktop | 69→83 (+14) | 98→100 | 77→77 | 92→100 | 2→1.47 | 2.92→2.1 | 0.049→0.049 | 2→18 | 2.91→1.65 | 4041.2→2934 (-27.4%) | 70→50 |
+| category | EN | mobile | 53→58 (+5) | 98→100 | 73→77 | 92→100 | 10.82→6.55 | 16.3→7.71 | 0→0 | 176→154 | 10.82→6.55 | 4140.2→2931.9 (-29.2%) | 69→49 |
+| category | AR | desktop | 71→87 (+16) | 98→100 | 77→77 | 92→100 | 1.98→1.21 | 2.97→1.98 | 0.049→0.049 | 3→4 | 2.42→1.21 | 4036.9→2935.4 (-27.3%) | 68→49 |
+| category | AR | mobile | 46→58 (+12) | 98→100 | 73→77 | 92→100 | 9.77→7 | 15.33→7.86 | 0→0 | 428→109 | 9.87→7 | 4037→2935.2 (-27.3%) | 68→49 |
+| industrial_product | EN | desktop | 73→82 (+9) | 93→95 | 77→77 | 92→92 | 1.7→1.5 | 2.82→2.32 | 0.049→0.049 | 6→0 | 2.42→1.5 | 4117.5→2914.1 (-29.2%) | 74→58 |
+| industrial_product | EN | mobile | 54→60 (+6) | 93→95 | 73→77 | 92→92 | 10.37→6.56 | 14.27→6.96 | 0→0 | 144→115 | 10.37→6.56 | 4011.2→2915 (-27.3%) | 73→57 |
+| industrial_product | AR | desktop | 64→85 (+21) | 93→95 | 77→77 | 92→92 | 2.82→1.34 | 3.45→2.08 | 0.049→0.049 | 3→0 | 3.47→1.35 | 4014.8→2918 (-27.3%) | 73→57 |
+| industrial_product | AR | mobile | 51→60 (+9) | 93→95 | 73→77 | 92→92 | 10.37→6.55 | 15.78→7.04 | 0→0 | 255→68 | 10.37→6.55 | 4014.8→2917.8 (-27.3%) | 73→57 |
+| shop | EN | desktop | 61→81 (+20) | 91→96 | 77→77 | 85→92 | 1.86→1.35 | 1.94→2.25 | 0.363→0.049 | 7→3 | 2.62→1.91 | 4184→3726.4 (-10.9%) | 75→61 |
+| shop | EN | mobile | 54→56 (+2) | 91→96 | 73→77 | 85→92 | 10.68→7.01 | 10.83→13.9 | 0.056→0 | 133→150 | 10.79→7.85 | 4184.3→3725.9 (-11.0%) | 75→60 |
+| shop | AR | desktop | 61→80 (+19) | 91→96 | 77→77 | 85→92 | 1.89→1.42 | 1.93→2.38 | 0.364→0.049 | 0→0 | 2.63→1.87 | 4188.2→3729.8 (-10.9%) | 75→60 |
+| shop | AR | mobile | 52→55 (+3) | 91→96 | 73→77 | 85→92 | 9.61→6.84 | 9.76→13.6 | 0→0 | 201→139 | 10.87→8.79 | 4294→3729.6 (-13.1%) | 76→60 |
+| shop_product_3d | EN | desktop | 69→82 (+13) | 90→96 | 77→77 | 92→92 | 1.74→1.42 | 3.28→2.22 | 0.049→0.049 | 24→3 | 2.95→1.63 | 4391.6→3275.8 (-25.4%) | 73→54 |
+| shop_product_3d | EN | mobile | 40→62 (+22) | 90→96 | 73→77 | 92→92 | 9.62→5.95 | 9.77→6.36 | 0→0 | 609→109 | 11.6→5.95 | 4391.4→2988.4 (-31.9%) | 73→52 |
+| shop_product_3d | AR | desktop | 70→83 (+13) | 90→96 | 77→77 | 92→92 | 1.67→1.41 | 3.02→2.18 | 0.05→0.051 | 67→2 | 2.89→1.51 | 4395.3→3280.3 (-25.4%) | 74→54 |
+| shop_product_3d | AR | mobile | 36→61 (+25) | 90→96 | 73→77 | 92→92 | 9.63→6.25 | 9.78→6.73 | 0→0 | 819→92 | 11.04→6.25 | 4395.7→2995.9 (-31.8%) | 73→52 |
+| blogs | EN | desktop | 70→87 (+17) | 93→95 | 77→77 | 92→100 | 1.8→1.31 | 2.77→1.88 | 0.049→0.049 | 43→0 | 3.38→1.31 | 3768.3→2666.2 (-29.2%) | 65→46 |
+| blogs | EN | mobile | 40→58 (+18) | 93→95 | 73→77 | 92→100 | 9.65→6.1 | 15.02→9.89 | 0→0 | 604→168 | 11.65→6.1 | 3768.6→2666.2 (-29.3%) | 64→45 |
+| blogs | AR | desktop | 73→85 (+12) | 93→95 | 77→77 | 92→100 | 1.68→1.37 | 2.72→1.99 | 0.059→0.059 | 53→1 | 2.66→1.37 | 3771.9→2669.9 (-29.2%) | 65→46 |
+| blogs | AR | mobile | 44→58 (+14) | 93→95 | 73→77 | 92→100 | 9.67→6.56 | 15.98→10.11 | 0→0 | 468→136 | 10.21→6.56 | 3771.3→2669.8 (-29.2%) | 64→45 |
+| blog_post | EN | desktop | 74→87 (+13) | 96→98 | 77→77 | 92→100 | 1.68→1.34 | 2.54→1.9 | 0.049→0.049 | 42→0 | 2.85→1.34 | 3763.7→2666.4 (-29.2%) | 65→47 |
+| blog_post | EN | mobile | 46→58 (+12) | 96→98 | 73→77 | 92→100 | 9.65→6.54 | 15.57→10.25 | 0→0 | 413→135 | 10.48→6.54 | 3763.3→2666.4 (-29.1%) | 64→47 |
+| blog_post | AR | desktop | 75→86 (+11) | 96→98 | 77→77 | 92→100 | 1.69→1.38 | 2.5→1.98 | 0.051→0.05 | 11→0 | 2.35→1.39 | 3766.8→2670 (-29.1%) | 64→47 |
+| blog_post | AR | mobile | 54→58 (+4) | 96→98 | 73→77 | 92→100 | 10.06→6.41 | 15.26→10.26 | 0→0 | 176→113 | 10.06→6.41 | 3766.4→2669.6 (-29.1%) | 64→47 |
+| resources | EN | desktop | 71→86 (+15) | 94→96 | 77→77 | 92→100 | 1.94→1.38 | 2.71→1.9 | 0.049→0.049 | 9→0 | 2.94→1.38 | 3775.2→2672.7 (-29.2%) | 65→46 |
+| resources | EN | mobile | 53→57 (+4) | 94→96 | 73→77 | 92→100 | 10.21→6.7 | 15.1→10.18 | 0→0 | 193→140 | 10.68→6.7 | 3774.9→2673 (-29.2%) | 65→46 |
+| resources | AR | desktop | 70→88 (+18) | 98→100 | 77→77 | 92→100 | 1.93→1.22 | 2.74→1.86 | 0.049→0.049 | 7→0 | 3.3→1.22 | 3778.2→2676.2 (-29.2%) | 65→46 |
+| resources | AR | mobile | 53→57 (+4) | 98→100 | 73→77 | 92→100 | 10.07→7 | 15.02→10.56 | 0→0 | 150→115 | 14.95→7 | 3778→2676.1 (-29.2%) | 65→46 |
+| contact | EN | desktop | 68→87 (+19) | 94→96 | 77→77 | 92→100 | 1.9→1.18 | 2.95→2.01 | 0.049→0.049 | 12→4 | 3.68→1.38 | 4317→3210.3 (-25.6%) | 68→48 |
+| contact | EN | mobile | 51→57 (+6) | 94→96 | 73→77 | 92→100 | 10.97→6.39 | 17.69→12.2 | 0→0 | 221→158 | 13.63→6.39 | 4423.3→3210.2 (-27.4%) | 69→48 |
+| contact | AR | desktop | 71→83 (+12) | 94→96 | 77→77 | 92→100 | 1.78→1.38 | 2.79→2.22 | 0.05→0.05 | 5→1 | 3.03→1.49 | 4320.4→3214.5 (-25.6%) | 68→48 |
+| contact | AR | mobile | 54→58 (+4) | 94→96 | 73→77 | 92→100 | 10.21→6.7 | 16.75→12.51 | 0→0 | 139→129 | 10.93→6.7 | 4319.8→3201 (-25.9%) | 68→48 |
+| account | EN | desktop | 71→85 (+14) | 98→100 | 77→77 | 92→69 | 1.97→1.37 | 2.7→1.97 | 0.049→0.049 | 5→1 | 3.01→1.52 | 3668→2565.3 (-30.1%) | 66→47 |
+| account | EN | mobile | 54→56 (+2) | 98→100 | 73→77 | 92→69 | 9.46→6.7 | 14.68→10.26 | 0→0 | 142→176 | 10.59→6.7 | 3668.5→2565.4 (-30.1%) | 66→47 |
+| account | AR | desktop | 69→87 (+18) | 98→100 | 77→77 | 92→69 | 2.23→1.31 | 2.89→1.88 | 0.049→0.049 | 0→2 | 3.01→1.4 | 3671.1→2569.1 (-30.0%) | 66→47 |
+| account | AR | mobile | 54→57 (+3) | 98→100 | 73→77 | 92→69 | 10.36→6.85 | 15.26→10.41 | 0→0 | 142→128 | 10.36→6.85 | 3777.5→2568.7 (-32.0%) | 67→47 |
+| cart | EN | desktop | 72→86 (+14) | 98→100 | 77→77 | 92→69 | 1.86→1.38 | 2.65→1.94 | 0.049→0.049 | 7→0 | 2.68→1.5 | 3668.2→2565.2 (-30.1%) | 67→48 |
+| cart | EN | mobile | 54→58 (+4) | 98→100 | 73→77 | 92→69 | 10.67→6.71 | 15.11→10.27 | 0→0.001 | 140→109 | 10.67→6.71 | 3670.8→2565.2 (-30.1%) | 66→48 |
+| cart | AR | desktop | 72→86 (+14) | 98→100 | 77→77 | 92→69 | 1.86→1.33 | 2.7→1.92 | 0.049→0.049 | 8→0 | 2.66→1.44 | 3671.2→2568.9 (-30.0%) | 66→47 |
+| cart | AR | mobile | 55→58 (+3) | 98→100 | 73→77 | 92→69 | 10.68→6.55 | 15.13→10.33 | 0→0 | 129→121 | 10.68→6.55 | 3671→2568.7 (-30.0%) | 66→47 |
+| checkout | EN | desktop | 72→87 (+15) | 98→100 | 77→77 | 92→69 | 1.97→1.34 | 2.72→1.84 | 0.049→0.049 | 4→0 | 2.61→1.4 | 3668.4→2565.6 (-30.1%) | 66→47 |
+| checkout | EN | mobile | 55→57 (+2) | 98→100 | 73→77 | 92→69 | 10.67→6.56 | 15.19→10.35 | 0→0 | 98→154 | 10.67→6.56 | 3667.8→2565.2 (-30.1%) | 66→48 |
+| checkout | AR | desktop | 71→86 (+15) | 98→100 | 77→77 | 92→69 | 2.03→1.34 | 2.84→1.94 | 0.049→0.049 | 4→6 | 2.66→1.51 | 3671.3→2568.8 (-30.0%) | 66→47 |
+| checkout | AR | mobile | 55→58 (+3) | 98→100 | 73→77 | 92→69 | 10.66→6.44 | 15.25→10.21 | 0→0 | 109→127 | 10.66→6.44 | 3671.4→2568.6 (-30.0%) | 66→47 |
+
+##### Read-Only Live Production Snapshot (`https://styroq.com` — Currently Phase 01, 1-Run Audits)
+
+| Page | Locale | Device | Perf | A11Y | BP | SEO | FCP s | LCP s | CLS | TBT ms | SI s | Transfer KiB | Reqs |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| home | EN | desktop | 36 | 81 | 69 | 92 | 2.99 | 5.67 | 0.495 | 0 | 11.41 | 12356.6 | 198 |
+| home | EN | mobile | 29 | 85 | 69 | 92 | 9.49 | 16.77 | 0.72 | 168 | 31.42 | 11538.3 | 195 |
+| home | AR | desktop | 36 | 81 | 69 | 92 | 2.49 | 4.29 | 0.883 | 4 | 8.46 | 11557.7 | 179 |
+| home | AR | mobile | 29 | 85 | 69 | 92 | 9.35 | 20.6 | 0.641 | 200 | 27.65 | 11531.9 | 193 |
+| category | EN | desktop | 59 | 89 | 69 | 92 | 2.4 | 4.75 | 0.045 | 6 | 7.07 | 11049.3 | 91 |
+| category | EN | mobile | 35 | 93 | 69 | 92 | 9.64 | 22.12 | 0.429 | 110 | 27.82 | 11048.9 | 91 |
+| category | AR | desktop | 59 | 89 | 69 | 92 | 2.58 | 4.58 | 0.045 | 4 | 7.24 | 11041.6 | 90 |
+| category | AR | mobile | 36 | 93 | 69 | 92 | 9.36 | 23.61 | 0.35 | 138 | 20.51 | 11041.8 | 90 |
+| industrial_product | EN | desktop | 58 | 82 | 69 | 85 | 2.56 | 4.73 | 0.079 | 4 | 4.93 | 6477.3 | 71 |
+| industrial_product | EN | mobile | 35 | 87 | 69 | 85 | 9.37 | 23.74 | 0.429 | 92 | 16.1 | 6481.2 | 71 |
+| industrial_product | AR | desktop | 58 | 84 | 69 | 92 | 2.36 | 4.76 | 0.082 | 3 | 5.9 | 6479.5 | 71 |
+| industrial_product | AR | mobile | 38 | 89 | 69 | 92 | 9.43 | 23.87 | 0.35 | 58 | 16.46 | 6479 | 70 |
+| shop | EN | desktop | 38 | 87 | 69 | 85 | 2.59 | 13.38 | 0.367 | 0 | 22.63 | 42473.4 | 106 |
+| shop | EN | mobile | 39 | 91 | 69 | 85 | 9.73 | 12.12 | 0.286 | 141 | 71.85 | 42473.1 | 104 |
+| shop | AR | desktop | 38 | 87 | 69 | 85 | 2.65 | 16.39 | 0.367 | 6 | 20.74 | 42469.8 | 105 |
+| shop | AR | mobile | 49 | 91 | 69 | 85 | 9.7 | 11.97 | 0.109 | 188 | 81.84 | 42469.6 | 103 |
+| shop_product_3d | EN | desktop | 59 | 87 | 69 | 92 | 2.33 | 4.74 | 0.045 | 0 | 5.61 | 7567.1 | 76 |
+| shop_product_3d | EN | mobile | 6 | 90 | 69 | 92 | 9.54 | 23.46 | 0.429 | 49549 | 19.13 | 20976.6 | 84 |
+| shop_product_3d | AR | desktop | 59 | 87 | 69 | 92 | 2.4 | 4.58 | 0.045 | 0 | 5.68 | 7563.6 | 74 |
+| shop_product_3d | AR | mobile | 36 | 91 | 69 | 92 | 9.59 | 21.88 | 0.35 | 144 | 16.9 | 7566.2 | 78 |
+| shop_product_no3d | EN | desktop | 59 | 84 | 69 | 92 | 2.33 | 4.85 | 0.056 | 4 | 5.19 | 6513.7 | 72 |
+| shop_product_no3d | EN | mobile | 35 | 89 | 69 | 92 | 9.46 | 23.68 | 0.429 | 97 | 14.51 | 6513.7 | 73 |
+| shop_product_no3d | AR | desktop | 59 | 84 | 69 | 92 | 2.37 | 4.84 | 0.045 | 4 | 4.93 | 6504.9 | 71 |
+| shop_product_no3d | AR | mobile | 37 | 89 | 69 | 92 | 9.68 | 24.3 | 0.35 | 67 | 17.76 | 6504.6 | 71 |
+| blogs | EN | desktop | 58 | 86 | 69 | 85 | 2.45 | 4.98 | 0.045 | 0 | 5.92 | 7056.4 | 77 |
+| blogs | EN | mobile | 35 | 90 | 69 | 85 | 9.48 | 19.68 | 0.429 | 82 | 18.5 | 7056.4 | 77 |
+| blogs | AR | desktop | 60 | 86 | 69 | 92 | 2.39 | 4.37 | 0.045 | 5 | 4.99 | 7053.1 | 75 |
+| blogs | AR | mobile | 37 | 90 | 69 | 92 | 9.52 | 21.08 | 0.35 | 112 | 16.61 | 7052.5 | 75 |
+| blog_post | EN | desktop | 53 | 79 | 69 | 85 | 2.41 | 2.93 | 0.248 | 2 | 4.45 | 4032.4 | 62 |
+| blog_post | EN | mobile | 35 | 84 | 69 | 85 | 9.45 | 10.92 | 0.429 | 134 | 13.66 | 4036.2 | 62 |
+| blog_post | AR | desktop | 51 | 79 | 69 | 85 | 2.37 | 3.14 | 0.279 | 1 | 4.25 | 4037.6 | 61 |
+| blog_post | AR | mobile | 37 | 84 | 69 | 85 | 9.4 | 9.4 | 0.35 | 126 | 11.08 | 4037.2 | 61 |
+| resources | EN | desktop | 60 | 85 | 69 | 92 | 2.44 | 4.14 | 0.045 | 0 | 5.08 | 4426.5 | 67 |
+| resources | EN | mobile | 35 | 89 | 65 | 92 | 9.58 | 18.43 | 0.429 | 105 | 13.8 | 4426.9 | 67 |
+| resources | AR | desktop | 62 | 85 | 69 | 92 | 2.06 | 3.83 | 0.045 | 1 | 5.4 | 4422.2 | 67 |
+| resources | AR | mobile | 36 | 94 | 65 | 92 | 9.79 | 18.73 | 0.35 | 140 | 13.03 | 4417.8 | 66 |
+| contact | EN | desktop | 62 | 90 | 69 | 92 | 2.2 | 3.84 | 0.045 | 0 | 5.28 | 4920.2 | 69 |
+| contact | EN | mobile | 35 | 94 | 69 | 92 | 9.34 | 20.2 | 0.429 | 116 | 15.07 | 4919.6 | 69 |
+| contact | AR | desktop | 61 | 90 | 69 | 92 | 2.4 | 4 | 0.045 | 3 | 4.68 | 4912 | 68 |
+| contact | AR | mobile | 37 | 94 | 69 | 92 | 9.61 | 20.48 | 0.35 | 113 | 16.88 | 4915.8 | 68 |
+
+**Honest Trade-Offs & Notes:**
+- `home` EN Desktop Best Practices showed `96→77` because the baseline median run happened to avoid a third-party cookie warning from analytics/pixel scripts; all mobile and inner-page baselines were already `73–77`.
+- `shop` LCP increased slightly on single-run audits (`1.94s→2.25s` desktop, `10.83s→13.9s` mobile) while CLS fell `0.363→0.049`, FCP improved `1.86s→1.35s` / `10.68s→7.01s`, SI improved `2.62s→1.91s` / `10.79s→7.85s`, and Performance rose `+20` / `+2`.
+- `account`, `cart`, `checkout` SEO score `69` is intentional (`noindex, nofollow`).
+- Local `preview-phase10.sqlite` contains 6 shop products (all with `.glb` models); non-3D product rendering was measured on live production (`/shop/125`) and verified by PHPUnit (`Phase05ProductDetailsRefinementTest`).
+
+#### F. Verification, Tests, Audits, Build & 20-Journey E2E QA
+- **PHP lint:** 13/13 modified/new PHP files passed `php -l`.
+- **Complete PHPUnit regression suite** (PHP 8.4.28, isolated `vendor/`, synthetic `APP_KEY`, `-d memory_limit=512M`): **`OK (353 tests, 3605 assertions)`** — 0 failures, 0 errors (up from `339 tests, 3383 assertions`).
+- **Dependency audits:** `composer audit --no-dev` → **No security vulnerability advisories found**; `npm audit --omit=dev` → **0 vulnerabilities**. *(A clean dependency audit does not prove the absence of all application vulnerabilities.)*
+- **Production Vite build:** `npm run build` succeeded in **2.04s** (`public/build/manifest.json` generated; `/public/build/` properly gitignored).
+- **Release payload check:** Confirmed all modified/added directories (`app`, `config`, `lang`, `resources`, `routes`, `web_assets`, `public/web_assets`, `robots.txt`, `public/robots.txt`) are covered by `scripts/deploy/build-release-payload.sh` allowlist with zero `.env`/`.sqlite`/preview artifacts.
+- **20-Journey Browser E2E QA (`http://127.0.0.1:8100`, EN/AR at `1440×900`, `768×1024`, `390×844`, `375×812`):** **0 application JS errors**, **0 unexpected 404 assets** (`/web_assets/images/polystyrene_cursor_imresizer.png` → `HTTP 200`), **0px horizontal overflow** on all 8 viewport/locale combinations. Verified branded 404, FAB auto-hide on input focus, email-change `current_password` toggle, RS6/carousels, Lightbox2, lazy 3D viewer + keyboard focus + scroll-safe guard, KWD/د.ك totals, and mobile drawer direction. (`preview-phase10.sqlite` reset to `cart qty = 3` after interactive testing.)
+
+#### G. Confirmed Limitations & Production CMS/Content Recommendations (No Prod Writes Performed)
+1. **Uncompressed shop images in live production storage (~42.5 MB on `/shop`):** Full-resolution uploads inside `storages/images/shop/*` drive live `/en/shop` LCP to `13.38s` desktop / `16.39s` AR desktop and SI `71–82s` mobile. Recommend batch-generating WebP/resized thumbnails in production storage with owner approval.
+2. **Eager 13.7 MB `fish_xl.glb` on live `/shop/33`:** Phase 10's lazy `IntersectionObserver` defers download until the user scrolls near or interacts; optionally compressing `.glb` assets with Draco/meshopt would further reduce interaction wait time.
+3. **Mixed-language DB records & duplicate article `<h1>`:** Production database contains Arabic titles on some EN resources, Arabic category/meta on some EN blog posts, embedded duplicate `<h1>` tags in stored article HTML, and lorem-ipsum legacy slugs. Requires editorial CMS cleanup, not application code writes.
+4. **One-time Admin `copyright` setting:** Update `site_data` (`key = 'copyright'`) via Admin Dashboard → Settings with the approved EN/AR copy (year auto-rolls to `2027`+ in Blade).
+5. **Minor QA observations:** Synthetic local preview DB leaves `video1_link`–`video4_link` empty (YouTube lite-facade mounting verified by PHPUnit); 3D viewer toolbar `aria-label`s stay English on AR pages; on `375×812` `/ar/checkout` when unfocused at top, Email FAB slightly touches the left chevron of `Select Country` (tucks completely out of view on focus).
+
+#### H. Phases 01–10 Delivery Overview & Reporting Allocation
+- **Dec 27, 2026 Report (closed at Phase 08 `b9c8314`):** Phase 01 (deployed `d726450`), Phase 02 ([PR #3](https://github.com/MustafaGaberr/styroQ/pull/3)), Phase 03 ([PR #4](https://github.com/MustafaGaberr/styroQ/pull/4)), Phase 04 ([PR #5](https://github.com/MustafaGaberr/styroQ/pull/5)), Phase 05 ([PR #6](https://github.com/MustafaGaberr/styroQ/pull/6)), Phase 06 ([PR #7](https://github.com/MustafaGaberr/styroQ/pull/7)), Phase 07 ([PR #8](https://github.com/MustafaGaberr/styroQ/pull/8)), Phase 08 ([PR #9](https://github.com/MustafaGaberr/styroQ/pull/9)).
+- **Dec 28, 2026 Report:** **Phase 09** ([PR #10](https://github.com/MustafaGaberr/styroQ/pull/10), Customer Account, Settings & Orders) and **Phase 10** (Performance, SEO, Security Follow-ups & Final QA).
+
+#### I. Sequential Release Checklist (Plan Only — Do NOT Execute)
+1. **Verify exact stacked PR chain before starting:**
+   - PR #3: `ui/phase-02-header-footer` (`a86b981`) → `main`
+   - PR #4: `ui/phase-03-authentication` (`4b998fb`) → `ui/phase-02-header-footer`
+   - PR #5: `ui/phase-04-shop` (`1cef24c`) → `ui/phase-03-authentication`
+   - PR #6: `ui/phase-05-product-details` (`9845f3f`) → `ui/phase-04-shop`
+   - PR #7: `ui/phase-06-shopping-cart` (`ab1c867`) → `ui/phase-05-product-details`
+   - PR #8: `ui/phase-07-checkout` (`32ccc4a`) → `ui/phase-06-shopping-cart`
+   - PR #9: `ui/phase-08-homepage-inner-pages` (`b9c8314`) → `ui/phase-07-checkout`
+   - PR #10: `ui/phase-09-customer-account` (`3561ead`) → `ui/phase-08-homepage-inner-pages`
+   - Phase 10 PR: `ui/phase-10-performance-seo-final-qa` → `ui/phase-09-customer-account`
+2. **For each PR in strict order (#3 → #4 → #5 → #6 → #7 → #8 → #9 → #10 → Phase 10):**
+   - Confirm owner approval for that phase and verify green verify-only CI check on the PR.
+   - Merge using a **merge commit (`--no-ff`)** — NEVER squash or rebase stacked history.
+   - Wait for `StyroQ CI/CD` on `main` to finish `verify-and-package` and `deploy` (`completed` / `success`) and verify live HTTPS health checks.
+   - Run a targeted read-only smoke test on `https://styroq.com` (EN & AR) confirming the merged phase renders cleanly, cart/checkout routes return expected redirects, and zero HTTP 500s occur.
+   - **Only after** the predecessor is merged, deployed, and smoke-tested: retarget the next stacked PR's base branch to `main`.
+3. **Stop & rollback procedure:** If CI/CD deployment, health check, or live smoke test fails on any step, **STOP** immediately — do not retarget or merge the next PR. Use the automatic rollback/backup produced by `scripts/deploy/remote-deploy.sh` or revert the failing merge commit on `main` via a new commit, verify `https://styroq.com` health, and diagnose offline.
+4. **Post-release verification:** After Phase 10 is live on `https://styroq.com`, submit `https://styroq.com/sitemap.xml` in Google Search Console, run matched desktop/mobile PageSpeed Insights + Lighthouse audits (EN & AR), verify `robots.txt`, `/merchant-feed.xml`, `/facebook-feed.xml`, branded 404, verified email-change flow with real SMTP, and Google OAuth re-confirmation.
+
+- **Commit / PR:** Branch `ui/phase-10-performance-seo-final-qa` — ready to commit, push, and open Draft PR targeting `ui/phase-09-customer-account` (`[Phase 10] Performance, SEO & Final Quality Assurance`).
+- **Production release:** **Not deployed** — no PR merged, no push to `main`, awaiting explicit owner approval to begin sequential release.
+- **Owner approval / Status:** **Phase 10 complete locally — Ready for Draft PR & owner approval**.

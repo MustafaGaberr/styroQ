@@ -893,8 +893,8 @@
                     </div>
                     <!-- Row -->
                     <div class="move-top page-scroll">
-                        <a href="#page">
-                            <i class="bi bi-arrow-up"></i>
+                        <a href="#page" aria-label="{{ __('web.back_to_top') }}">
+                            <i class="bi bi-arrow-up" aria-hidden="true"></i>
                         </a>
                     </div>
                 </div>

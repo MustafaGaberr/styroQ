@@ -273,11 +273,11 @@ class Phase09CustomerAccountTest extends TestCase
             ->assertSessionHasErrors('email', null, 'profile')
             ->assertSessionHasInput('name', 'Preserved Name');
 
-        // Valid update persists name/email and ignores spoofed google_id / password
+        // Valid name-only update persists name and ignores spoofed google_id / password
         $response = $this->actingAs($owner, 'web')
             ->put('/en/account/profile', [
                 'name' => 'Ahmad Updated',
-                'email' => 'ahmad-new@example.test',
+                'email' => 'owner@example.test',
                 'google_id' => 'attacker-injected-google-id',
                 'password' => 'attacker-password',
             ]);
@@ -287,9 +287,20 @@ class Phase09CustomerAccountTest extends TestCase
 
         $fresh = $owner->fresh();
         $this->assertSame('Ahmad Updated', $fresh->name);
-        $this->assertSame('ahmad-new@example.test', $fresh->email);
+        $this->assertSame('owner@example.test', $fresh->email);
         $this->assertNull($fresh->google_id);
         $this->assertSame($originalPassword, $fresh->password);
+
+        // Changing email requires current_password and never switches email before verification
+        $this->actingAs($owner, 'web')
+            ->from('/en/account')
+            ->put('/en/account/profile', [
+                'name' => 'Ahmad Updated',
+                'email' => 'ahmad-new@example.test',
+            ])
+            ->assertRedirect('/en/account')
+            ->assertSessionHasErrors('current_password', null, 'profile');
+        $this->assertSame('owner@example.test', $owner->fresh()->email);
     }
 
     public function test_password_update_requires_valid_current_password_for_password_accounts(): void
@@ -322,23 +333,40 @@ class Phase09CustomerAccountTest extends TestCase
         $this->assertTrue(Hash::check('NewValidPass123!', $owner->fresh()->password));
     }
 
-    public function test_google_only_user_can_set_password_without_current_password_and_keeps_google_link(): void
+    public function test_google_only_user_requires_fresh_confirmation_before_setting_password_and_keeps_google_link(): void
     {
         ['google' => $googleUser] = $this->prepareDatabase('en');
 
+        // Without fresh identity confirmation, password fields stay locked behind reconfirmation buttons
         $page = $this->actingAs($googleUser, 'web')->get('/en/account');
         $page->assertOk()
             ->assertSee(__('web.google_connected'), false)
-            ->assertSee(__('web.set_password'), false)
-            ->assertDontSee('name="current_password"', false);
+            ->assertSee(__('web.confirm_with_google'), false)
+            ->assertSee(__('web.send_reconfirm_link'), false)
+            ->assertDontSee('name="current_password"', false)
+            ->assertDontSee('name="password"', false);
 
+        // Direct PUT without fresh confirmation must fail closed
         $this->actingAs($googleUser, 'web')
+            ->from('/en/account')
+            ->put('/en/account/password', [
+                'password' => 'GoogleUserPass123!',
+                'password_confirmation' => 'GoogleUserPass123!',
+            ])
+            ->assertRedirect('/en/account')
+            ->assertSessionHasErrors('password', null, 'password');
+        $this->assertNull($googleUser->fresh()->password);
+
+        // Once freshly reconfirmed, setting password succeeds and consumes the confirmation marker
+        $this->actingAs($googleUser, 'web')
+            ->withSession([\App\Http\Controllers\Web\AccountController::RECONFIRMED_AT_SESSION_KEY => now()->timestamp])
             ->put('/en/account/password', [
                 'password' => 'GoogleUserPass123!',
                 'password_confirmation' => 'GoogleUserPass123!',
             ])
             ->assertRedirect(route('web.account.profile'))
-            ->assertSessionHas('account_success');
+            ->assertSessionHas('account_success')
+            ->assertSessionMissing(\App\Http\Controllers\Web\AccountController::RECONFIRMED_AT_SESSION_KEY);
 
         $fresh = $googleUser->fresh();
         $this->assertSame('google-sub-12345', $fresh->google_id);

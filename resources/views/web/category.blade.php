@@ -1,6 +1,15 @@
 @extends('web.layouts.app')
 
 @section('title', config('app.name').' | '.$category->name)
+@section('meta_description', Str::limit(trim(strip_tags((string) $category->description)), 160) ?: __('web.default_meta_description'))
+@section('structured_data')
+<script type="application/ld+json">
+{!! json_encode(\App\Support\StorefrontSeo::breadcrumbSchema([
+    ['name' => __('web.home'), 'url' => route('web.home')],
+    ['name' => $category->name, 'url' => route('web.category', $category->slug)],
+]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}
+</script>
+@endsection
 
 @section('css')
 <link rel="stylesheet" href="{{ asset('web_assets/css/phase08-homepage-inner-pages.css?v=08') }}" />
@@ -9,7 +18,7 @@
 @section('content')
 <!-- page-header -->
 <div class="page-title-wrap typo-white sq-inner-header">
-    <div class="page-title-wrap-inner section-bg-img" data-bg="{{asset('web_assets/images/bg/page-title-bg.jpg')}}">
+    <div class="page-title-wrap-inner section-bg-img" style="background-image: url('{{asset('web_assets/images/bg/page-title-bg.jpg')}}');" data-bg="{{asset('web_assets/images/bg/page-title-bg.jpg')}}">
         <span class="black-overlay"></span>
         <div class="container">
             <div class="row text-center">
@@ -37,7 +46,7 @@
                 <div class="sq-ind-grid">
                     @foreach ($products as $product)
                     <a href="{{ route('web.product', $product->slug) }}" class="sq-ind-card" aria-label="{{ $product->name }}">
-                        <img src="{{ asset('storages/images/products/'.$product->image) }}" alt="{{ $product->name }}" loading="lazy" />
+                        <img src="{{ asset('storages/images/products/'.$product->image) }}" alt="{{ $product->name }}" width="400" height="300" @if($loop->index < 3) decoding="async" @else loading="lazy" decoding="async" @endif />
                         <div class="sq-ind-card-scrim" aria-hidden="true"></div>
                         <div class="sq-ind-card-overlay">
                             <div class="sq-ind-card-icon-wrap" aria-hidden="true">
@@ -75,7 +84,7 @@
                         </div>
                     </div>
                     <div class="move-top page-scroll">
-                        <a href="#page" aria-label="{{ __('web.home') }}">
+                        <a href="#page" aria-label="{{ __('web.back_to_top') }}">
                             <i class="bi bi-arrow-up" aria-hidden="true"></i>
                         </a>
                     </div>
