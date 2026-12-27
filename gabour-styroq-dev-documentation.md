@@ -174,7 +174,7 @@ Retain current brand palette, recognizable navigation/content and business logic
 | Phase | Scope | Acceptance / initial backlog | State at initialization |
 |---|---|---|---|
 | 1 | Global UI fixes / design system | Remaining broken icons incl. Logout; missing labels, translations, contrast, spacing, reusable styling; dynamic current-year copyright (2027 when year changes); preserve already-fixed icons/cart | **Production verified** (`d726450`, deploy `52032116382`) |
-| 2 | Header / Footer | Accessible navigation and dropdowns, crawlable Products links, mobile drawer, icon contrast and labels, logo ratio, contact markup, consistent language switching | **Implemented locally** (branch `ui/phase-02-header-footer`; visual refinement only under content freeze — awaiting owner visual approval; **not** merged/deployed) |
+| 2 | Header / Footer | Accessible navigation and dropdowns, crawlable Products links, mobile drawer, icon contrast and labels, logo ratio, contact markup, consistent language switching | **Draft PR open** ([PR #3](https://github.com/MustafaGaberr/styroQ/pull/3), branch `ui/phase-02-header-footer`, port `8092`, UI commit `960ca26`) — awaiting production restoration & owner visual approval; **not** merged/deployed |
 | 3 | Authentication | Correct page titles/registration button, password recovery wording, translate text, verify Remember Me behavior; preserve safe OAuth | Planned |
 | 4 | Shop | Product card layouts, consistent buttons, image sizes, search/filter/sort, mobile filters, localized UI, duplicate recommended items | Planned |
 | 5 | Product / 3D | Unified details layout, sufficient 3D contrast and space, dimension labels, interaction hint, synchronized product specifications, remove duplicated related products | Planned |
@@ -426,11 +426,40 @@ Additional historical observations from 1–2 November: inconsistent AR/EN produ
     - Authenticated EN/AR desktop header verified with `buyer@example.test` (`WELCOME AHMAD` / `مرحباً Ahmad` dropdown, `#header-cart-count` = `3`, Logout returns cleanly to guest `Login` / `تسجيل الدخول`).
     - Language switching (`EN ↔ AR`) verified.
     - Note: direct JS invocation of `window.updateHeaderCartCount(5)` could not run inside the sandboxed browser (`page.evaluate` unavailable); function code and test assertions are intact and unchanged.
-- **Commit / PR:** Branch `ui/phase-02-header-footer` (local only — **not** merged into `main`, **not** pushed).
-- **Production release / deployment run / health checks:** **Not deployed** — stopped at Approval Gate awaiting explicit owner visual approval.
-- **Owner approval:** Pending.
-- **Status:** `Implemented locally` (branch `ui/phase-02-header-footer`).
+- **Commit / PR:** Branch `ui/phase-02-header-footer`, [Draft PR #3](https://github.com/MustafaGaberr/styroQ/pull/3) targeting `main` (`[Phase 02] Header & Footer Visual Refinement`). UI commit `960ca26` (preserved intact); CI stacked-PR update commit `5745a38`. **Not** merged into `main`.
+- **Local preview port:** `8092` (`http://127.0.0.1:8092`).
+- **Production release / deployment run / health checks:** **Not deployed** — FastComet production (`node139.myfclouduk.com`) temporarily unavailable during publication; stopped at Approval Gate awaiting restoration and explicit owner visual approval.
+- **Owner approval:** Pending visual approval (`Draft PR open`).
+- **Status:** `Draft PR open` ([PR #3](https://github.com/MustafaGaberr/styroQ/pull/3), branch `ui/phase-02-header-footer`).
 - **Remaining risks / next steps:**
-  - Await owner visual approval on local preview (`http://127.0.0.1:8092`).
-  - Do **not** merge, push, deploy, trigger GitHub Actions, or start Phase 03 until approved.
+  - Review and approve Phase 02 visually once production is restored, then merge sequentially.
+  - Do **not** merge, deploy, or squash stacked branch history without explicit owner approval.
   - Note: crawlable `Products` link (`SEO-01`, currently `javascript:void(0);`) was intentionally kept unchanged under the Phase 02 strict content/functionality freeze and remains tracked for future decision/phase.
+
+### 27 December 2026 — Stacked Draft PR Workflow & Phase 02 Publication
+
+- **Date/time and reporting day:** `2026-12-27 10:42 GMT+2` (Reporting day: **27 December 2026**).
+- **Reason:** FastComet production (`node139.myfclouduk.com` / `139.162.215.49`, `139.162.220.56`) temporarily unreachable (DNS `SERVFAIL` across Google/Cloudflare/Quad9 and TCP timeouts on ports `443` and `2083`). Switched UI development to stacked Draft Pull Requests for isolated review and sequential merging once production is restored.
+- **Workflow convention (effective Phase 02+):**
+  - Each phase lives on its own branch based on the preceding phase branch (no squashing or rewriting stacked history).
+  - Each phase opens a **stacked Draft PR** targeting its preceding phase branch (Phase 02 targets `main`).
+  - Separate Git worktrees and dedicated local preview ports:
+    - **Phase 02:** `ui/phase-02-header-footer` — port **`8092`**
+    - **Phase 03:** port **`8093`**
+    - **Phase 04:** port **`8094`**
+    - **Phase 05:** port **`8095`** (continuing sequentially)
+  - Verify-only CI enabled on pull requests targeting `main` and `ui/phase-*` via `.github/workflows/ci-cd.yml` (`5745a38`), with explicit deployment block (`github.event_name != 'pull_request' && ...`).
+  - No merge into `main` and no production deployment without explicit owner approval.
+  - Missing local preview fixtures/data are never reported as production defects.
+- **Phase 02 tracking record:**
+
+| Phase | Branch | Draft PR | Base | Commits | Local Port | Tests | Approval Status |
+|---|---|---|---|---|---:|---|---|
+| Phase 02 | `ui/phase-02-header-footer` | [PR #3](https://github.com/MustafaGaberr/styroQ/pull/3) | `main` | `960ca26` (UI), `5745a38` (CI) | `8092` | `OK (246 tests, 2181 assertions)` | `Draft PR open — Pending visual approval` |
+
+- **Actions taken:**
+  - Updated `.github/workflows/ci-cd.yml` (`5745a38`) to trigger verify-only CI on `pull_request` branches `main` and `'ui/phase-*'`, and hardened `jobs.deploy.if` with `github.event_name != 'pull_request'`.
+  - Validated YAML syntax cleanly with `Symfony\Component\Yaml\Yaml::parseFile`.
+  - Pushed `ui/phase-02-header-footer` to `origin` preserving `960ca26` intact.
+  - Opened **Draft PR #3**: `https://github.com/MustafaGaberr/styroQ/pull/3` (`[Phase 02] Header & Footer Visual Refinement`).
+- **Status:** `Draft PR open` — **STOPPED** before Phase 03 as instructed. Do not merge or deploy.
