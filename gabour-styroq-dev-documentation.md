@@ -176,7 +176,7 @@ Retain current brand palette, recognizable navigation/content and business logic
 | 1 | Global UI fixes / design system | Remaining broken icons incl. Logout; missing labels, translations, contrast, spacing, reusable styling; dynamic current-year copyright (2027 when year changes); preserve already-fixed icons/cart | **Production verified** (`d726450`, deploy `52032116382`) |
 | 2 | Header / Footer | Accessible navigation and dropdowns, crawlable Products links, mobile drawer, icon contrast and labels, logo ratio, contact markup, consistent language switching | **Draft PR open** ([PR #3](https://github.com/MustafaGaberr/styroQ/pull/3), branch `ui/phase-02-header-footer`, port `8092`, UI commit `960ca26`, circular cart badge fix `a86b981`) — awaiting production restoration & owner visual approval; **not** merged/deployed |
 | 3 | Authentication | Correct page titles/registration button, password recovery wording, translate text, verify Remember Me behavior; preserve safe OAuth | **Draft PR open** ([PR #4](https://github.com/MustafaGaberr/styroQ/pull/4), branch `ui/phase-03-authentication`, base `ui/phase-02-header-footer`, port `8093`, UI commit `5bf9b7d`, Phase 02 sync `e351f56` / test update `4b998fb`) — awaiting owner visual approval; **not** merged/deployed |
-| 4 | Shop | Product card layouts, consistent buttons, image sizes, search/filter/sort, mobile filters, localized UI, duplicate recommended items | **Awaiting owner approval** (branch `ui/phase-04-shop`, base `ui/phase-03-authentication`, port `8094`) — Draft PR opening pending; **not** merged/deployed |
+| 4 | Shop | Product card layouts, consistent buttons, image sizes, search/filter/sort, mobile filters, localized UI, duplicate recommended items | **Awaiting owner approval** ([Draft PR #5](https://github.com/MustafaGaberr/styroQ/pull/5), branch `ui/phase-04-shop`, base `ui/phase-03-authentication`, port `8094`, UI commit `3dd86dc`) — **not** merged/deployed |
 | 5 | Product / 3D | Unified details layout, sufficient 3D contrast and space, dimension labels, interaction hint, synchronized product specifications, remove duplicated related products | Planned |
 | 6 | Cart | Visual organization, currency and quantity clarity; retain existing no-spinner and automatic race-safe persistence | Planned |
 | 7 | Checkout | Form fields, order summary, states and validation; preserve secure payment flow | Planned |
@@ -457,7 +457,7 @@ Additional historical observations from 1–2 November: inconsistent AR/EN produ
 |---|---|---|---|---|---:|---|---|
 | Phase 02 | `ui/phase-02-header-footer` | [PR #3](https://github.com/MustafaGaberr/styroQ/pull/3) | `main` | `960ca26` (UI), `5745a38` (CI), `a86b981` (cart badge fix) | `8092` | `OK (261 tests, 2233 assertions)` | `Draft PR open — Pending visual approval` |
 | Phase 03 | `ui/phase-03-authentication` | [PR #4](https://github.com/MustafaGaberr/styroQ/pull/4) | `ui/phase-02-header-footer` | `5bf9b7d` (UI), `e351f56` (merge P02), `4b998fb` (test update) | `8093` | `OK (266 tests, 2323+ assertions)` | `Draft PR open — Pending visual approval` |
-| Phase 04 | `ui/phase-04-shop` | Pending creation | `ui/phase-03-authentication` | Pending commit | `8094` | `OK (272 tests, 2560 assertions)` | `Awaiting owner approval` |
+| Phase 04 | `ui/phase-04-shop` | [PR #5](https://github.com/MustafaGaberr/styroQ/pull/5) | `ui/phase-03-authentication` | `3dd86dc` (UI) | `8094` | `OK (272 tests, 2560 assertions)` | `Draft PR open — Awaiting owner approval` |
 
 - **Actions taken:**
   - Updated `.github/workflows/ci-cd.yml` (`5745a38`) to trigger verify-only CI on `pull_request` branches `main` and `'ui/phase-*'`, and hardened `jobs.deploy.if` with `github.event_name != 'pull_request'`.
@@ -585,7 +585,7 @@ Additional historical observations from 1–2 November: inconsistent AR/EN produ
 - **Branches / Commits / PRs:**
   - Phase 02: `ui/phase-02-header-footer` — cart badge fix `a86b981` — [Draft PR #3](https://github.com/MustafaGaberr/styroQ/pull/3) (base `main`).
   - Phase 03: `ui/phase-03-authentication` — sync merge `e351f56`, test update `4b998fb` — [Draft PR #4](https://github.com/MustafaGaberr/styroQ/pull/4) (base `ui/phase-02-header-footer`).
-  - Phase 04: `ui/phase-04-shop` — Draft PR targeting `ui/phase-03-authentication` (URL recorded in follow-up line upon creation).
+  - Phase 04: `ui/phase-04-shop` — UI commit `3dd86dc` — [Draft PR #5](https://github.com/MustafaGaberr/styroQ/pull/5) (base `ui/phase-03-authentication`).
 - **Production release:** **Not deployed** — no PR merged into `main`, no FastComet/production DB changes, Phase 05 not started.
 - **Outstanding / Next steps:** Review Phase 04 visually on `http://127.0.0.1:8094` and approve before proceeding.
 - **Owner approval / Status:** **Awaiting owner approval**.
