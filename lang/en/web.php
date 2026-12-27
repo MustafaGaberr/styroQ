@@ -73,6 +73,7 @@ return [
     'add_to_cart' => 'Add to Cart',
     'show' => 'Show',
     'back' => 'Back',
+    'related_products' => 'Related Products',
     
     "Sat__Sun_8_Am_to_5_Pm" => "Sat - Sun :8 Am to 5 Pm",
     "Mon__Tue_8_Am_to_5_Pm"=>"Mon - Tue 8 Am to 5 Pm",

@@ -641,7 +641,7 @@ Additional historical observations from 1–2 November: inconsistent AR/EN produ
   - Phase 05 active preview: `http://127.0.0.1:8095`
 - **Commit / PR:** Branch `ui/phase-05-product-details`, UI commit `e798961`, [Draft PR #6](https://github.com/MustafaGaberr/styroQ/pull/6) targeting `ui/phase-04-shop` (`[Phase 05] Product Details & 3D Viewer UI/UX Refinement`). **Not** merged.
 - **Production release:** **Not deployed** — no PR merged, no push to `main`, no Phase 06 started.
-- **Owner approval / Status:** **Draft PR open — Awaiting owner approval**.
+- **Owner approval / Status:** **Visually approved locally** (latest Phase 05 commit `9845f3f`, Draft PR #6 targeting `ui/phase-04-shop` — not merged).
 
 #### Phase 05 Follow-up Polish (Requested Review Refinements — 27 December 2026)
 - **Related Products Cards (`product.blade.php`, `phase05-product-details.css?v=02`):**
@@ -670,3 +670,56 @@ Additional historical observations from 1–2 November: inconsistent AR/EN produ
   - PHPUnit suite prior to JS-only `v=06` drawer toggle update: **`OK (286 tests, 2727 assertions)`** (including `Phase01GlobalUiFixesTest` and `Phase05ProductDetailsRefinementTest`).
 - **Full-Row Mobile Drawer Accordion Toggle (`custom.js?v=06`, mirrored to `web_assets/js/custom.js`):**
   - Refactored `.zmm-dropdown-toggle` into shared `toggleZmmSubmenu($li)` and bound delegated click on `li > a` whenever `$li.children('.sub-nav').length > 0`, so clicking anywhere on `Products`/`المنتجات` or `Welcome {name}`/`مرحباً {name}` toggles the accordion (no need to aim for the `+` icon). Per owner request, no new tests were run for this adjustment.
+
+### 27 December 2026 — Phase 06: Shopping Cart UI/UX Refinement (+ Phase 05 Follow-ups)
+
+- **Date/time and reporting day:** `2026-12-27 15:06 GMT+2` (Reporting day: **27 December 2026**).
+- **Phase / issue IDs:** **Phase 06** (`/en/cart` & `/ar/cart` UI/UX refinement) + **Phase 05 follow-ups** (localized `Related Products` / `منتجات ذات صلة` section heading + shared Get-a-Quote banner `Contact Us` / `اتصل بنا` dark CTA button).
+- **Phase 05 Approval & Phase 06 Base:**
+  - Phase 05 (`ui/phase-05-product-details`, verified remote HEAD `9845f3f`, [Draft PR #6](https://github.com/MustafaGaberr/styroQ/pull/6)) marked **visually approved locally** (not merged).
+  - Independent worktree `styroQ-phase-06-shopping-cart` created on branch `ui/phase-06-shopping-cart` from `9845f3f`, with isolated `vendor/` copy and independent synthetic SQLite DB (`C:\Users\Musta\.gemini\antigravity\styroq-local-preview\databases\preview-phase06.sqlite`, seeded by `seed_phase06_cart_fixtures.php`: 28 products, buyer showcase cart `#1` × 2 regular, `#2` × 1 10% off, `#7` × 1 long EN/AR title 15% off; total cart qty `4`).
+  - Only **Phase 05 baseline (`http://127.0.0.1:8095`)** and **Phase 06 preview (`http://127.0.0.1:8096`)** remain running; no unused port `8094` or other StyroQ preview processes are active. Previous worktrees, branches, and databases are preserved untouched.
+- **BEFORE baseline issues captured on Phase 05 (`http://127.0.0.1:8095`):**
+  - Cart rows printed stray `product_id` values beside product names (`Fish Box XL (Preview) 1`, `Fish Box L (Preview) 2`).
+  - Product thumbnails and titles were not linked to product details pages.
+  - Mobile cart (`390×844`) hid product thumbnails completely and rendered tall stacked legacy table cells.
+  - Order summary card sat narrow and below the cart table on desktop instead of beside the items.
+  - Quantity input used a boxy gray legacy square with tiny stacked `+`/`-` buttons; Arabic currency symbol spacing crowded numeric values.
+  - Related Products on `/shop/{id}` appeared directly below the 3D viewer / hero card without a heading or divider.
+  - The shared cyan `Get A Free Quote / Need a Help ?` banner rendered only a plain underlined `CONTACT US` / `اتصل بنا` link.
+- **Changes / files (strictly scoped; zero changes to pricing logic, cart ownership, concurrency/validation, auth, checkout/payment, orders, `database/`, `config/`, `.github/`, or `main`):**
+  - **Primary — Shopping Cart UI/UX (`public/web_assets/css/phase06-shopping-cart.css` mirrored identically to `web_assets/css/phase06-shopping-cart.css` at `?v=01`, `resources/views/web/shop/cart.blade.php`):**
+    - Dark banner header & clean `/` breadcrumb matching Phase 05.
+    - Two-column desktop layout (`minmax(0, 1fr) 340px`/`360px`) placing a sticky Order Summary card beside the cart items card; stacks below items on `< 992px`.
+    - Structured desktop grid (`minmax(0, 2.5fr) minmax(96px, 0.72fr) 128px minmax(100px, 0.76fr) 36px`) keeping short titles single-line and wrapping long EN/AR titles cleanly across 4 lines; switches to spacious responsive product cards on tablet (`768px`) and mobile (`390px`/`375px`).
+    - Refined `84×84px`/`76×76px`/`68×68px` `object-fit: contain` thumbnail containers; clickable product image and title links navigating to `/shop/{id}`; stray `product_id` removed; compact `Offer`/`عرض` badge shown strictly on discounted items.
+    - Unified `124×40px` (`118×40px` mobile) quantity stepper resetting legacy `.product-quantity` absolute positioning, preserving native spinner suppression, editable numeric input, disabled `-` at `qty = 1`, and disabled controls during checkout.
+    - Server-authoritative totals (`serverSubtotal` / `serverTotal` seeded from server-rendered sums and updated from backend JSON responses), aligned `tabular-nums` currency rows, conditional `Offer`/`عرض` savings row with clean RTL/LTR spacing (`− KWD 2.537` / `− د.ك 2.537`), `aria-live="polite"` sync feedback strip (`Loading...` / `Done` / validation errors), full-width Checkout CTA (`min-height: 50px`), and secondary Shop link.
+    - Preserved ALL existing Vue concurrency/sync logic (`confirmedCart`, `desiredRevision`, `syncedRevision`, `pendingRemovals`, `applyServerSnapshot`, `ensureSyncLoop`, `flushSync`, `proceedToCheckout`, `updateHeaderCartCount`), fixed nested double-quote template syntax bug on `:aria-label` via Vue `qtyLabel`, and eliminated duplicate SweetAlert session block.
+    - Refined Empty Cart card (`.sq-cart-empty-card`) with circular SVG cart icon, localized `web.cart_empty`, and prominent `web.start_shopping` CTA; removing the last item transitions smoothly to the empty cart card without jarring reload flashes while persisting in DB.
+  - **Phase 05 Follow-up 1 — Related Products Heading (`lang/en/web.php`, `lang/ar/web.php`, `resources/views/web/shop/product.blade.php`, `phase05-product-details.css?v=11` mirrored):**
+    - Added `'related_products' => 'Related Products'` (EN) and `'related_products' => 'منتجات ذات صلة'` (AR).
+    - Rendered conditionally only when `count($next_products) > 0` (supports products with and without 3D models; omitted when a product has no related items), with top divider, responsive spacing, cyan accent bar, and RTL/LTR alignment. All approved Phase 05 hero/gallery/3D viewer/related card features preserved untouched.
+  - **Phase 05 Follow-up 2 — Shared Contact Us CTA (`phase02-header-footer.css?v=04` mirrored, `resources/views/web/layouts/app.blade.php`):**
+    - Upgraded the shared `.get-quote-section .get-quote a.btn-link` across storefront templates into a dark StyroQ brand CTA button (`#0e1319` background, `#ffffff` text, `min-height: 44px`, `border-radius: 10px`, explicit hover/focus-visible/active states neutralizing legacy `padding-left: 10px` hover jump).
+    - Stacked cleanly on mobile (`<= 767.98px`, `min-width: 180px`, `min-height: 46px`) with bottom padding clearing the `.move-top` diamond and preserving footer transition.
+  - **Tests:**
+    - Added `tests/Feature/Phase06ShoppingCartRefinementTest.php` (mirrored CSS & cache-busters, `related_products` EN/AR keys, guest redirects, populated & empty cart EN/AR rendering, `:aria-label` regression check, server-authoritative totals, Related Products conditional heading with/without 3D model and zero-related omission, shared Contact Us CTA CSS rules, responsive card & stepper CSS rules).
+    - Synchronized cache-buster assertions (`phase02-header-footer.css?v=04`, `phase05-product-details.css?v=11`) in `Phase02HeaderFooterRefinementTest.php`, `Phase03AuthenticationUiRefinementTest.php`, `Phase04ShopUiRefinementTest.php`, and `Phase05ProductDetailsRefinementTest.php`.
+- **Verification & test evidence:**
+  - **Full PHPUnit suite** (PHP 8.4.28, isolated `vendor/`, synthetic `APP_KEY`, `-d memory_limit=512M`): **`OK (298 tests, 2847 assertions)`** — 0 failures, 0 errors.
+  - **BEFORE screenshots (7):** `0f3ce0ed-d308-4508-8e61-e662500274c7/screenshots/before/` captured on `http://127.0.0.1:8095`.
+  - **AFTER screenshots (17):** `0f3ce0ed-d308-4508-8e61-e662500274c7/screenshots/after/` captured on `http://127.0.0.1:8096` (EN/AR cart at `1440×900`, `768×1024`, `390×844`, `375×812`; single-product & empty cart EN/AR; Related Products with/without 3D model; Contact Us banner on product details, cart, and shop).
+  - **Browser functional & visual checks (`http://127.0.0.1:8096`):** **0px horizontal overflow** and **0 JS console errors** across every tested viewport. Verified guest redirects (`/cart` -> `/login`), circular header badge (`width === height`), product image/title links to `/shop/{id}`, disabled `-` at `qty = 1`, rapid `3× +` sync (`qty 2 → 5`, `cart_count: 7`, `subtotal: 40.5`, `total: 37.963`) & reload persistence, invalid `"0"` and empty qty normalization to `"1"`, single-product cart state, Checkout navigation (`/en/checkout`, not submitted), Shop navigation, last-item removal smooth transition to Empty Cart + badge hide + reload persistence, `Start Shopping` navigation, Related Products heading with/without 3D model, and dark Contact Us CTA button + `.move-top` diamond preservation.
+  - Note: pre-existing global `.sticky-icon` FABs sit on the right edge across viewports; header badge visually renders circular (`20×20px` CSS border-box in sandbox DPR measurement).
+  - `preview-phase06.sqlite` reset to clean showcase state (`28` products, buyer cart qty `4`: `#1` × 2, `#2` × 1, `#7` × 1) after verification.
+- **Local preview URLs:**
+  - Phase 05 baseline: `http://127.0.0.1:8095`
+  - Phase 06 active preview: `http://127.0.0.1:8096`
+- **Branch / Draft PR:** Branch `ui/phase-06-shopping-cart`, Draft PR targeting `ui/phase-05-product-details` (`[Phase 06] Shopping Cart UI/UX Refinement`) — PR number/URL recorded in follow-up commit below.
+- **Phase 10 Future Backlog Retained (Unchanged):**
+  - Contact cards equal heights across desktop and tablet.
+  - Entire blog cards clickable (preserving localized URLs and keyboard accessibility).
+  - Industrial product-card hover overlay and title contrast on product category pages.
+- **Production release:** **Not deployed** — no PR merged, no push to `main`, no Phase 07 started.
+- **Owner approval / Status:** **Draft PR open — Awaiting owner approval**.

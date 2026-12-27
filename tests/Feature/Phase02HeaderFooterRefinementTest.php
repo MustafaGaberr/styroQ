@@ -140,7 +140,7 @@ class Phase02HeaderFooterRefinementTest extends TestCase
         $html = $response->getContent();
 
         // Stylesheet loaded
-        $response->assertSee('web_assets/css/phase02-header-footer.css?v=03', false);
+        $response->assertSee('web_assets/css/phase02-header-footer.css?v=04', false);
 
         // Direction scoped to header, drawer, and footer (NOT forced on <html>)
         $response->assertSee('<html class="no-js" lang="'.$locale.'">', false);

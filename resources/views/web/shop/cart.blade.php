@@ -1,15 +1,11 @@
 @extends('web.layouts.app')
 
-@section('css')
-
 @section('title', config('app.name').' | '.__('web.cart'))
+
+@section('css')
 <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.min.css" rel="stylesheet">
+<link rel="stylesheet" href="{{asset('web_assets/css/phase06-shopping-cart.css?v=01')}}" />
 <style>
-    .shop-Price-currencySymbol{
-        font-size: small;
-        color: #00acee;
-        margin-right: 2px;
-    }
     .product-quantity input[type="number"],
     .product-quantity input[type="number"]:hover,
     .product-quantity input[type="number"]:focus,
@@ -37,22 +33,9 @@
 @endsection
 
 @section('js')
-{{-- <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script> --}}
 <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.7.8/axios.min.js" integrity="sha512-v8+bPcpk4Sj7CKB11+gK/FnsbgQ15jTwZamnBf/xDmiQDcgOIYufBo6Acu1y30vrk8gg5su4x0CG3zfPaq5Fcg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js"></script>
-@if(session()->has('success_message'))
-<script type="text/javascript">
-    jQuery(document).ready(function () {
-        Swal.fire({
-            icon: 'success',
-            title: "{{__('web.thank_you')}}",
-            text: "{{session()->get('success_message')}}",
-        })
-    });
-</script>
-@endif
 @if(session('success_message'))
 <script type="text/javascript">
     jQuery(document).ready(function () {
@@ -60,10 +43,15 @@
             icon: 'success',
             title: "{{__('web.thank_you')}}",
             text: "{{session('success_message')}}",
-        })
+        });
     });
 </script>
 @endif
+
+@php
+    $initialSubtotal = round(collect($products)->sum(fn ($item) => (float) $item->price * (int) $item->qty), 3);
+    $initialTotal = round(collect($products)->sum(fn ($item) => (float) $item->final_price * (int) $item->qty), 3);
+@endphp
 
 <script>
     const { createApp } = Vue;
@@ -71,13 +59,22 @@
     const cartDestroyBaseUrl = "{{ route('web.cart.index') }}";
     const cartUpdateUrl = "{{ route('web.cart_update') }}";
     const checkoutUrl = "{{ route('web.checkout') }}";
+    const shopProductBaseUrl = "{{ route('web.shop') }}";
+    const shopImageBaseUrl = "{{ asset(env('STORAGE_PATH').'/images/shop') }}";
     const initialCart = @json($products);
-    
+    const initialServerSubtotal = @json($initialSubtotal);
+    const initialServerTotal = @json($initialTotal);
+    const isRtlLocale = @json(app()->getLocale() === 'ar');
+    const qtyLabel = @json(__('web.quantity'));
+
     createApp({
         data() {
             return {
                 cart: JSON.parse(JSON.stringify(initialCart)), // Desired displayed state
                 confirmedCart: JSON.parse(JSON.stringify(initialCart)), // Last confirmed server state
+                qtyLabel: qtyLabel,
+                serverSubtotal: Number(initialServerSubtotal) || 0,
+                serverTotal: Number(initialServerTotal) || 0,
                 desiredRevision: 0,
                 syncedRevision: 0,
                 pendingRemovals: [],
@@ -85,19 +82,44 @@
                 flushing: false,
                 checkoutPending: false,
                 lastSyncFailed: false,
+                lastErrorMessage: '',
+                syncSuccessVisible: false,
+                syncSuccessTimer: null,
                 saveTimer: null,
                 syncLoopPromise: null
             };
         },
         computed: {
+            isSynced() {
+                return !this.busy && !this.lastSyncFailed && this.pendingRemovals.length === 0 && this.syncedRevision >= this.desiredRevision;
+            },
             subtotal() {
+                if (this.isSynced) {
+                    return Number(this.serverSubtotal) || 0;
+                }
                 return this.cart.reduce((sum, item) => sum + Number(item.price) * this.safeDisplayQty(item.qty), 0);
             },
             total() {
+                if (this.isSynced) {
+                    return Number(this.serverTotal) || 0;
+                }
                 return this.cart.reduce((sum, item) => sum + Number(item.final_price) * this.safeDisplayQty(item.qty), 0);
+            },
+            discountSavings() {
+                return Math.max(0, this.subtotal - this.total);
             }
         },
         methods: {
+            formatMoney(val) {
+                const num = Number(val);
+                return Number.isFinite(num) ? num.toFixed(3) : '0.000';
+            },
+            productUrl(productId) {
+                return `${shopProductBaseUrl}/${encodeURIComponent(String(productId))}`;
+            },
+            imageUrl(image) {
+                return `${shopImageBaseUrl}/${image}`;
+            },
             normalizeQty(val) {
                 const parsed = parseInt(val, 10);
                 if (!Number.isFinite(parsed) || parsed < 1) {
@@ -119,6 +141,26 @@
                     window.updateHeaderCartCount(count);
                 }
             },
+            flashSyncSuccess() {
+                if (this.syncSuccessTimer) {
+                    clearTimeout(this.syncSuccessTimer);
+                }
+                this.syncSuccessVisible = true;
+                this.syncSuccessTimer = setTimeout(() => {
+                    this.syncSuccessVisible = false;
+                    this.syncSuccessTimer = null;
+                }, 1800);
+            },
+            extractErrorMessage(error, fallbackEn, fallbackAr) {
+                const errors = error?.response?.data?.errors;
+                if (errors && typeof errors === 'object') {
+                    const firstKey = Object.keys(errors)[0];
+                    if (firstKey && Array.isArray(errors[firstKey]) && errors[firstKey][0]) {
+                        return String(errors[firstKey][0]);
+                    }
+                }
+                return isRtlLocale ? fallbackAr : fallbackEn;
+            },
             matchesConfirmedState(payload) {
                 if (payload.length !== this.confirmedCart.length) {
                     return false;
@@ -132,11 +174,14 @@
                     return confirmedMap.has(pid) && confirmedMap.get(pid) === this.normalizeQty(entry.qty);
                 });
             },
-            showCartError(messageEn, messageAr) {
+            showCartError(messageEn, messageAr, overrideMessage = '') {
+                const text = overrideMessage || (isRtlLocale ? messageAr : messageEn);
+                this.lastErrorMessage = text;
+                this.syncSuccessVisible = false;
                 Swal.fire({
                     icon: 'error',
-                    title: @json(app()->getLocale() === 'ar' ? 'خطأ' : 'Error'),
-                    text: @json(app()->getLocale() === 'ar') ? messageAr : messageEn,
+                    title: isRtlLocale ? 'خطأ' : 'Error',
+                    text: text,
                 });
             },
             changeQty(item, delta) {
@@ -148,6 +193,8 @@
                 item.qty = nextQty;
                 this.desiredRevision += 1;
                 this.lastSyncFailed = false;
+                this.lastErrorMessage = '';
+                this.syncSuccessVisible = false;
                 this.syncHeaderCount(this.desiredCartCount());
                 this.schedulePersist(180);
             },
@@ -161,6 +208,8 @@
                 }
                 this.desiredRevision += 1;
                 this.lastSyncFailed = false;
+                this.lastErrorMessage = '';
+                this.syncSuccessVisible = false;
                 this.syncHeaderCount(this.desiredCartCount());
                 this.schedulePersist(250);
             },
@@ -168,6 +217,8 @@
                 item.qty = this.normalizeQty(item.qty);
                 this.desiredRevision += 1;
                 this.lastSyncFailed = false;
+                this.lastErrorMessage = '';
+                this.syncSuccessVisible = false;
                 this.syncHeaderCount(this.desiredCartCount());
                 if (this.saveTimer) {
                     clearTimeout(this.saveTimer);
@@ -188,6 +239,12 @@
                 if (Array.isArray(data?.products)) {
                     this.confirmedCart = JSON.parse(JSON.stringify(data.products));
                 }
+                if (typeof data?.subtotal !== 'undefined' && Number.isFinite(Number(data.subtotal))) {
+                    this.serverSubtotal = Number(data.subtotal);
+                }
+                if (typeof data?.total !== 'undefined' && Number.isFinite(Number(data.total))) {
+                    this.serverTotal = Number(data.total);
+                }
 
                 // Refresh server-assigned metadata (including fresh cart row id) on matching products.
                 const confirmedByProduct = new Map();
@@ -204,7 +261,11 @@
                     this.syncedRevision = requestRevision;
                     this.syncHeaderCount(typeof data?.cart_count !== 'undefined' ? data.cart_count : this.desiredCartCount());
                     if (this.cart.length === 0) {
-                        window.location.reload();
+                        this.serverSubtotal = 0;
+                        this.serverTotal = 0;
+                        this.syncHeaderCount(0);
+                    } else {
+                        this.flashSyncSuccess();
                     }
                     return;
                 }
@@ -223,10 +284,23 @@
                 });
 
                 if (this.cart.length === 0 && this.pendingRemovals.length === 0) {
+                    this.confirmedCart = [];
+                    this.serverSubtotal = 0;
+                    this.serverTotal = 0;
                     this.syncedRevision = requestRevision;
                     this.syncHeaderCount(0);
-                    window.location.reload();
                     return;
+                }
+
+                if (!isFullQuantitySync && this.pendingRemovals.length === 0 && this.syncedRevision < requestRevision) {
+                    const currentPayload = this.cart.map(entry => ({
+                        product_id: entry.product_id,
+                        qty: this.normalizeQty(entry.qty),
+                    }));
+                    if (this.matchesConfirmedState(currentPayload)) {
+                        this.syncedRevision = requestRevision;
+                        this.flashSyncSuccess();
+                    }
                 }
 
                 this.syncHeaderCount(this.desiredCartCount());
@@ -266,6 +340,7 @@
                                     this.pendingRemovals.shift();
                                     consecutiveErrors = 0;
                                     this.lastSyncFailed = false;
+                                    this.lastErrorMessage = '';
                                     this.applyServerSnapshot(response.data, rev, false);
                                 } catch (error) {
                                     console.error("Error removing cart item:", error);
@@ -279,9 +354,15 @@
                                         this.cart.push(JSON.parse(JSON.stringify(confirmedEntry)));
                                     }
                                     this.syncHeaderCount(this.desiredCartCount());
-                                    this.showCartError(
+                                    const msg = this.extractErrorMessage(
+                                        error,
                                         'Unable to remove item from cart. Please try again.',
                                         'تعذر حذف المنتج من السلة. يرجى المحاولة مرة أخرى.'
+                                    );
+                                    this.showCartError(
+                                        'Unable to remove item from cart. Please try again.',
+                                        'تعذر حذف المنتج من السلة. يرجى المحاولة مرة أخرى.',
+                                        msg
                                     );
                                     if (this.pendingRemovals.length === 0 && this.desiredRevision <= rev) {
                                         break;
@@ -304,6 +385,7 @@
                             if (this.matchesConfirmedState(productsPayload)) {
                                 this.syncedRevision = rev;
                                 this.lastSyncFailed = false;
+                                this.lastErrorMessage = '';
                                 this.syncHeaderCount(this.desiredCartCount());
                                 continue;
                             }
@@ -320,6 +402,7 @@
                                 });
                                 consecutiveErrors = 0;
                                 this.lastSyncFailed = false;
+                                this.lastErrorMessage = '';
                                 this.applyServerSnapshot(response.data, rev, true);
                             } catch (error) {
                                 console.error("خطأ في تحديث الكمية:", error);
@@ -335,9 +418,15 @@
                                     this.cart = JSON.parse(JSON.stringify(this.confirmedCart));
                                 }
                                 this.syncHeaderCount(this.desiredCartCount());
-                                this.showCartError(
+                                const msg = this.extractErrorMessage(
+                                    error,
                                     'Unable to update cart. Please try again.',
                                     'تعذر تحديث السلة. يرجى المحاولة مرة أخرى.'
+                                );
+                                this.showCartError(
+                                    'Unable to update cart. Please try again.',
+                                    'تعذر تحديث السلة. يرجى المحاولة مرة أخرى.',
+                                    msg
                                 );
                                 break;
                             }
@@ -379,6 +468,8 @@
 
                 this.desiredRevision += 1;
                 this.lastSyncFailed = false;
+                this.lastErrorMessage = '';
+                this.syncSuccessVisible = false;
                 this.syncHeaderCount(this.desiredCartCount());
 
                 if (this.saveTimer) {
@@ -401,6 +492,7 @@
                     }));
                     if (this.lastSyncFailed && !this.matchesConfirmedState(payload)) {
                         this.lastSyncFailed = false;
+                        this.lastErrorMessage = '';
                         this.desiredRevision += 1;
                     }
 
@@ -440,22 +532,26 @@
         },
     }).mount('#cart-app');
 </script>
-
 @endsection
+
 @section('content')
+@php
+    $isRtl = __('web.dir') === 'rtl';
+@endphp
+
 <!-- page-header -->
-<div class="page-title-wrap typo-white">
+<div class="page-title-wrap typo-white sq-cart-header" dir="{{__('web.dir')}}">
     <div class="page-title-wrap-inner section-bg-img" data-bg="{{asset('web_assets/images/bg/page-title-bg.jpg')}}">
         <span class="black-overlay"></span>
         <div class="container">
             <div class="row text-center">
                 <div class="col-md-12">
                     <div class="page-title-inner">
-                        <div id="breadcrumb" class="breadcrumb mb-1 mb-lg-2">
+                        <nav id="breadcrumb" class="breadcrumb mb-2" aria-label="Breadcrumb">
                             <a href="{{route('web.home')}}" class="theme-color">{{__('web.home')}}</a>
-                            <span class="current">{{__('web.cart')}}</span>
-                        </div>
-                        <h1 class="page-title mb-0">{{__('web.cart')}}</h1>                                    
+                            <span class="current" aria-current="page">{{__('web.cart')}}</span>
+                        </nav>
+                        <h1 class="page-title mb-0">{{__('web.cart')}}</h1>
                     </div>
                 </div>
             </div>
@@ -464,143 +560,246 @@
 </div>
 <!-- page-header -->
 
-<div class="content-wrapper pad-none" id="cart-app">
-    <div class="content-inner">					
+<div class="content-wrapper pad-none sq-cart-page" id="cart-app" dir="{{__('web.dir')}}">
+    <div class="content-inner">
         <!-- Shop Section -->
-        <section id="shop-section" class="shop-section">
-            <!-- Container -->
-            <div class="container">
-                <!-- row -->
-                <div class="row">
-                    <!-- col -->
-                    <div class="col-md-12">
-                        @if (count($products) > 0)
-                        <!-- shop -->
-                        <div class="shop">
-                            <div class="shop-notices-wrapper"></div>
-                            <div class="shop-cart-form">
-                                <div id="quantity-form" action="{{route('web.cart.update',['cart'=>1])}}" method="post" class="quantity-form">
-                                    @csrf
-                                    {{method_field('PUT')}}
-                                    <table class="shop_table shop_table_responsive cart shop-cart-form__contents w-100">
-                                        <thead>
-                                            <tr>
-                                                <th class="product-remove"></th>
-                                                <th class="product-thumbnail"></th>
-                                                <th class="product-name">{{__('web.product')}}</th>
-                                                <th class="product-price">{{__('web.price')}}</th>
-                                                <th class="product-quantity">{{__('web.quantity')}}</th>
-                                                <th class="product-subtotal">{{__('web.total')}}</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr class="shop-cart-form__cart-item cart_item text-body" v-for="(item, index) in cart" :key="item.product_id">
-                                                <td class="product-remove"> <a href="javascript:void(0);" @click.prevent="removeItem(item, index)" class="remove">×</a></td>
-                                                <td class="product-thumbnail">
-                                                    <a href="javascript:void(0);">
-                                                        <img width="400" height="400" :src="'{{asset(env('STORAGE_PATH').'/images/shop')}}/'+item.image" alt="">
-                                                    </a>
-                                                </td>
-                                                <td class="product-name"> @{{item.name}}  @{{item.product_id}}</td>
-                                                <td class="product-price"> 
-                                                    <span class="shop-Price-amount amount text-small" v-if="item.discount>0">
-                                                        <span class="shop-Price-currencySymbol">{{__('web.currency')}}</span>
-                                                        <span class="text-decoration-line-through">@{{Number(item.price).toFixed(3)}}</span>
-                                                        <br>
-                                                        <span class="shop-Price-currencySymbol">{{__('web.currency')}}</span>
-                                                        <span>@{{Number(item.final_price).toFixed(3)}}</span>
-                                                    </span>
-                                                    <span class="shop-Price-amount amount text-small" v-else>
-                                                        <span class="shop-Price-currencySymbol">{{__('web.currency')}}</span>
-                                                        <span>@{{Number(item.price).toFixed(3)}}</span>
-                                                    </span>
-                                                </td>
-                                                <td class="product-quantity">
-                                                    <!-- form inputs -->
-                                                    <div id="quantity-form" class="quantity-form">
-                                                        <!-- form group -->
-                                                        <div class="form-group">
-                                                            <input type="number" id="number" class="form-control me-1 cart-qty-input" v-model.number="item.qty" @input="onQuantityTyping(item)" @change="onQuantityInput(item)" min="1" step="1" inputmode="numeric" />
-                                                            <input @click.prevent="changeQty(item, -1)" class="minus" type="button" value="-">
-                                                            <input @click.prevent="changeQty(item, 1)" class="plus" type="button" value="+">
-                                                        </div>
-                                                        <span class="clearfix"></span>
-                                                    </div>
-                                                    <!-- form inputs end -->
-                                                </td>
-                                                <td class="product-subtotal"> <span class="shop-Price-amount amount">
-                                                    {{-- <span class="shop-Price-currencySymbol">{{__('web.currency')}}</span>
-                                                    <span>@{{Number(item.qty*item.price).toFixed(3)}}</span> --}}
+        <section id="shop-section" class="sq-cart-section">
+            <div class="container sq-cart-container">
+                @if (count($products) > 0)
+                    <div v-if="cart.length > 0" class="sq-cart-grid" v-cloak>
+                        <!-- Cart Items Card -->
+                        <div class="sq-cart-items-card">
+                            <div class="sq-cart-list-head" aria-hidden="true">
+                                <span>{{__('web.product')}}</span>
+                                <span class="sq-cart-head-end">{{__('web.price')}}</span>
+                                <span class="sq-cart-head-center">{{__('web.quantity')}}</span>
+                                <span class="sq-cart-head-end">{{__('web.total')}}</span>
+                                <span></span>
+                            </div>
 
-                                                    <span class="shop-Price-amount amount text-small" v-if="item.discount>0">
-                                                        <span class="shop-Price-currencySymbol">{{__('web.currency')}}</span>
-                                                        <span class="text-decoration-line-through">@{{Number(item.qty*item.price).toFixed(3)}}</span>
-                                                        <br>
-                                                        <span class="shop-Price-currencySymbol">{{__('web.currency')}}</span>
-                                                        <span>@{{Number(item.qty*item.final_price).toFixed(3)}}</span>
-                                                    </span>
-                                                    <span class="shop-Price-amount amount text-small" v-else>
-                                                        <span class="shop-Price-currencySymbol">{{__('web.currency')}}</span>
-                                                        <span>@{{Number(item.qty*item.price).toFixed(3)}}</span>
-                                                    </span>
-                                                </td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                            <div class="cart-collaterals pad-top-60">
-                                <div class="cart_totals ">
-                                    <h3 class="mb-3">{{__('web.cart_totals')}}</h3>
-                                    <table class="shop_table shop_table_responsive" style="color: black">
-                                        <tbody>
-                                            <tr class="cart-subtotal">
-                                                <th>{{__('web.subtotal')}}</th>
-                                                <td><span class="shop-Price-amount amount"><span class="shop-Price-currencySymbol">{{__('web.currency')}}</span>@{{Number(subtotal).toFixed(3)}}</span>
-                                                </td>
-                                            </tr>
-                                            <tr class="order-total">
-                                                <th>{{__('web.total')}}</th>
-                                                <td><strong><span class="shop-Price-amount amount"><span class="shop-Price-currencySymbol">{{__('web.currency')}}</span>@{{Number(total).toFixed(3)}}</span></strong></td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                    <div class="wc-proceed-to-checkout"> <a href="{{route('web.checkout')}}" @click.prevent="proceedToCheckout" class="btn btn-default checkout-btn mt-4"> {{__('web.checkout')}}</a></div>
-                                </div>
+                            <div class="sq-cart-items-list" role="list">
+                                <article
+                                    class="sq-cart-item cart_item"
+                                    :class="{ 'is-syncing': busy }"
+                                    role="listitem"
+                                    v-for="(item, index) in cart"
+                                    :key="item.product_id"
+                                >
+                                    <!-- Product Thumbnail & Title -->
+                                    <div class="sq-cart-cell-product">
+                                        <a :href="productUrl(item.product_id)" class="sq-cart-thumb-link" :aria-label="item.name">
+                                            <img :src="imageUrl(item.image)" :alt="item.name" width="84" height="84" loading="lazy">
+                                        </a>
+                                        <div class="sq-cart-item-info">
+                                            <a :href="productUrl(item.product_id)" class="sq-cart-item-title">@{{ item.name }}</a>
+                                            <span class="sq-cart-offer-tag" v-if="Number(item.discount) > 0">{{__('web.offer')}}</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Unit Price -->
+                                    <div class="sq-cart-cell-price">
+                                        <span class="sq-cart-mobile-label">{{__('web.price')}}</span>
+                                        <div class="sq-cart-price-stack" v-if="Number(item.discount) > 0">
+                                            <span class="sq-cart-price-original">
+                                                <span class="shop-Price-currencySymbol">{{__('web.currency')}}</span>@{{ formatMoney(item.price) }}
+                                            </span>
+                                            <span class="sq-cart-price-current">
+                                                <span class="shop-Price-currencySymbol">{{__('web.currency')}}</span>@{{ formatMoney(item.final_price) }}
+                                            </span>
+                                        </div>
+                                        <div class="sq-cart-price-stack" v-else>
+                                            <span class="sq-cart-price-current">
+                                                <span class="shop-Price-currencySymbol">{{__('web.currency')}}</span>@{{ formatMoney(item.price) }}
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Quantity Controls -->
+                                    <div class="sq-cart-cell-qty">
+                                        <div class="product-quantity">
+                                            <div class="sq-qty-stepper">
+                                                <button
+                                                    type="button"
+                                                    class="minus"
+                                                    @click.prevent="changeQty(item, -1)"
+                                                    :disabled="normalizeQty(item.qty) <= 1 || checkoutPending"
+                                                    aria-label="-"
+                                                >&minus;</button>
+                                                <input
+                                                    type="number"
+                                                    :id="'cart-qty-' + item.product_id"
+                                                    class="form-control cart-qty-input"
+                                                    v-model.number="item.qty"
+                                                    @input="onQuantityTyping(item)"
+                                                    @change="onQuantityInput(item)"
+                                                    min="1" step="1" inputmode="numeric"
+                                                    :disabled="checkoutPending"
+                                                    :aria-label="item.name + ' - ' + qtyLabel"
+                                                />
+                                                <button
+                                                    type="button"
+                                                    class="plus"
+                                                    @click.prevent="changeQty(item, 1)"
+                                                    :disabled="normalizeQty(item.qty) >= 2147483647 || checkoutPending"
+                                                    aria-label="+"
+                                                >+</button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Item Subtotal -->
+                                    <div class="sq-cart-cell-subtotal">
+                                        <span class="sq-cart-mobile-label">{{__('web.total')}}</span>
+                                        <div class="sq-cart-price-stack" v-if="Number(item.discount) > 0">
+                                            <span class="sq-cart-price-original">
+                                                <span class="shop-Price-currencySymbol">{{__('web.currency')}}</span>@{{ formatMoney(safeDisplayQty(item.qty) * Number(item.price)) }}
+                                            </span>
+                                            <span class="sq-cart-price-current">
+                                                <span class="shop-Price-currencySymbol">{{__('web.currency')}}</span>@{{ formatMoney(safeDisplayQty(item.qty) * Number(item.final_price)) }}
+                                            </span>
+                                        </div>
+                                        <div class="sq-cart-price-stack" v-else>
+                                            <span class="sq-cart-price-current">
+                                                <span class="shop-Price-currencySymbol">{{__('web.currency')}}</span>@{{ formatMoney(safeDisplayQty(item.qty) * Number(item.price)) }}
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Remove Action -->
+                                    <div class="sq-cart-cell-remove">
+                                        <a
+                                            href="javascript:void(0);"
+                                            @click.prevent="removeItem(item, index)"
+                                            class="remove sq-cart-remove-btn"
+                                            :class="{ 'is-disabled': checkoutPending }"
+                                            :aria-label="item.name + ' ×'"
+                                            title="×"
+                                        >
+                                            <i class="bi bi-trash3" aria-hidden="true"></i>
+                                        </a>
+                                    </div>
+                                </article>
                             </div>
                         </div>
-                        @else
-                        <div class="shop text-center">
-                            <h2 class="mx-5 text-black-50">{{__('web.cart_empty')}}</h2>
-                            <a href="{{route('web.shop')}}" class="btn btn-default mt-5">
-                                @include('web.partials.icon', ['name' => 'cart']){{__('web.start_shopping')}}
-                            </a>
-                        </div>
-                        
-                        @endif
+                        <!-- Cart Items Card End -->
+
+                        <!-- Order Summary Card -->
+                        <aside class="sq-cart-summary-card" aria-label="{{__('web.cart_totals')}}">
+                            <h2 class="sq-cart-summary-title">{{__('web.cart_totals')}}</h2>
+
+                            <div class="sq-cart-summary-rows" :class="{ 'is-syncing': busy }">
+                                <div class="sq-cart-summary-row">
+                                    <span class="sq-cart-summary-label">{{__('web.subtotal')}}</span>
+                                    <span class="sq-cart-summary-val">
+                                        <span class="shop-Price-currencySymbol">{{__('web.currency')}}</span>@{{ formatMoney(subtotal) }}
+                                    </span>
+                                </div>
+
+                                <div class="sq-cart-summary-row is-discount" v-if="discountSavings > 0.0005">
+                                    <span class="sq-cart-summary-label">{{__('web.offer')}}</span>
+                                    <span class="sq-cart-summary-val">
+                                        <span>&minus;</span><span><span class="shop-Price-currencySymbol">{{__('web.currency')}}</span>@{{ formatMoney(discountSavings) }}</span>
+                                    </span>
+                                </div>
+
+                                <div class="sq-cart-summary-divider" role="separator"></div>
+
+                                <div class="sq-cart-summary-row is-total">
+                                    <span class="sq-cart-summary-label">{{__('web.total')}}</span>
+                                    <strong class="sq-cart-summary-val">
+                                        <span class="shop-Price-currencySymbol">{{__('web.currency')}}</span>@{{ formatMoney(total) }}
+                                    </strong>
+                                </div>
+                            </div>
+
+                            <div class="sq-cart-status-wrap" aria-live="polite">
+                                <div class="sq-cart-status is-loading" v-if="busy" role="status">
+                                    <span class="sq-cart-spinner" aria-hidden="true"></span>
+                                    <span>{{__('web.loading')}}</span>
+                                </div>
+                                <div class="sq-cart-status is-error" v-else-if="lastSyncFailed" role="alert">
+                                    <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+                                    <span>@{{ lastErrorMessage }}</span>
+                                </div>
+                                <div class="sq-cart-status is-success" v-else-if="syncSuccessVisible" role="status">
+                                    <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                                    <span>{{__('web.done')}}</span>
+                                </div>
+                            </div>
+
+                            <div class="sq-cart-summary-actions">
+                                <a
+                                    href="{{route('web.checkout')}}"
+                                    @click.prevent="proceedToCheckout"
+                                    class="btn btn-default checkout-btn sq-cart-checkout-btn"
+                                    :class="{ 'is-loading': checkoutPending }"
+                                    :aria-busy="checkoutPending ? 'true' : 'false'"
+                                >
+                                    <span class="sq-cart-spinner" v-if="checkoutPending" aria-hidden="true"></span>
+                                    <span>{{__('web.checkout')}}</span>
+                                    <i class="bi {{ $isRtl ? 'bi-arrow-left' : 'bi-arrow-right' }}" v-if="!checkoutPending" aria-hidden="true"></i>
+                                </a>
+
+                                <a href="{{route('web.shop')}}" class="sq-cart-continue-btn">
+                                    <i class="bi {{ $isRtl ? 'bi-arrow-right' : 'bi-arrow-left' }}" aria-hidden="true"></i>
+                                    <span>{{__('web.shop')}}</span>
+                                </a>
+                            </div>
+                        </aside>
+                        <!-- Order Summary Card End -->
                     </div>
-                    <!-- col -->
-                </div>
-                <!-- row -->
+
+                    <!-- Dynamic Empty Cart State (after removing the last item) -->
+                    <div v-else class="sq-cart-empty-card" v-cloak>
+                        <div class="sq-cart-empty-icon" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                <circle cx="9" cy="21" r="1"></circle>
+                                <circle cx="20" cy="21" r="1"></circle>
+                                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                            </svg>
+                        </div>
+                        <h2 class="sq-cart-empty-title">{{__('web.cart_empty')}}</h2>
+                        <a href="{{route('web.shop')}}" class="btn btn-default sq-cart-empty-cta">
+                            @include('web.partials.icon', ['name' => 'cart'])
+                            <span>{{__('web.start_shopping')}}</span>
+                        </a>
+                    </div>
+                @else
+                    <!-- Server-Rendered Empty Cart State -->
+                    <div class="sq-cart-empty-card">
+                        <div class="sq-cart-empty-icon" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                <circle cx="9" cy="21" r="1"></circle>
+                                <circle cx="20" cy="21" r="1"></circle>
+                                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                            </svg>
+                        </div>
+                        <h2 class="sq-cart-empty-title">{{__('web.cart_empty')}}</h2>
+                        <a href="{{route('web.shop')}}" class="btn btn-default sq-cart-empty-cta">
+                            @include('web.partials.icon', ['name' => 'cart'])
+                            <span>{{__('web.start_shopping')}}</span>
+                        </a>
+                    </div>
+                @endif
             </div>
-            <!-- container -->
         </section>
         <!-- Shop Section Ends -->
+
         <!-- Get a Quote Section -->
         <section id="get-quote-section" class="get-quote-section bg-theme pad-none pad-tb-md-none relative o-visible index-1">
             <div class="container">
                 <div class="pad-top-35 pad-bottom-30 pe-2 pe-lg-0 ps-lg-0 ps-2">
-                    <!-- Row -->						
+                    <!-- Row -->
                     <div class="row">
                         <!-- Col -->
                         <div class="col-md-12">
                             <h3 class="get-quote text-center text-uppercase">{{__('web.get_quote')}}
-                                <a class="btn-link" href="{{route('web.contact')}}">														
-                                    {{__('web.contact')}}												
+                                <a class="btn-link" href="{{route('web.contact')}}">
+                                    {{__('web.contact')}}
                                 </a>
                             </h3>
                         </div>
-                        <!-- Col -->																		
+                        <!-- Col -->
                     </div>
                     <!-- Row -->
                     <div class="move-top page-scroll">
@@ -608,7 +807,7 @@
                             <i class="bi bi-arrow-up"></i>
                         </a>
                     </div>
-                </div>	
+                </div>
             </div>
             <!-- Container -->
         </section>

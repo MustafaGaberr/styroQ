@@ -84,6 +84,7 @@ return [
     'add_to_cart' => 'أضف إلى السلة',
     'show' => 'عرض',
     'back' => 'رجوع',
+    'related_products' => 'منتجات ذات صلة',
     'done' => 'تم',
     'product_added_to_cart' => 'تمت إضافة المنتج إلى السلة',
     'select_country' => 'اختر الدولة',

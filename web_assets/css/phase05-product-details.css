@@ -749,7 +749,19 @@
    5. Related Products Grid (Consistent with Phase 04 Cards)
    ========================================================================== */
 .sq-product-page .sq-pd-related {
-    margin-top: 8px;
+    margin-top: 12px;
+    padding-top: 32px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.sq-product-page .sq-pd-related-header {
+    margin-bottom: 22px;
+}
+
+.sq-product-page .sq-pd-related-heading {
+    margin: 0;
+    font-size: clamp(20px, 2.2vw, 24px);
+    padding-bottom: 12px;
 }
 
 .sq-product-page .sq-pd-related-card {
@@ -995,6 +1007,10 @@
     .sq-product-page .sq-pd-viewer-error {
         height: 320px;
     }
+
+    .sq-product-page .sq-pd-related {
+        padding-top: 26px;
+    }
 }
 
 @media (max-width: 575.98px) {
@@ -1078,5 +1094,14 @@
         width: 40px;
         height: 40px;
         font-size: 16px;
+    }
+
+    .sq-product-page .sq-pd-related {
+        margin-top: 8px;
+        padding-top: 22px;
+    }
+
+    .sq-product-page .sq-pd-related-header {
+        margin-bottom: 16px;
     }
 }

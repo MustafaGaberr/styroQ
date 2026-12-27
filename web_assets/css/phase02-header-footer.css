@@ -1032,3 +1032,124 @@ footer#footer .footer-bottom-items .nav-item-inner {
         padding: 18px 76px 24px 20px;
     }
 }
+
+/* ==========================================================================
+   7. Shared Get-a-Quote Banner Contact Us CTA (.get-quote-section .get-quote)
+   ========================================================================== */
+.get-quote-section .pad-top-35.pad-bottom-30 {
+    padding-top: 34px;
+    padding-bottom: 40px;
+}
+
+body.dark-type .get-quote-section .get-quote,
+.get-quote-section .get-quote {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 14px 20px;
+    margin: 0;
+    color: #0e1319 !important;
+    font-size: clamp(18px, 2vw, 22px);
+    font-weight: 700;
+    line-height: 1.45;
+    text-align: center;
+    text-transform: none;
+}
+
+html[lang="ar"] .get-quote-section .get-quote {
+    direction: rtl;
+    font-family: "Cairo", sans-serif !important;
+    letter-spacing: 0;
+}
+
+body.dark-type .get-quote-section .get-quote a.btn-link,
+.get-quote-section .get-quote a.btn-link,
+body.dark-type .get-quote-section .get-quote:hover a.btn-link,
+.get-quote-section .get-quote:hover a.btn-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 24px !important;
+    margin: 0;
+    border-radius: 10px;
+    background-color: #0e1319;
+    border: 1.5px solid #0e1319;
+    color: #ffffff !important;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.25;
+    text-decoration: none !important;
+    text-transform: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+    max-width: 100%;
+    box-shadow: 0 4px 14px rgba(14, 19, 25, 0.22);
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.16s ease, box-shadow 0.2s ease;
+}
+
+html[lang="ar"] .get-quote-section .get-quote a.btn-link {
+    font-family: "Cairo", sans-serif !important;
+    letter-spacing: 0;
+}
+
+body.dark-type .get-quote-section .get-quote a.btn-link:hover,
+.get-quote-section .get-quote a.btn-link:hover {
+    background-color: #1f2937;
+    border-color: #1f2937;
+    color: #ffffff !important;
+    padding: 10px 24px !important;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(14, 19, 25, 0.32);
+}
+
+body.dark-type .get-quote-section .get-quote a.btn-link:focus-visible,
+.get-quote-section .get-quote a.btn-link:focus-visible {
+    background-color: #1f2937;
+    border-color: #ffffff;
+    color: #ffffff !important;
+    padding: 10px 24px !important;
+    outline: 2.5px solid #ffffff;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 5px rgba(14, 19, 25, 0.38);
+}
+
+body.dark-type .get-quote-section .get-quote a.btn-link:active,
+.get-quote-section .get-quote a.btn-link:active {
+    background-color: #080b0f;
+    border-color: #080b0f;
+    color: #ffffff !important;
+    padding: 10px 24px !important;
+    transform: translateY(0);
+    box-shadow: 0 2px 8px rgba(14, 19, 25, 0.28);
+}
+
+@media (max-width: 767.98px) {
+    .get-quote-section .pad-top-35.pad-bottom-30 {
+        padding-top: 28px;
+        padding-bottom: 44px;
+    }
+
+    body.dark-type .get-quote-section .get-quote,
+    .get-quote-section .get-quote {
+        flex-direction: column;
+        gap: 14px;
+        font-size: 17px;
+    }
+
+    body.dark-type .get-quote-section .get-quote a.btn-link,
+    .get-quote-section .get-quote a.btn-link,
+    body.dark-type .get-quote-section .get-quote:hover a.btn-link,
+    .get-quote-section .get-quote:hover a.btn-link,
+    body.dark-type .get-quote-section .get-quote a.btn-link:hover,
+    .get-quote-section .get-quote a.btn-link:hover,
+    body.dark-type .get-quote-section .get-quote a.btn-link:focus-visible,
+    .get-quote-section .get-quote a.btn-link:focus-visible,
+    body.dark-type .get-quote-section .get-quote a.btn-link:active,
+    .get-quote-section .get-quote a.btn-link:active {
+        min-width: 180px;
+        min-height: 46px;
+        padding: 11px 26px !important;
+    }
+}
