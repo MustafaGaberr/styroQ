@@ -35,7 +35,7 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
 
 @section('css')
 <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.min.css" rel="stylesheet">
-<link rel="stylesheet" href="{{asset('web_assets/css/phase05-product-details.css?v=10')}}" />
+<link rel="stylesheet" href="{{asset('web_assets/css/phase05-product-details.css?v=11')}}" />
 <style>
     .lb-close {
         position: absolute !important;
@@ -69,11 +69,18 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
                 if (typeof window.updateHeaderCartCount === 'function' && typeof data.cart_count !== 'undefined') {
                     window.updateHeaderCartCount(data.cart_count);
                 }
-                Swal.fire({
-                    icon: 'success',
-                    title: "{{__('web.done')}}",
-                    text: data.message,
-                })
+                if (window.styroqToast) {
+                    window.styroqToast.success(data.message, {
+                        title: "{{__('web.done')}}",
+                        duration: 2800
+                    });
+                } else if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'success',
+                        title: "{{__('web.done')}}",
+                        text: data.message,
+                    });
+                }
             }
         }).catch(function (error) {
             if (error.response && error.response.status==401) {
@@ -466,6 +473,9 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
                 @if (count($next_products) > 0)
                     <!-- Related Products Grid -->
                     <div class="sq-pd-related">
+                        <div class="sq-pd-related-header">
+                            <h2 class="sq-pd-section-heading sq-pd-related-heading">{{__('web.related_products')}}</h2>
+                        </div>
                         <div class="row g-4">
                             @foreach ($next_products as $next_product)
                                 <div class="col-12 col-sm-6 col-md-4 d-flex">

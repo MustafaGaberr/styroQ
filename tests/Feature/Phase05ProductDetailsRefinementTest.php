@@ -72,14 +72,14 @@ class Phase05ProductDetailsRefinementTest extends TestCase
         }
 
         $appView = (string) file_get_contents(resource_path('views/web/layouts/app.blade.php'));
-        $this->assertStringContainsString('phase02-header-footer.css?v=03', $appView);
+        $this->assertStringContainsString('phase02-header-footer.css?v=05', $appView);
         $this->assertStringContainsString('custom.js?v=06', $appView);
 
         $productView = (string) file_get_contents(resource_path('views/web/shop/product.blade.php'));
-        $this->assertStringContainsString('phase05-product-details.css?v=10', $productView);
+        $this->assertStringContainsString('phase05-product-details.css?v=11', $productView);
 
         $shopView = (string) file_get_contents(resource_path('views/web/shop/products.blade.php'));
-        $this->assertStringContainsString('phase04-shop.css?v=03', $shopView);
+        $this->assertStringContainsString('phase04-shop.css?v=04', $shopView);
     }
 
     public function test_rtl_mobile_drawer_css_and_js_mirror_direction_correctly(): void
@@ -126,7 +126,7 @@ class Phase05ProductDetailsRefinementTest extends TestCase
         $response->assertOk();
 
         // Scoped Phase 05 layout & direction
-        $response->assertSee('web_assets/css/phase05-product-details.css?v=10', false);
+        $response->assertSee('web_assets/css/phase05-product-details.css?v=11', false);
         $response->assertSee('class="page-title-wrap typo-white sq-product-header" dir="'.$dir.'"', false);
         $response->assertSee('class="content-wrapper pad-none sq-product-page" dir="'.$dir.'"', false);
 
@@ -242,7 +242,7 @@ class Phase05ProductDetailsRefinementTest extends TestCase
 
         $response = $this->actingAs($user)->get('/'.$locale.'/shop?cat=1');
         $response->assertOk();
-        $response->assertSee('web_assets/css/phase04-shop.css?v=03', false);
+        $response->assertSee('web_assets/css/phase04-shop.css?v=04', false);
         $response->assertSee('data-sq-custom-select', false);
         $response->assertSee('id="catSelect" name="cat"', false);
         $response->assertSee('value="1" selected', false);

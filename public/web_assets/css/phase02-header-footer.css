@@ -1032,3 +1032,315 @@ footer#footer .footer-bottom-items .nav-item-inner {
         padding: 18px 76px 24px 20px;
     }
 }
+
+/* ==========================================================================
+   7. Shared Get-a-Quote Banner Contact Us CTA (.get-quote-section .get-quote)
+   ========================================================================== */
+.get-quote-section .pad-top-35.pad-bottom-30 {
+    padding-top: 34px;
+    padding-bottom: 40px;
+}
+
+body.dark-type .get-quote-section .get-quote,
+.get-quote-section .get-quote {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 14px 20px;
+    margin: 0;
+    color: #0e1319 !important;
+    font-size: clamp(18px, 2vw, 22px);
+    font-weight: 700;
+    line-height: 1.45;
+    text-align: center;
+    text-transform: none;
+}
+
+html[lang="ar"] .get-quote-section .get-quote {
+    direction: rtl;
+    font-family: "Cairo", sans-serif !important;
+    letter-spacing: 0;
+}
+
+body.dark-type .get-quote-section .get-quote a.btn-link,
+.get-quote-section .get-quote a.btn-link,
+body.dark-type .get-quote-section .get-quote:hover a.btn-link,
+.get-quote-section .get-quote:hover a.btn-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 24px !important;
+    margin: 0;
+    border-radius: 10px;
+    background-color: #0e1319;
+    border: 1.5px solid #0e1319;
+    color: #ffffff !important;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.25;
+    text-decoration: none !important;
+    text-transform: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+    max-width: 100%;
+    box-shadow: 0 4px 14px rgba(14, 19, 25, 0.22);
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.16s ease, box-shadow 0.2s ease;
+}
+
+html[lang="ar"] .get-quote-section .get-quote a.btn-link {
+    font-family: "Cairo", sans-serif !important;
+    letter-spacing: 0;
+}
+
+body.dark-type .get-quote-section .get-quote a.btn-link:hover,
+.get-quote-section .get-quote a.btn-link:hover {
+    background-color: #1f2937;
+    border-color: #1f2937;
+    color: #ffffff !important;
+    padding: 10px 24px !important;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(14, 19, 25, 0.32);
+}
+
+body.dark-type .get-quote-section .get-quote a.btn-link:focus-visible,
+.get-quote-section .get-quote a.btn-link:focus-visible {
+    background-color: #1f2937;
+    border-color: #ffffff;
+    color: #ffffff !important;
+    padding: 10px 24px !important;
+    outline: 2.5px solid #ffffff;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 5px rgba(14, 19, 25, 0.38);
+}
+
+body.dark-type .get-quote-section .get-quote a.btn-link:active,
+.get-quote-section .get-quote a.btn-link:active {
+    background-color: #080b0f;
+    border-color: #080b0f;
+    color: #ffffff !important;
+    padding: 10px 24px !important;
+    transform: translateY(0);
+    box-shadow: 0 2px 8px rgba(14, 19, 25, 0.28);
+}
+
+@media (max-width: 767.98px) {
+    .get-quote-section .pad-top-35.pad-bottom-30 {
+        padding-top: 28px;
+        padding-bottom: 44px;
+    }
+
+    body.dark-type .get-quote-section .get-quote,
+    .get-quote-section .get-quote {
+        flex-direction: column;
+        gap: 14px;
+        font-size: 17px;
+    }
+
+    body.dark-type .get-quote-section .get-quote a.btn-link,
+    .get-quote-section .get-quote a.btn-link,
+    body.dark-type .get-quote-section .get-quote:hover a.btn-link,
+    .get-quote-section .get-quote:hover a.btn-link,
+    body.dark-type .get-quote-section .get-quote a.btn-link:hover,
+    .get-quote-section .get-quote a.btn-link:hover,
+    body.dark-type .get-quote-section .get-quote a.btn-link:focus-visible,
+    .get-quote-section .get-quote a.btn-link:focus-visible,
+    body.dark-type .get-quote-section .get-quote a.btn-link:active,
+    .get-quote-section .get-quote a.btn-link:active {
+        min-width: 180px;
+        min-height: 46px;
+        padding: 11px 26px !important;
+    }
+}
+
+/* ==========================================================================
+   8. Site-Wide Floating Toast Notifications (.sq-toast-region)
+   ========================================================================== */
+.sq-toast-region {
+    position: fixed;
+    top: 88px;
+    inset-inline-end: 20px;
+    z-index: 10050;
+    width: min(360px, calc(100vw - 28px));
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+}
+
+.sq-toast {
+    pointer-events: auto;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-inline-start: 4px solid #00acee;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.06);
+    color: #0f172a;
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
+    transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease;
+}
+
+.sq-toast.is-visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+.sq-toast.is-leaving {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+}
+
+.sq-toast.is-success {
+    border-inline-start-color: #16a34a;
+}
+
+.sq-toast.is-error {
+    border-inline-start-color: #dc2626;
+}
+
+.sq-toast.is-warning {
+    border-inline-start-color: #d97706;
+}
+
+.sq-toast.is-info,
+.sq-toast.is-loading {
+    border-inline-start-color: #00acee;
+}
+
+.sq-toast-icon {
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #00acee;
+}
+
+.sq-toast-icon svg {
+    width: 20px;
+    height: 20px;
+    display: block;
+}
+
+.sq-toast.is-success .sq-toast-icon {
+    color: #16a34a;
+}
+
+.sq-toast.is-error .sq-toast-icon {
+    color: #dc2626;
+}
+
+.sq-toast.is-warning .sq-toast-icon {
+    color: #d97706;
+}
+
+.sq-toast-spinner {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2.5px solid rgba(0, 172, 238, 0.22);
+    border-top-color: #00acee;
+    display: inline-block;
+    animation: sqToastSpin 0.72s linear infinite;
+}
+
+@keyframes sqToastSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.sq-toast-body {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: start;
+}
+
+.sq-toast-title {
+    color: #0f172a;
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.35;
+    margin-bottom: 2px;
+}
+
+.sq-toast-message {
+    color: #334155;
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.45;
+    overflow-wrap: break-word;
+    word-break: break-word;
+}
+
+.sq-toast-close {
+    flex: 0 0 26px;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    margin: -2px -4px -2px 0;
+    margin-inline-end: -4px;
+    margin-inline-start: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent !important;
+    color: #64748b;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sq-toast-close:hover,
+.sq-toast-close:focus-visible {
+    background-color: #f1f5f9 !important;
+    color: #0f172a;
+    outline: none;
+}
+
+.sq-toast-close:focus-visible {
+    box-shadow: 0 0 0 2px #00acee;
+}
+
+.sq-toast-region[dir="rtl"] .sq-toast-title,
+.sq-toast-region[dir="rtl"] .sq-toast-message {
+    font-family: "Cairo", sans-serif !important;
+}
+
+@media (max-width: 575.98px) {
+    .sq-toast-region {
+        top: 76px;
+        left: 14px;
+        right: 14px;
+        inset-inline-end: auto;
+        width: auto;
+    }
+
+    .sq-toast {
+        padding: 11px 12px;
+        border-radius: 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sq-toast {
+        transition: opacity 0.12s ease;
+        transform: none !important;
+    }
+
+    .sq-toast-spinner {
+        animation-duration: 1.4s;
+    }
+}

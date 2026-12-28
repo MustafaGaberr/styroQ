@@ -30,7 +30,7 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
     <!--Title-->
     @section('title', config('app.name').' | '.__('web.shop'))
     <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="{{asset('web_assets/css/phase04-shop.css?v=03')}}" />
+    <link rel="stylesheet" href="{{asset('web_assets/css/phase04-shop.css?v=04')}}" />
 
     <style>
         .slier-bg-ly {
@@ -70,11 +70,18 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
                     if (typeof window.updateHeaderCartCount === 'function' && typeof data.cart_count !== 'undefined') {
                         window.updateHeaderCartCount(data.cart_count);
                     }
-                    Swal.fire({
-                        icon: 'success',
-                        title: "{{__('web.done')}}",
-                        text: data.message,
-                    })
+                    if (window.styroqToast) {
+                        window.styroqToast.success(data.message, {
+                            title: "{{__('web.done')}}",
+                            duration: 2800
+                        });
+                    } else if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'success',
+                            title: "{{__('web.done')}}",
+                            text: data.message,
+                        });
+                    }
                 }
             }).catch(function (error) {
                 if (error.response && error.response.status == 401) {

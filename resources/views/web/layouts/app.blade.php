@@ -172,7 +172,7 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
     <link rel="stylesheet" href="{{asset('web_assets/css/color-schemes/red.css')}}" id="changeable-colors"  /> 
     <!-- Main Style -->
     <link rel="stylesheet" href="{{asset('web_assets/css/style.css?v=02')}}" class="main-style"  />
-    <link rel="stylesheet" href="{{asset('web_assets/css/phase02-header-footer.css?v=03')}}" />
+    <link rel="stylesheet" href="{{asset('web_assets/css/phase02-header-footer.css?v=05')}}" />
     <link rel="stylesheet" href="{{ asset('assets/fontawesome/css/all.css')}}">
     
     <!--<link rel="preconnect" href="https://fonts.googleapis.com">
@@ -680,6 +680,223 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
     });*/
     </script>
    
+    <div id="sq-toast-region" class="sq-toast-region" dir="{{ __('web.dir') }}" aria-live="polite" aria-atomic="false"></div>
+
+    <script>
+        (function () {
+            var region = document.getElementById('sq-toast-region');
+            var activeToasts = new Map();
+            var seq = 0;
+            var MAX_TOASTS = 4;
+
+            var ICONS = {
+                success: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9 12l2 2 4-4"></path></svg>',
+                error: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>',
+                warning: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>',
+                info: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>',
+                loading: '<span class="sq-toast-spinner" aria-hidden="true"></span>'
+            };
+
+            function ensureRegion() {
+                if (!region) {
+                    region = document.getElementById('sq-toast-region');
+                }
+                if (!region && document.body) {
+                    region = document.createElement('div');
+                    region.id = 'sq-toast-region';
+                    region.className = 'sq-toast-region';
+                    region.setAttribute('dir', document.documentElement.lang === 'ar' ? 'rtl' : 'ltr');
+                    region.setAttribute('aria-live', 'polite');
+                    region.setAttribute('aria-atomic', 'false');
+                    document.body.appendChild(region);
+                }
+                return region;
+            }
+
+            function clearTimer(entry) {
+                if (entry.timer) {
+                    clearTimeout(entry.timer);
+                    entry.timer = null;
+                }
+            }
+
+            function scheduleDismiss(entry, duration) {
+                clearTimer(entry);
+                entry.remaining = duration;
+                if (!duration || duration <= 0) {
+                    return;
+                }
+                entry.startedAt = Date.now();
+                entry.timer = setTimeout(function () {
+                    dismiss(entry.id);
+                }, duration);
+            }
+
+            function removeNode(el) {
+                if (el && el.parentNode) {
+                    el.parentNode.removeChild(el);
+                }
+            }
+
+            function dismiss(id) {
+                var entry = activeToasts.get(id);
+                if (!entry) {
+                    return;
+                }
+                clearTimer(entry);
+                activeToasts.delete(id);
+                entry.el.classList.remove('is-visible');
+                entry.el.classList.add('is-leaving');
+                setTimeout(function () {
+                    removeNode(entry.el);
+                }, 220);
+            }
+
+            function clear() {
+                Array.from(activeToasts.keys()).forEach(dismiss);
+            }
+
+            function populateToast(entry, type, title, message) {
+                var el = entry.el;
+                el.className = 'sq-toast is-' + type + (el.classList.contains('is-visible') ? ' is-visible' : '');
+                el.setAttribute('role', type === 'error' ? 'alert' : 'status');
+
+                var iconEl = entry.iconEl;
+                iconEl.innerHTML = ICONS[type] || ICONS.info;
+
+                if (title) {
+                    entry.titleEl.textContent = String(title);
+                    entry.titleEl.style.display = '';
+                } else {
+                    entry.titleEl.textContent = '';
+                    entry.titleEl.style.display = 'none';
+                }
+
+                entry.messageEl.textContent = message ? String(message) : '';
+                entry.messageEl.style.display = message ? '' : 'none';
+            }
+
+            function show(options) {
+                var opts = options || {};
+                var host = ensureRegion();
+                if (!host) {
+                    return null;
+                }
+
+                var allowedTypes = ['success', 'error', 'warning', 'info', 'loading'];
+                var type = allowedTypes.indexOf(opts.type) !== -1 ? opts.type : 'info';
+                var id = opts.id ? String(opts.id) : ('sq-toast-' + (++seq));
+                var title = opts.title || '';
+                var message = typeof opts.message === 'string' ? opts.message : (opts.text ? String(opts.text) : '');
+                var defaultDuration = type === 'loading' ? 0 : (type === 'error' ? 4500 : 3000);
+                var duration = typeof opts.duration === 'number' ? opts.duration : defaultDuration;
+
+                var existing = activeToasts.get(id);
+                if (existing) {
+                    populateToast(existing, type, title, message);
+                    if (!existing.paused) {
+                        scheduleDismiss(existing, duration);
+                    } else {
+                        existing.remaining = duration;
+                        clearTimer(existing);
+                    }
+                    return id;
+                }
+
+                while (activeToasts.size >= MAX_TOASTS) {
+                    var oldestKey = activeToasts.keys().next().value;
+                    if (typeof oldestKey === 'undefined') {
+                        break;
+                    }
+                    dismiss(oldestKey);
+                }
+
+                var el = document.createElement('div');
+                el.className = 'sq-toast is-' + type;
+
+                var iconEl = document.createElement('span');
+                iconEl.className = 'sq-toast-icon';
+
+                var bodyEl = document.createElement('div');
+                bodyEl.className = 'sq-toast-body';
+
+                var titleEl = document.createElement('div');
+                titleEl.className = 'sq-toast-title';
+
+                var messageEl = document.createElement('div');
+                messageEl.className = 'sq-toast-message';
+
+                bodyEl.appendChild(titleEl);
+                bodyEl.appendChild(messageEl);
+
+                var closeBtn = document.createElement('button');
+                closeBtn.type = 'button';
+                closeBtn.className = 'sq-toast-close';
+                closeBtn.setAttribute('aria-label', 'Close');
+                closeBtn.innerHTML = '&times;';
+
+                el.appendChild(iconEl);
+                el.appendChild(bodyEl);
+                el.appendChild(closeBtn);
+
+                var entry = {
+                    id: id,
+                    el: el,
+                    iconEl: iconEl,
+                    titleEl: titleEl,
+                    messageEl: messageEl,
+                    timer: null,
+                    remaining: duration,
+                    startedAt: 0,
+                    paused: false
+                };
+
+                closeBtn.addEventListener('click', function () {
+                    dismiss(id);
+                });
+                el.addEventListener('mouseenter', function () {
+                    if (entry.timer && entry.remaining > 0) {
+                        clearTimer(entry);
+                        entry.remaining = Math.max(0, entry.remaining - (Date.now() - entry.startedAt));
+                        entry.paused = true;
+                    }
+                });
+                el.addEventListener('mouseleave', function () {
+                    if (entry.paused) {
+                        entry.paused = false;
+                        if (entry.remaining > 0) {
+                            scheduleDismiss(entry, entry.remaining);
+                        }
+                    }
+                });
+
+                populateToast(entry, type, title, message);
+                activeToasts.set(id, entry);
+                host.appendChild(el);
+
+                requestAnimationFrame(function () {
+                    requestAnimationFrame(function () {
+                        el.classList.add('is-visible');
+                    });
+                });
+
+                scheduleDismiss(entry, duration);
+                return id;
+            }
+
+            window.styroqToast = {
+                show: show,
+                success: function (message, opts) { return show(Object.assign({}, opts, { type: 'success', message: message })); },
+                error: function (message, opts) { return show(Object.assign({}, opts, { type: 'error', message: message })); },
+                warning: function (message, opts) { return show(Object.assign({}, opts, { type: 'warning', message: message })); },
+                info: function (message, opts) { return show(Object.assign({}, opts, { type: 'info', message: message })); },
+                loading: function (message, opts) { return show(Object.assign({}, opts, { type: 'loading', message: message, duration: 0 })); },
+                dismiss: dismiss,
+                clear: clear
+            };
+        })();
+    </script>
+
     @yield('js')
     
 </body>

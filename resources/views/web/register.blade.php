@@ -12,12 +12,19 @@
 @if(session()->has('success_message'))
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js"></script>
 <script type="text/javascript">
-    jQuery(document).ready(function () {
-        Swal.fire({
-            icon: 'success',
-            title: "{{__('web.thank_you')}}",
-            text: "{{__('web.success_message')}}",
-        })
+    document.addEventListener('DOMContentLoaded', function () {
+        if (window.styroqToast) {
+            window.styroqToast.success("{{__('web.success_message')}}", {
+                title: "{{__('web.thank_you')}}",
+                duration: 4000
+            });
+        } else if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                icon: 'success',
+                title: "{{__('web.thank_you')}}",
+                text: "{{__('web.success_message')}}",
+            });
+        }
     });
 </script>
 @endif
