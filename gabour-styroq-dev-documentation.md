@@ -175,14 +175,14 @@ Retain current brand palette, recognizable navigation/content and business logic
 |---|---|---|---|
 | 1 | Global UI fixes / design system | Remaining broken icons incl. Logout; missing labels, translations, contrast, spacing, reusable styling; dynamic current-year copyright (2027 when year changes); preserve already-fixed icons/cart | **Production verified** (`d726450`, deploy `52032116382`) |
 | 2 | Header / Footer | Accessible navigation and dropdowns, crawlable Products links, mobile drawer, icon contrast and labels, logo ratio, contact markup, consistent language switching | **Draft PR open** ([PR #3](https://github.com/MustafaGaberr/styroQ/pull/3), branch `ui/phase-02-header-footer`, port `8092`, UI commit `960ca26`) — awaiting production restoration & owner visual approval; **not** merged/deployed |
-| 3 | Authentication | Correct page titles/registration button, password recovery wording, translate text, verify Remember Me behavior; preserve safe OAuth | Planned |
+| 3 | Authentication | Correct page titles/registration button, password recovery wording, translate text, verify Remember Me behavior; preserve safe OAuth | **Draft PR open** ([PR #4](https://github.com/MustafaGaberr/styroQ/pull/4), branch `ui/phase-03-authentication`, base `ui/phase-02-header-footer`, port `8093`, UI commit `5bf9b7d`) — awaiting owner visual approval; **not** merged/deployed |
 | 4 | Shop | Product card layouts, consistent buttons, image sizes, search/filter/sort, mobile filters, localized UI, duplicate recommended items | Planned |
 | 5 | Product / 3D | Unified details layout, sufficient 3D contrast and space, dimension labels, interaction hint, synchronized product specifications, remove duplicated related products | Planned |
 | 6 | Cart | Visual organization, currency and quantity clarity; retain existing no-spinner and automatic race-safe persistence | Planned |
 | 7 | Checkout | Form fields, order summary, states and validation; preserve secure payment flow | Planned |
 | 8 | Customer account | Profile, order history, receipt access and display | Planned |
 | 9 | Homepage | Hero/slider, sections, images, reduce layout shift, accessible carousel and video labels | Planned |
-| 10 | Internal pages | Unified dynamic page headers, localized links/text, headings/metadata, product copy/specs (confirm with owner), resources and current certificate versions, blog/contacts | Planned |
+| 10 | Internal pages | Unified dynamic page headers, localized links/text, headings/metadata, product copy/specs (confirm with owner), resources and current certificate versions, blog/contacts; **Contact Us:** make all four existing contact cards equal in height across desktop and tablet, preserving their content, images and icons | Planned |
 | 11 | Performance / SEO | Address audit findings in §3, SEO titles and crawlability, sitemap/canonical/hreflang checks, optimized assets/caching, cross-device benchmark and accessibility | Planned |
 
 Additional historical observations from 1–2 November: inconsistent AR/EN product links, product dimension differences (ECO Boards), content typos (Roof Panels, Flashing labels), generic image alt text, article heading hierarchy, language mismatch in article title/breadcrumbs, outdated copyright 2024, and possible older certificate file. Re-test each before claiming it persists; verify content/specification changes with authorized business owner. Review Google indexing/metadata and real usage separately. Reported duplicate contact content and lingering Loading text require visual confirmation.
@@ -456,6 +456,7 @@ Additional historical observations from 1–2 November: inconsistent AR/EN produ
 | Phase | Branch | Draft PR | Base | Commits | Local Port | Tests | Approval Status |
 |---|---|---|---|---|---:|---|---|
 | Phase 02 | `ui/phase-02-header-footer` | [PR #3](https://github.com/MustafaGaberr/styroQ/pull/3) | `main` | `960ca26` (UI), `5745a38` (CI) | `8092` | `OK (246 tests, 2181 assertions)` | `Draft PR open — Pending visual approval` |
+| Phase 03 | `ui/phase-03-authentication` | [PR #4](https://github.com/MustafaGaberr/styroQ/pull/4) | `ui/phase-02-header-footer` | `5bf9b7d` (UI) | `8093` | `OK (251 tests, 2416 assertions)` | `Draft PR open — Pending visual approval` |
 
 - **Actions taken:**
   - Updated `.github/workflows/ci-cd.yml` (`5745a38`) to trigger verify-only CI on `pull_request` branches `main` and `'ui/phase-*'`, and hardened `jobs.deploy.if` with `github.event_name != 'pull_request'`.
@@ -463,3 +464,68 @@ Additional historical observations from 1–2 November: inconsistent AR/EN produ
   - Pushed `ui/phase-02-header-footer` to `origin` preserving `960ca26` intact.
   - Opened **Draft PR #3**: `https://github.com/MustafaGaberr/styroQ/pull/3` (`[Phase 02] Header & Footer Visual Refinement`).
 - **Status:** `Draft PR open` — **STOPPED** before Phase 03 as instructed. Do not merge or deploy.
+
+### 27 December 2026 — Phase 03: Authentication UI Refinement
+
+- **Date/time and reporting day:** `2026-12-27 11:18 GMT+2` (Reporting day: **27 December 2026**).
+- **Phase / issue IDs:** Phase 03 — strict visual-only refinement of Login, Register, Forgot Password, and Reset Password views (stacked on Phase 02 `ui/phase-02-header-footer`).
+- **Before / root cause (production temporarily unavailable; last verified production login screenshots + Phase 02 local baseline on port `8093` and source code used):**
+  - Forms floated flatly directly on the patterned dark background without elevated card framing, clear surface separation, or balanced spacing.
+  - On mobile (`390×844`, EN & AR), the Remember Me checkbox and Forgot Password link stacked unevenly, and the fixed floating Email/WhatsApp buttons overlapped the right edge of the `Login With Google` / submit buttons.
+  - Legacy theme rules (`style.css`) removed focus rings on `.btn-default:focus` (`background: #333; outline: none;`), turned hover borders white, and positioned `.border-bottom.center` absolutely (`bottom: -20px;`) causing the cyan/white divider bar to collide with `<h2>` headings inside the card.
+  - Login and Register email inputs mistakenly checked `$errors->has('password')` instead of `$errors->has('email')` for visual `.is-invalid` state, and Reset Password labels lacked `for`/`id` associations.
+  - Arabic typography (`app.blade.php` blanket `font-weight: 700` omitting `button`/`.btn`/`.alert`) flattened hierarchy on auth pages, and mixed English error text inside the RTL alert flipped the trailing period.
+- **Changes / files (strictly scoped; zero changes to `lang/`, `app/`, `routes/`, `config/`, `database/`, or layout views `app.blade.php`, `header.blade.php`, `footer.blade.php`):**
+  - Created `web_assets/css/phase03-authentication.css` and mirrored identically to `public/web_assets/css/phase03-authentication.css` (all selectors strictly scoped under `.sq-auth-section`):
+    - Centered elevated dark card (`rgba(14, 22, 38, 0.88)`, blur, `#00acee` top accent, `14px` radius, balanced padding and mobile `118px` bottom clearance above floating contact buttons).
+    - High-contrast inputs (`48px` height, `#00acee` focus ring, hover states), accessible dark-compatible `.alert-danger`/`.alert-success` banners with `unicode-bidi: plaintext` for mixed EN/AR error text, high-contrast `.sq-auth-field-error`, and RTL `.is-invalid` icon placement on the left.
+    - Clean `position: relative` override on `.sq-auth-header span.border-bottom.border-white.center` separating the cyan/white divider cleanly below every heading.
+    - Balanced Cairo RTL font weights and crisp flexbox alignment for `.sq-auth-options` (Remember Me + Forgot Password) on desktop and mobile.
+    - Refined primary submit (`#00acee`) and Google Login (`#d9382c`) buttons with distinct hover, active, and `focus-visible` states preserving `google-g.svg`.
+  - Updated the 4 auth Blade views (preserving all existing EN/AR text, form fields, names, order, CSRF tokens, Remember Me `flexCheckDefault`, Google OAuth link, SweetAlert2 JS, and Phase 01/02 features verbatim):
+    - `resources/views/web/login.blade.php`
+    - `resources/views/web/register.blade.php`
+    - `resources/views/auth/forgot-password.blade.php`
+    - `resources/views/auth/reset-password.blade.php`
+  - Added regression test suite: `tests/Feature/Phase03AuthenticationUiRefinementTest.php` (covering mirrored stylesheet, all 4 pages EN/AR, exact titles/copy/field order, Phase 01/02 header/footer/copyright intact, Remember Me/Google OAuth/single `?`, Reset Password label-input associations, and live validation error/status states).
+- **Test, audit, visual and measurement evidence:**
+  - Targeted auth & UI regression tests (`Phase01GlobalUiFixesTest|Phase02HeaderFooterRefinementTest|Phase03AuthenticationUiRefinementTest|StorefrontUiFixesTest|AccountEmailValidationTest|AuthenticationRateLimitTest|GoogleAccountLinkingTest`): **`OK (121 tests, 1259 assertions)`**.
+  - Full PHPUnit suite (PHP 8.4.28, isolated `vendor/` copy inside Phase 03 worktree, synthetic `APP_KEY`): **`OK (251 tests, 2416 assertions)`** — 0 errors, 0 failures.
+    - Note: an initial run using an NTFS junction for `vendor/` produced 2 path-resolution mismatches (`AdminOrderLifecycleTest`, `ExceptionLogPrivacyTest`) because Composer autoloaded `App\` from `styroQ-cicd`; replacing the junction with an isolated `vendor/` copy resolved both immediately with zero code changes.
+  - **BEFORE visual baseline:** 16 local Phase 02 baseline screenshots captured on `http://127.0.0.1:8093` (EN & AR, Desktop `1440×900` & Mobile `390×844` across all 4 auth pages) plus 2 last verified production login screenshots archived under session `6b08533e-7902-436a-940a-a7acd4ee5beb/screenshots/before/`.
+  - **AFTER visual verification:** 18 clean final `v2` screenshots captured on `http://127.0.0.1:8093` (EN & AR, Desktop `1440×900` & Mobile `390×844` across all 4 auth pages + interactive login error states for EN & AR) archived under `6b08533e-7902-436a-940a-a7acd4ee5beb/screenshots/after/`. Verified zero card overlap with floating Email/WhatsApp buttons, aligned Remember Me + Forgot Password on both desktop and mobile, crisp heading accent bars cleanly separated below `<h2>`, proper RTL invalid icon on the left side, and natural left-to-right punctuation on English error text inside AR alert.
+- **Commit / PR:** Branch `ui/phase-03-authentication` (worktree `styroQ-phase-03-authentication`), UI commit `5bf9b7d`, [Draft PR #4](https://github.com/MustafaGaberr/styroQ/pull/4) targeting `ui/phase-02-header-footer` (`[Phase 03] Authentication UI Refinement`). **Not** merged.
+- **Local preview port:** `8093` (`http://127.0.0.1:8093`). Phase 02 preview on `8092` (`http://127.0.0.1:8092`) confirmed untouched and running.
+- **Production release / deployment run / health checks:** **Not deployed** — production remains temporarily unavailable; stopped at Draft PR approval gate.
+- **Owner approval:** Pending visual approval (`Draft PR open`).
+- **Status:** `Draft PR open` ([PR #4](https://github.com/MustafaGaberr/styroQ/pull/4), branch `ui/phase-03-authentication`).
+- **Remaining risks / next steps:**
+  - Review and approve Phase 03 visually alongside stacked Phase 02 PR #3.
+  - Note: existing backend error string `'Your email Or Password is wrong.'` in `AuthController.php` was intentionally kept unchanged under the strict visual-only freeze (`unicode-bidi: plaintext` fixes display punctuation in RTL without touching backend strings).
+  - Do **not** merge any PR, deploy to production, poll GitHub Actions, or start Phase 04 without explicit owner approval.
+
+### 27 December 2026 — Isolated Local Preview Environment Restoration & Phase 10 Backlog Update
+
+- **Date/time and reporting day:** `2026-12-27 11:27 GMT+2` (Reporting day: **27 December 2026**).
+- **Phase / issue IDs:** Pre-Phase 04 local preview environment fix (applied to Phase 02 port `8092` and Phase 03 port `8093`, reusable for future phases) + **Phase 10 — Contact Us** visual backlog entry.
+- **Before / root cause:**
+  - The minimal auth-focused local preview SQLite database only contained 5 tables (`site_data`, `product_categories`, `users`, `shop_products`, `shop_carts`) with incomplete columns and omitted `shop_categories`, `products`, `product_images`, `sections`, `categories`, `resources`, `posts`, `post_categories`, `tags`, `post_tag`, `shop_product_images`, `shop_countries`, `shop_shipping_methods`, `shop_orders`, and `shop_order_details`.
+  - Visiting Shop (`/en/shop`, `/ar/shop`), Cart (`/en/cart`), Products/Categories, Resources (`/en/resources`), or Blogs (`/en/blogs`) locally returned HTTP 500 (`SQLSTATE[HY000]: no such table: shop_categories` and missing related tables/keys such as `resources_title`).
+- **Reusable isolated outside-repo preview toolkit (`C:\Users\Musta\.gemini\antigravity\styroq-local-preview\`):**
+  - `build_preview_db.php`: Builds a fresh SQLite DB with **22 production-compatible tables** matching `styroqco_db.sql` plus active 2026 `shop_orders` migrations (`payment_*`, `mf_*`, `fulfillment_status`, `archived_at`), populated strictly with **synthetic EN/AR records** (3 industrial product categories, 6 products + sections/images, 3 resource categories + 4 synthetic PDFs, 2 post categories + 3 tags + 3 published EN/AR articles, 3 shop categories + 6 shop products linked to real local `.glb` models, 6 countries, 3 shipping methods, 30 `site_data` keys including exact EN/AR copyright, demo customer `buyer@example.test` / `Password123!` with initial cart qty `3`).
+  - `preview_router.php`: Reads `PREVIEW_PUBLIC_DIR` from the process environment to serve any phase worktree cleanly, mapping `/storages/images/site/*`, `/storages/images/{shop,products,product_categories,posts}/*` to existing local images, `/storages/resources/*.pdf` to minimal inline synthetic PDFs, and `/public/models/*.glb` to real local GLB models without touching repository storage.
+  - `start-preview.ps1`: Reusable launcher (`-Phase`, `-WorktreePath`, `-Port`, `[-RebuildDb]`) using process-only environment variables (`DB_CONNECTION=sqlite`) and completely separate per-phase DB files:
+    - **Phase 02 (`8092`):** `C:\Users\Musta\.gemini\antigravity\styroq-local-preview\databases\preview-phase02.sqlite`
+    - **Phase 03 (`8093`):** `C:\Users\Musta\.gemini\antigravity\styroq-local-preview\databases\preview-phase03.sqlite`
+    - Future phases (Phase 04+) simply pass `-Phase phase04 -WorktreePath <path> -Port 8094`.
+- **Verification results (zero real payments executed):**
+  - **Phase 02 (`http://127.0.0.1:8092`):** `41/41` guest routes & assets HTTP 200 in EN/AR (Home, Shop, filter/search, single product + `.glb`, fallback images, synthetic `.pdf`, Products & all 3 product categories, Resources, Blogs/Post/Category/Tag, Contact Us, all 4 Auth pages) with zero `SQLSTATE`/Laravel errors. Authenticated `GET /en/cart`, `GET /ar/cart`, `GET /en/checkout`, `GET /ar/checkout` all HTTP 200. Functional cart test: **ADD** (`3 → 4`), **UPDATE** (`4 → 6`, `subtotal=21.75`, `total=21.425`), **REMOVE** (`6 → 4`).
+  - **Phase 03 (`http://127.0.0.1:8093`):** `41/41` guest routes & assets HTTP 200 in EN/AR. Started at **initial cart count `3`** (confirming strict DB isolation from Phase 02 mutations). Authenticated `GET /cart` & `GET /checkout` (EN/AR) HTTP 200. Functional cart test: **ADD** (`3 → 4`), **UPDATE** (`4 → 6`, `subtotal=21.75`, `total=21.425`), **REMOVE** (`6 → 4`).
+  - Both `preview-phase02.sqlite` and `preview-phase03.sqlite` were reset to the clean initial seed state (`cart qty = 3`) after testing.
+- **Production safety & isolation check:**
+  - Zero `.env`, `.sqlite`, synthetic fixtures, or preview scripts exist inside `styroQ-cicd` or `styroQ-phase-03-authentication`.
+  - Zero modifications to `app/`, `config/database.php`, `routes/`, `database/migrations/`, archived legacy migrations, Blade views, frontend code, `scripts/deploy/build-release-payload.sh`, or `main`.
+  - Production continues using its existing MySQL database and dynamic bindings with **no manual cleanup required** before deploying.
+- **Additional visual backlog item recorded:**
+  - **Phase 10 — Contact Us:** Make all four existing contact cards equal in height across desktop and tablet, preserving their content, images, and icons.
+- **Status:** Local preview environment restored & verified on ports `8092` and `8093` — **Phase 04 has NOT been started.** No merge or deployment performed.
