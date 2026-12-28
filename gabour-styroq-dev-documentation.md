@@ -177,15 +177,15 @@ Retain current brand palette, recognizable navigation/content and business logic
 | Phase | Scope | Acceptance / initial backlog | State at initialization |
 |---|---|---|---|
 | 1 | Global UI fixes / design system | Remaining broken icons incl. Logout; missing labels, translations, contrast, spacing, reusable styling; dynamic current-year copyright (2027 when year changes); preserve already-fixed icons/cart | **Production verified** (`d726450`, deploy `52032116382`) |
-| 2 | Header / Footer | Accessible navigation and dropdowns, crawlable Products links, mobile drawer, icon contrast and labels, logo ratio, contact markup, consistent language switching | **Draft PR open** ([PR #3](https://github.com/MustafaGaberr/styroQ/pull/3), branch `ui/phase-02-header-footer`, port `8092`, UI commit `960ca26`) — awaiting production restoration & owner visual approval; **not** merged/deployed |
-| 3 | Authentication | Correct page titles/registration button, password recovery wording, translate text, verify Remember Me behavior; preserve safe OAuth | **Draft PR open** ([PR #4](https://github.com/MustafaGaberr/styroQ/pull/4), branch `ui/phase-03-authentication`, base `ui/phase-02-header-footer`, port `8093`, UI commit `5bf9b7d`) — awaiting owner visual approval; **not** merged/deployed |
-| 4 | Shop | Product card layouts, consistent buttons, image sizes, search/filter/sort, mobile filters, localized UI, duplicate recommended items | Planned |
+| 2 | Header / Footer | Accessible navigation and dropdowns, crawlable Products links, mobile drawer, icon contrast and labels, logo ratio, contact markup, consistent language switching | **Draft PR open** ([PR #3](https://github.com/MustafaGaberr/styroQ/pull/3), branch `ui/phase-02-header-footer`, port `8092`, UI commit `960ca26`, circular cart badge fix `a86b981`) — awaiting production restoration & owner visual approval; **not** merged/deployed |
+| 3 | Authentication | Correct page titles/registration button, password recovery wording, translate text, verify Remember Me behavior; preserve safe OAuth | **Draft PR open** ([PR #4](https://github.com/MustafaGaberr/styroQ/pull/4), branch `ui/phase-03-authentication`, base `ui/phase-02-header-footer`, port `8093`, UI commit `5bf9b7d`, Phase 02 sync `e351f56` / test update `4b998fb`) — awaiting owner visual approval; **not** merged/deployed |
+| 4 | Shop | Product card layouts, consistent buttons, image sizes, search/filter/sort, mobile filters, localized UI, duplicate recommended items | **Awaiting owner approval** ([Draft PR #5](https://github.com/MustafaGaberr/styroQ/pull/5), branch `ui/phase-04-shop`, base `ui/phase-03-authentication`, port `8094`, UI commit `3dd86dc`) — **not** merged/deployed |
 | 5 | Product / 3D | Unified details layout, sufficient 3D contrast and space, dimension labels, interaction hint, synchronized product specifications, remove duplicated related products | Planned |
 | 6 | Cart | Visual organization, currency and quantity clarity; retain existing no-spinner and automatic race-safe persistence | Planned |
 | 7 | Checkout | Form fields, order summary, states and validation; preserve secure payment flow | Planned |
 | 8 | Customer account | Profile, order history, receipt access and display | Planned |
 | 9 | Homepage | Hero/slider, sections, images, reduce layout shift, accessible carousel and video labels | Planned |
-| 10 | Internal pages | Unified dynamic page headers, localized links/text, headings/metadata, product copy/specs (confirm with owner), resources and current certificate versions, blog/contacts; **Contact Us:** make all four existing contact cards equal in height across desktop and tablet, preserving their content, images and icons | Planned |
+| 10 | Internal pages | Unified dynamic page headers, localized links/text, headings/metadata, product copy/specs (confirm with owner), resources and current certificate versions, blog/contacts; **Blog Cards:** make the entire article card clickable instead of requiring users to click the small Read More link, preserving existing localized article URLs and keyboard accessibility; **Industrial Product Cards:** investigate and fix the incorrectly positioned translucent white hover overlay and poor title contrast on product category pages (including Polystyrene, Polyurethane and Packing & Packaging), preserving dynamic images, titles and links; **Contact Us:** make all four existing contact cards equal in height across desktop and tablet, preserving their content, images and icons | Planned |
 | 11 | Performance / SEO | Address audit findings in §3, SEO titles and crawlability, sitemap/canonical/hreflang checks, optimized assets/caching, cross-device benchmark and accessibility | Planned |
 
 Additional historical observations from 1–2 November: inconsistent AR/EN product links, product dimension differences (ECO Boards), content typos (Roof Panels, Flashing labels), generic image alt text, article heading hierarchy, language mismatch in article title/breadcrumbs, outdated copyright 2024, and possible older certificate file. Re-test each before claiming it persists; verify content/specification changes with authorized business owner. Review Google indexing/metadata and real usage separately. Reported duplicate contact content and lingering Loading text require visual confirmation.
@@ -458,8 +458,9 @@ Additional historical observations from 1–2 November: inconsistent AR/EN produ
 
 | Phase | Branch | Draft PR | Base | Commits | Local Port | Tests | Approval Status |
 |---|---|---|---|---|---:|---|---|
-| Phase 02 | `ui/phase-02-header-footer` | [PR #3](https://github.com/MustafaGaberr/styroQ/pull/3) | `main` | `960ca26` (UI), `5745a38` (CI) | `8092` | `OK (246 tests, 2181 assertions)` | `Draft PR open — Pending visual approval` |
-| Phase 03 | `ui/phase-03-authentication` | [PR #4](https://github.com/MustafaGaberr/styroQ/pull/4) | `ui/phase-02-header-footer` | `5bf9b7d` (UI) | `8093` | `OK (251 tests, 2416 assertions)` | `Draft PR open — Pending visual approval` |
+| Phase 02 | `ui/phase-02-header-footer` | [PR #3](https://github.com/MustafaGaberr/styroQ/pull/3) | `main` | `960ca26` (UI), `5745a38` (CI), `a86b981` (cart badge fix) | `8092` | `OK (261 tests, 2233 assertions)` | `Draft PR open — Pending visual approval` |
+| Phase 03 | `ui/phase-03-authentication` | [PR #4](https://github.com/MustafaGaberr/styroQ/pull/4) | `ui/phase-02-header-footer` | `5bf9b7d` (UI), `e351f56` (merge P02), `4b998fb` (test update) | `8093` | `OK (266 tests, 2323+ assertions)` | `Draft PR open — Pending visual approval` |
+| Phase 04 | `ui/phase-04-shop` | [PR #5](https://github.com/MustafaGaberr/styroQ/pull/5) | `ui/phase-03-authentication` | `3dd86dc` (UI) | `8094` | `OK (272 tests, 2560 assertions)` | `Draft PR open — Awaiting owner approval` |
 
 - **Actions taken:**
   - Updated `.github/workflows/ci-cd.yml` (`5745a38`) to trigger verify-only CI on `pull_request` branches `main` and `'ui/phase-*'`, and hardened `jobs.deploy.if` with `github.event_name != 'pull_request'`.
@@ -574,3 +575,62 @@ Additional historical observations from 1–2 November: inconsistent AR/EN produ
 - **Remaining risks / next steps:**
   - Owner to review and merge the hotfix PR into `main`, then verify the automatic `StyroQ CI/CD` run succeeds and deploys Phase 02 + the patched `composer.lock` cleanly.
   - Do **not** merge Phase 03 or any later stacked PR until approved.
+
+### 27 December 2026 — Cart Badge Correction (Phase 02 -> Phase 03) & Phase 04: Shop UI & UX Refinement
+
+- **Date/time and reporting day:** `2026-12-27 12:26 GMT+2` (Reporting day: **27 December 2026**).
+- **Phase / issue IDs:** Pre-Phase 04 circular cart badge fix (`ui/phase-02-header-footer` -> `ui/phase-03-authentication`) + **Phase 04** (`/en/shop` & `/ar/shop` visual & UX refinement) + **Phase 10** backlog items recorded.
+
+#### A. Header Cart Quantity Badge Fix & Phase 02 -> Phase 03 Synchronization
+- **Before / root cause:** `.header-cart-badge` used `min-width: 19px; padding: 0 5px;` without a fixed equal width/height, causing the badge to stretch horizontally into an oval for multi-digit quantities (`23`, `101`, `999`).
+- **Changes (Phase 02, branch `ui/phase-02-header-footer`, commit `a86b981`, updating [Draft PR #3](https://github.com/MustafaGaberr/styroQ/pull/3)):**
+  - `resources/views/web/layouts/header.blade.php`: Added `data-cart-digits` attribute (`1`–`4`) server-side and in `window.updateHeaderCartCount`, removed stray whitespace around count text.
+  - `resources/views/web/layouts/app.blade.php`: Bumped `phase02-header-footer.css?v=02` and aligned base `.header-cart-badge` to `22px × 22px` circular box sizing.
+  - `public/web_assets/css/phase02-header-footer.css` (mirrored identically to `web_assets/css/phase02-header-footer.css`): Enforced fixed `width: 22px; height: 22px; min-width: 22px; max-width: 22px; padding: 0; border-radius: 50% !important;` with adaptive `font-size` (`11px` 1-digit, `9.5px` 2-digit, `8px` 3-digit, `7px` 4-digit) and `font-variant-numeric: tabular-nums` across desktop and mobile `.zmm-wrapper`.
+  - `tests/Feature/Phase02HeaderFooterRefinementTest.php`: Updated stylesheet assertion (`?v=02`) and added circular CSS + quantity regression tests for `1, 4, 9, 23, 99, 101, 999` in EN & AR.
+- **Verification (Phase 02):** Full PHPUnit suite passed **261 tests / 2,233 assertions** (`260/261` in main run with `-d memory_limit=512M` + `ExampleTest` `2/2` with synthetic `APP_KEY`). Visually verified `22×22px` circular badge across EN/AR desktop (`1440×900`) and mobile (`390×844` drawer open) for `1, 4, 9, 23, 99, 101, 999` on `http://127.0.0.1:8092`. Archived screenshots under `93edaf9d-3c34-4c58-acc6-439142677399/screenshots/cart-badge/`.
+- **Phase 03 Synchronization (branch `ui/phase-03-authentication`, updating [Draft PR #4](https://github.com/MustafaGaberr/styroQ/pull/4)):**
+  - Merged `ui/phase-02-header-footer` with `--no-ff` (commit `e351f56`, zero conflicts).
+  - Updated `Phase03AuthenticationUiRefinementTest.php` stylesheet assertion from `?v=01` to `?v=02` (commit `4b998fb`, `5/5` tests / `235` assertions passed -> full suite `266/266`).
+  - Pushed cleanly to `origin/ui/phase-03-authentication`. Both previews (`8092` and `8093`) verified HTTP 200.
+
+#### B. Phase 04 — Shop UI & UX Refinement (`ui/phase-04-shop`, port `8094`)
+- **Base:** Latest updated `ui/phase-03-authentication` (`4b998fb`). Independent worktree: `styroQ-phase-04-shop` with isolated `vendor/` copy and separate synthetic SQLite DB (`C:\Users\Musta\.gemini\antigravity\styroq-local-preview\databases\preview-phase04.sqlite`, 28 synthetic products including 11 discounted offers and long EN/AR titles, initial cart qty `3`).
+- **BEFORE baseline issues observed on `http://127.0.0.1:8094`:**
+  - Product titles (`<h2>`) and prices (`<h3>`) sat outside the white shadowed card box with oversized line-height gaps.
+  - Uneven image aspect ratios misaligned cards and `Add to Cart` buttons across rows.
+  - Category `<select>` caret (`▼`) wrapped onto a second line beneath `"All Categories"` / `"جميع الفئات"`.
+  - Tablet (`768×1024`) forced 4 squeezed columns (~159px wide), causing 5–7 line title wrapping and oversized offer badges.
+  - RTL offer badge (`عرض`) stayed anchored to top-left instead of mirroring to top-right; AR mobile (`390×844`) had horizontal overflow.
+  - Empty search results showed only blank space below the filter bar.
+- **Changes / files (strictly scoped visual refinement; zero changes to `lang/`, `app/`, `routes/`, `database/`, pricing, inventory, auth, or previous phase behavior):**
+  - Created `public/web_assets/css/phase04-shop.css` and mirrored identically to `web_assets/css/phase04-shop.css` (`?v=02`), all rules scoped under `.sq-shop-page`:
+    - Refined filter card surface, aligned inputs/select/buttons (`44px` height, `#00acee` focus rings, crisp RTL-aware custom SVG chevron with `appearance: none !important` and `::picker-icon { display: none; }`).
+    - Equal-height flex product cards (`border-radius: 12px`, subtle hover lift and `focus-within` border accent), `4:3` `object-fit: contain` media containers, pill `Offer`/`عرض` badge (`inset-inline-start: 12px`), high-contrast `#0f172a !important` titles (overriding legacy `body.dark-type a`) with 2-line clamping and ellipsis, crisp KWD regular & strikethrough discounted pricing (`tabular-nums`), and full-width `44px` `Add to Cart` buttons preserving existing `.styroq-cart-svg` and `addToCart()`.
+    - Responsive grid (`1` col mobile, `2` cols `sm`, `3` cols `md` tablet, `4` cols `lg` desktop) with `overflow-x: clip` eliminating AR mobile horizontal overflow.
+    - Clean `.sq-shop-empty` empty-results card reusing only existing `web.showing_results` and `web.clear` translations.
+    - Refined centered pagination buttons (`40×40px`, `gap: 6px`, `#00acee` active state, accessible focus ring).
+  - Updated `resources/views/web/shop/products.blade.php`: linked `phase04-shop.css?v=02`, matched `id="srtSelect"` to `<label for="srtSelect">`, removed `<br>` spacer hacks and inline button color style, unified card HTML structure, and added `@empty` block reusing existing translations only.
+  - Updated `resources/views/components/pagination.blade.php`: added `aria-label="Pagination"`, `aria-current="page"`, and `aria-disabled="true" tabindex="-1"`, and removed stray `.filter-box`/`.product-img img` rules from the pagination `<style>` block.
+  - Added regression test suite: `tests/Feature/Phase04ShopUiRefinementTest.php` (mirrored CSS, EN/AR shop markup, filter label association, long titles, regular & discounted KWD pricing, search, category filter, pagination page 2, empty-results state, live `web.cart.store` increment, Phase 01/02 header/circular badge intact).
+- **Verification results:**
+  - Full PHPUnit suite (PHP 8.4.28, isolated `vendor/`, synthetic `APP_KEY`, `-d memory_limit=512M`): **`OK (272 tests, 2560 assertions)`** (plus targeted `Phase04ShopUiRefinementTest` re-run after `?v=02` CSS polish: **`OK (6 tests, 93 assertions)`**).
+  - Browser verification on `http://127.0.0.1:8094`:
+    - **BEFORE screenshots (10):** `93edaf9d-3c34-4c58-acc6-439142677399/screenshots/before/` (`en_desktop_top`, `en_desktop_pagination`, `en_tablet_top`, `en_mobile_top`, `ar_desktop_top`, `ar_desktop_pagination`, `ar_tablet_top`, `ar_mobile_top`, `en_desktop_empty`, `ar_desktop_empty`).
+    - **AFTER screenshots (11, `v02`):** `93edaf9d-3c34-4c58-acc6-439142677399/screenshots/after/` (matching 10 views + `en_desktop_added_cart`).
+    - Confirmed zero horizontal overflow across all 6 EN/AR desktop/tablet/mobile viewports, equal-height cards per row, dark `#0f172a` 2-line clamped titles, clean single-line custom chevron select (wrapped `▼` eliminated), RTL-mirrored `عرض` badge, clean pagination (`« 1 2 »`), clean empty-results state, working search (`Cooler` -> `1–1 of 1`), category filter (`Thermal Boxes` -> `1–11 of 11`), Clear reset (`1–24 of 28`), pagination page 2 (`25–28 of 28`), product navigation (`/en/shop/24`), and live Add to Cart updating circular `#header-cart-count` (`3 -> 4`, `22×22px`).
+    - `preview-phase04.sqlite` reset to clean initial seed state (`28` products, cart qty `3`) after testing.
+
+#### C. Phase 10 Future Backlog Items Recorded (Not Implemented in Phase 04)
+- **Blog Cards:** Make the entire article card clickable instead of requiring users to click the small Read More link; preserve existing localized article URLs and keyboard accessibility.
+- **Industrial Product Cards:** Investigate and fix the incorrectly positioned translucent white hover overlay and poor title contrast on product category pages (including Polystyrene, Polyurethane and Packing & Packaging); preserve dynamic images, titles and links.
+- **Contact Us:** Already recorded in §6 Phase 10 (no duplicate added) — make all four existing contact cards equal in height across desktop and tablet.
+
+- **Local preview URL:** `http://127.0.0.1:8094` (Phase 02 `8092` and Phase 03 `8093` preserved running and isolated).
+- **Branches / Commits / PRs:**
+  - Phase 02: `ui/phase-02-header-footer` — cart badge fix `a86b981` — [Draft PR #3](https://github.com/MustafaGaberr/styroQ/pull/3) (base `main`).
+  - Phase 03: `ui/phase-03-authentication` — sync merge `e351f56`, test update `4b998fb` — [Draft PR #4](https://github.com/MustafaGaberr/styroQ/pull/4) (base `ui/phase-02-header-footer`).
+  - Phase 04: `ui/phase-04-shop` — UI commit `3dd86dc` — [Draft PR #5](https://github.com/MustafaGaberr/styroQ/pull/5) (base `ui/phase-03-authentication`).
+- **Production release:** **Not deployed** — no PR merged into `main`, no FastComet/production DB changes, Phase 05 not started.
+- **Outstanding / Next steps:** Review Phase 04 visually on `http://127.0.0.1:8094` and approve before proceeding.
+- **Owner approval / Status:** **Awaiting owner approval**.
