@@ -1,7 +1,23 @@
 @extends('web.layouts.app')
 
-@section('title', __('web.latest_posts') . ' | ' . config('app.name'))
-@section('meta_description', 'Read the latest articles.')
+@section('title', __('web.latest_posts') . ' | ' . config('app.name') . ($posts->currentPage() > 1 ? ' - '.$posts->currentPage() : ''))
+@section('meta_description', __('web.meta_description_blogs'))
+@section('seo_pagination_links')
+@if($posts->previousPageUrl())
+<link rel="prev" href="{{ \App\Support\StorefrontSeo::toProductionUrl($posts->previousPageUrl()) }}">
+@endif
+@if($posts->nextPageUrl())
+<link rel="next" href="{{ \App\Support\StorefrontSeo::toProductionUrl($posts->nextPageUrl()) }}">
+@endif
+@endsection
+@section('structured_data')
+<script type="application/ld+json">
+{!! json_encode(\App\Support\StorefrontSeo::breadcrumbSchema([
+    ['name' => __('web.home'), 'url' => route('web.home')],
+    ['name' => __('web.blogs'), 'url' => route('web.blogs')],
+]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}
+</script>
+@endsection
 
 @section('meta_keywords', 'EIFS system cost in the GCC,
 و دى حاجة related بجمل للبلوج,
@@ -41,7 +57,7 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
 @section('content')
 <!-- page-header -->
 <div class="page-title-wrap typo-white sq-inner-header">
-    <div class="page-title-wrap-inner section-bg-img" data-bg="{{asset('web_assets/images/bg/page-title-bg.jpg')}}">
+    <div class="page-title-wrap-inner section-bg-img" style="background-image: url('{{asset('web_assets/images/bg/page-title-bg.jpg')}}');" data-bg="{{asset('web_assets/images/bg/page-title-bg.jpg')}}">
         <span class="black-overlay"></span>
         <div class="container">
             <div class="row text-center">
@@ -77,7 +93,7 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
                     <article class="sq-blog-card">
                         @if($imageUrl = $post->image_url)
                         <div class="sq-blog-card-media">
-                            <img src="{{ $imageUrl }}" alt="{{ strip_tags($postTitle) }}" loading="lazy">
+                            <img src="{{ $imageUrl }}" alt="{{ strip_tags($postTitle) }}" width="400" height="250" @if($loop->index < 3) decoding="async" @else loading="lazy" decoding="async" @endif>
                         </div>
                         @endif
                         <div class="sq-blog-card-body">

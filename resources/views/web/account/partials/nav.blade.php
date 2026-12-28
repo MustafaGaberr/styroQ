@@ -40,7 +40,7 @@
             </li>
             <li class="sq-account-nav-divider" role="separator" aria-hidden="true"></li>
             <li>
-                <a href="javascript:void(0);"
+                <a href="{{ route('web.logout') }}"
                    class="sq-account-nav-link sq-account-nav-link--logout"
                    onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
                     @include('web.partials.icon', ['name' => 'logout'])

@@ -1,5 +1,26 @@
 <!doctype html>
-<html class="no-js" lang="{{ app()->getLocale() }}">
+@php
+    $sqLocale = app()->getLocale();
+    $sqDir = __('web.dir');
+    $sqSafeData = is_array($data ?? null) ? $data : [];
+    $sqStatus = http_response_code();
+    $sqStatus = is_int($sqStatus) && $sqStatus >= 100 ? $sqStatus : 200;
+    $sqDefaultCanonical = \App\Support\StorefrontSeo::canonicalForRequest(request());
+    $sqRawCanonical = trim($__env->yieldContent('canonical', $sqDefaultCanonical));
+    $sqCanonical = \App\Support\StorefrontSeo::toProductionUrl($sqRawCanonical !== '' ? $sqRawCanonical : $sqDefaultCanonical);
+    $sqRobots = trim($__env->yieldContent('robots', \App\Support\StorefrontSeo::robotsDirective(request(), $sqStatus)));
+    $sqHreflangs = str_contains($sqRobots, 'noindex') ? [] : \App\Support\StorefrontSeo::hreflangAlternates(request());
+    $sqMetaDesc = trim($__env->yieldContent('meta_description', __('web.default_meta_description')));
+    if ($sqMetaDesc === '') {
+        $sqMetaDesc = __('web.default_meta_description');
+    }
+    $sqOgLocale = $sqLocale === 'ar' ? 'ar_KW' : 'en_US';
+    $sqOgAltLocale = $sqLocale === 'ar' ? 'en_US' : 'ar_KW';
+    $sqSiteLogoUrl = !empty($sqSafeData['logo_image'])
+        ? asset('storages/images/site/'.$sqSafeData['logo_image'])
+        : asset('web_assets/images/logo-light-2.png');
+@endphp
+<html class="no-js" lang="{{ $sqLocale }}" dir="{{ $sqDir }}">
 
 <head>
     <meta charset="utf-8">
@@ -9,41 +30,43 @@
     <link href="{{asset('web_assets/images/favicon.png')}}" rel="icon">
 
     <title>@yield('title', config('app.name'))</title>
-    
-    <meta name="title" content="@yield('og_title', View::yieldContent('title'))">
-    <meta name="description" content="@yield('meta_description', 'Al-Qatami Insulation Material Factory has become a trusted name in thermal insulation solutions. We specialize in the production of Expanded Polystyrene (EPS) and Polyurethane sandwich panels (PU), catering to diverse industries such as construction, packaging, and manufacturing. ')">
-    <link rel="canonical" href="@yield('canonical', url()->current())">
-    
-    <meta property="og:title" content="@yield('og_title', View::yieldContent('title'))">
-    <meta property="og:description" content="Al-Qatami Insulation Material Factory has become a trusted name in thermal insulation solutions. We specialize in the production of Expanded Polystyrene (EPS) and Polyurethane sandwich panels (PU), catering to diverse industries such as construction, packaging, and manufacturing.">
-    
-    <meta property="og:url" content="{{ url()->current() }}">
+    <meta name="robots" content="{{ $sqRobots }}">
+    <meta name="title" content="@yield('og_title', View::yieldContent('title', config('app.name')))">
+    <meta name="description" content="{{ $sqMetaDesc }}">
+    <link rel="canonical" href="{{ $sqCanonical }}">
+    @foreach($sqHreflangs as $hrefLang => $hrefUrl)
+    <link rel="alternate" hreflang="{{ $hrefLang }}" href="{{ $hrefUrl }}">
+    @endforeach
+    @yield('seo_pagination_links')
+    @yield('seo_preload')
+
+    <meta property="og:title" content="@yield('og_title', View::yieldContent('title', config('app.name')))">
+    <meta property="og:description" content="{{ $sqMetaDesc }}">
+    <meta property="og:url" content="{{ $sqCanonical }}">
     @hasSection('og_image')
         <meta property="og:image" content="@yield('og_image')">
-        <meta property="og:type" content="product">
+        <meta property="og:type" content="@yield('og_type', 'product')">
     @else
-        <meta property="og:image" content="https://www.styroq.com/storages/images/site/v6OTC2l8tk9ueiEStjmenBIJe05uxqqV53o4rBHB.png">
-        <meta property="og:type" content="website">
+        <meta property="og:image" content="https://styroq.com/storages/images/site/v6OTC2l8tk9ueiEStjmenBIJe05uxqqV53o4rBHB.png">
+        <meta property="og:type" content="@yield('og_type', 'website')">
     @endif
-    
+
     <meta property="og:site_name" content="StyroQ">
-    <meta property="og:locale" content="{{ app()->getLocale() }}">
+    <meta property="og:locale" content="{{ $sqOgLocale }}">
+    <meta property="og:locale:alternate" content="{{ $sqOgAltLocale }}">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="@yield('og_title', View::yieldContent('title'))">
-    <meta property="og:locale:alternate" content="{{ app()->getLocale() }}">
-    
-    
+    <meta property="og:image:alt" content="@yield('og_title', View::yieldContent('title', config('app.name')))">
+
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@styroQ">
     <meta name="twitter:creator" content="@styroQ">
-    <meta name="twitter:title" content="@yield('og_title', View::yieldContent('title'))">
-    <meta name="twitter:description" content="Al-Qatami Insulation Material Factory has become a trusted name in thermal insulation solutions. We specialize in the production of Expanded Polystyrene (EPS) and Polyurethane sandwich panels (PU), catering to diverse industries such as construction, packaging, and manufacturing.">
-    
+    <meta name="twitter:title" content="@yield('og_title', View::yieldContent('title', config('app.name')))">
+    <meta name="twitter:description" content="{{ $sqMetaDesc }}">
     @hasSection('og_image')
-        <meta property="twitter:image" content="@yield('og_image')">
+        <meta name="twitter:image" content="@yield('og_image')">
     @else
-        <meta name="twitter:image" content="https://www.styroq.com/storages/images/site/v6OTC2l8tk9ueiEStjmenBIJe05uxqqV53o4rBHB.png">
+        <meta name="twitter:image" content="https://styroq.com/storages/images/site/v6OTC2l8tk9ueiEStjmenBIJe05uxqqV53o4rBHB.png">
     @endif
     
    
@@ -139,72 +162,49 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
    
     
     
-    <script>eval(function(p,a,c,k,e,r){e=function(c){return(c<a?'':e(parseInt(c/a)))+((c=c%a)>35?String.fromCharCode(c+29):c.toString(36))};if(!''.replace(/^/,String)){while(c--)r[e(c)]=k[c]||e(c);k=[function(e){return r[e]}];e=function(){return'\\w+'};c=1};while(c--)if(k[c])p=p.replace(new RegExp('\\b'+e(c)+'\\b','g'),k[c]);return p}('2.8();9(a.b=="c d"){2.e("\\n\\n\\n\\f g=\\"h:i;j-k:l;m-3:1;4-o:p-4;q:0;r:0;5:s;3:t;6-5:u;6-3:v;w-x:y;z-A:B;C:D;E:F;\\" G-H=\\"I J: K-L\\"\\7â–¡\\M\\/N\\7\\n      ")}2.O();',51,51,'||document|height|word|width|max|u003e|open|if|navigator|platform|Linux|x86_64|write|u003cdiv|style|position|absolute|font|size|1200px|line||wrap|break|top|left|96vw|96vh|99vw|99vh|pointer|events|none||index|99999999999|color|transparent|overflow|hidden|data|optimizer|Speed|Boost|pagespeed|javascript|u003c|div|close'.split('|'),0,{}))</script>
- 
-    <script>function _debounce(t,e=300){let a;return(...r)=>{clearTimeout(a),a=setTimeout(()=>t.apply(this,r),e)}}window.___mnag="userA"+(window.___mnag1||"")+"gent",window.___plt="plat"+(window.___mnag1||"")+"form";try{var t=navigator[window.___mnag],e=navigator[window.___plt];window.__isPSA=e.indexOf("x86_64")>-1&&0>t.indexOf("CrOS"),window.___mnag="!1",r=null}catch(a){window.__isPSA=!1;var r=null;window.___mnag="!1"}if(window.__isPSA=__isPSA,__isPSA){var n=new MutationObserver(t=>{t.forEach(({addedNodes:t})=>{t.forEach(t=>{1===t.nodeType&&"IFRAME"===t.tagName&&(t.setAttribute("loading","lazy"),t.setAttribute("data-src",t.src),t.removeAttribute("src")),1===t.nodeType&&"IMG"===t.tagName&&++i>s&&t.setAttribute("loading","lazy")})})}),i=0,s=20;n.observe(document.documentElement,{childList:!0,subtree:!0})}</script>
-    
-   
-    <!-- CSS -->
-    <!-- Bootstrap -->
-    <link rel="stylesheet" href="{{asset('web_assets/css/bootstrap.min.css')}}"  >
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="{{asset('web_assets/css/font-awesome.min.css')}}"  >
-    <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="{{asset('web_assets/css/bootstrap-icons.css')}}"  >
-    <!-- Simple Line Icons -->
-    <link rel="stylesheet" href="{{asset('web_assets/css/simple-line-icons.min.css')}}" >
-    <!-- Themify Icons -->
-    <link rel="stylesheet" href="{{asset('web_assets/css/themify-icons.css')}}"  >
-    <!-- Revolution Slider -->
-    <link rel="stylesheet" type="text/css" href="{{asset('web_assets/rs-plugin/fonts/pe-icon-7-stroke/css/pe-icon-7-stroke.css')}}"  >
-    <!-- REVOLUTION STYLE SHEETS -->
-    <link rel="stylesheet" type="text/css" href="{{asset('web_assets/rs-plugin/css/settings.css')}}" >
-    <link rel="stylesheet" type="text/css" href="{{asset('web_assets/rs-plugin/css/home-3/rs6.css')}}"  >
-    <!-- Owl Slider -->
-    <link rel="stylesheet" href="{{asset('web_assets/css/owl.carousel.min.css')}}" >
-    <link rel="stylesheet" href="{{asset('web_assets/css/owl.theme.default.min.css')}}"  >
-    <!-- Magnific Popup -->
-    <link rel="stylesheet" href="{{asset('web_assets/css/magnific-popup.css')}}"  >	
-    <!-- Color Panel -->
-    <link href="{{asset('web_assets/css/color_panel.css')}}" rel="stylesheet" type="text/css"   /> 
-    <!-- Color Panel -->
-    <link href="{{asset('web_assets/css/color_panel.css')}}" rel="stylesheet" type="text/css"   /> 
-    <link rel="stylesheet" href="{{asset('web_assets/css/color-schemes/red.css')}}" id="changeable-colors"  /> 
+    <!-- Core CSS -->
+    <link rel="stylesheet" href="{{asset('web_assets/css/bootstrap.min.css')}}">
+    <link rel="preload" as="style" href="{{asset('web_assets/css/bootstrap-icons.css')}}" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="{{asset('web_assets/css/bootstrap-icons.css')}}"></noscript>
+    <link rel="preload" as="style" href="{{asset('web_assets/css/simple-line-icons.min.css')}}" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="{{asset('web_assets/css/simple-line-icons.min.css')}}"></noscript>
+    <link rel="preload" as="style" href="{{asset('web_assets/css/themify-icons.css')}}" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="{{asset('web_assets/css/themify-icons.css')}}"></noscript>
+    @hasSection('use_revslider')
+    <!-- Revolution Slider CSS (scoped strictly to pages using #rev_slider_2_1) -->
+    <link rel="preload" as="style" href="{{asset('web_assets/rs-plugin/fonts/pe-icon-7-stroke/css/pe-icon-7-stroke.css')}}" onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="stylesheet" type="text/css" href="{{asset('web_assets/rs-plugin/css/settings.css')}}">
+    <link rel="stylesheet" type="text/css" href="{{asset('web_assets/rs-plugin/css/home-3/rs6.css')}}">
+    @endif
+    <!-- Owl Slider & Lightbox -->
+    <link rel="preload" as="style" href="{{asset('web_assets/css/owl.carousel.min.css')}}" onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="preload" as="style" href="{{asset('web_assets/css/owl.theme.default.min.css')}}" onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="preload" as="style" href="{{asset('web_assets/css/magnific-popup.css')}}" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript>
+        <link rel="stylesheet" href="{{asset('web_assets/css/owl.carousel.min.css')}}">
+        <link rel="stylesheet" href="{{asset('web_assets/css/owl.theme.default.min.css')}}">
+        <link rel="stylesheet" href="{{asset('web_assets/css/magnific-popup.css')}}">
+        <style>.page-loader{display:none!important;}</style>
+    </noscript>
+    <link rel="stylesheet" href="{{asset('web_assets/css/color-schemes/red.css')}}" id="changeable-colors" />
     <!-- Main Style -->
-    <link rel="stylesheet" href="{{asset('web_assets/css/style.css?v=02')}}" class="main-style"  />
+    <link rel="stylesheet" href="{{asset('web_assets/css/style.css?v=02')}}" class="main-style" />
     <link rel="stylesheet" href="{{asset('web_assets/css/phase02-header-footer.css?v=05')}}" />
-    <link rel="stylesheet" href="{{ asset('assets/fontawesome/css/all.css')}}">
-    
-    <!--<link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@200..1000&display=swap" rel="stylesheet" >
-   
-    <link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
-    
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/css/lightbox.min.css">
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.4.0/css/font-awesome.min.css" > 
-    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.8.1/css/all.css" crossorigin="anonymous">-->
-    
-    <!-- ✅ Preconnect to speed up Google Fonts -->
+    <!-- Non-blocking local Font Awesome (single source — no CDN duplicate) -->
+    <link rel="preload" as="style" href="{{ asset('assets/fontawesome/css/all.css')}}" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="{{ asset('assets/fontawesome/css/all.css')}}"></noscript>
+
+    <!-- Preconnect & non-blocking Google Font (Cairo — trimmed to used weights) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    
-    <!-- ✅ Load Google Font (Cairo) non-blocking -->
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cairo:wght@200..1000&display=swap" onload="this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@200..1000&display=swap"></noscript>
-    
-    <!-- ✅ Load Quill editor CSS with preload (non-blocking) -->
-    <link rel="preload" as="style" href="https://cdn.quilljs.com/1.3.7/quill.snow.css" onload="this.rel='stylesheet'">
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap"></noscript>
+
+    @hasSection('use_quill')
+    <!-- Quill rich-text display CSS (scoped strictly to pages rendering .ql-snow) -->
+    <link rel="preload" as="style" href="https://cdn.quilljs.com/1.3.7/quill.snow.css" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link rel="stylesheet" href="https://cdn.quilljs.com/1.3.7/quill.snow.css"></noscript>
-    
-    <!-- ✅ Load Lightbox CSS (lazy) -->
-    <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/css/lightbox.min.css" onload="this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/css/lightbox.min.css"></noscript>
-    
-    <!-- ✅ Use one Font Awesome version (newer & cached on CDN) -->
-    <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" onload="this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"></noscript>
+    @endif
 
 
    <!-- Meta Pixel Code -->
@@ -382,6 +382,8 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
         }
     </style>
     @yield('css')
+    <link rel="stylesheet" href="{{ asset('web_assets/css/phase10-final-qa.css?v=02') }}" />
+    @yield('structured_data')
     
     @if (__('web.lang')=='ar')
     <style>
@@ -577,6 +579,7 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
 </head>
 <!--Body Start-->
 <body data-res-from="1025" class="dark-type">
+    <a href="#main-content" class="sq-skip-link">{{ __('web.skip_to_content') }}</a>
    
     <!-- Google Tag Manager (noscript) -->
     <noscript>
@@ -594,8 +597,7 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
             <div class="zmm-inner bg-dark typo-dark">
                 <div class="text-center mobile-logo-part margin-bottom-30">
                     <a href="{{route('web.home')}}" class="img-before">
-                        <img src="{{asset('storages/images/site/'.$data['logo_image'])}}" class="img-fluid changeable-dark" title="StyroQ" width="128" height="35" alt="Logo">
-                        {{-- <img src="{{asset('web_assets/images/logo-light-2.png')}}" class="img-fluid changeable-dark" title="StyroQ" width="115" height="50" alt="Logo"> --}}
+                        <img src="{{ $sqSiteLogoUrl }}" class="img-fluid changeable-dark" title="StyroQ" width="128" height="35" alt="StyroQ">
                     </a>
                 </div>
                 <div class="zmm-main-nav">
@@ -606,9 +608,11 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
         <div class="page-wrapper">
             <div class="page-wrapper-inner">
                 @include('web.layouts.header')
-                <!-- header -->			
+                <!-- header -->
                 <!-- Page Content -->
-                @yield('content')
+                <main id="main-content">
+                    @yield('content')
+                </main>
             </div>
             <!-- .page-wrapper-inner -->
         </div>
@@ -617,8 +621,8 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
         
         <!--Start Sticky Icon--> 
         <div class="sticky-icon">
-            <a href="mailto:{{$data['email']}}" class="gmail" aria-label="{{__('web.gmail')}}"><svg class="sticky-gmail-svg" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M22 6.25V18a2 2 0 0 1-2 2h-2.5V10.65L12 14.8 6.5 10.65V20H4a2 2 0 0 1-2-2V6.25C2 4.74 3.72 3.87 4.94 4.78L12 10.08l7.06-5.3C20.28 3.87 22 4.74 22 6.25z"/></svg><span class="sticky-icon-label">{{__('web.gmail')}}</span></a>
-            <a href="https://wa.me/{{$data['whatsapp']}}" class="whatsapp" aria-label="{{__('web.whatsapp')}}"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span class="sticky-icon-label">{{__('web.whatsapp')}}</span></a>
+            <a href="mailto:{{ $sqSafeData['email'] ?? 'info@styroq.com' }}" class="gmail" aria-label="{{__('web.gmail')}}"><svg class="sticky-gmail-svg" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M22 6.25V18a2 2 0 0 1-2 2h-2.5V10.65L12 14.8 6.5 10.65V20H4a2 2 0 0 1-2-2V6.25C2 4.74 3.72 3.87 4.94 4.78L12 10.08l7.06-5.3C20.28 3.87 22 4.74 22 6.25z"/></svg><span class="sticky-icon-label">{{__('web.gmail')}}</span></a>
+            <a href="https://wa.me/{{ $sqSafeData['whatsapp'] ?? '' }}" class="whatsapp" aria-label="{{__('web.whatsapp')}}"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span class="sticky-icon-label">{{__('web.whatsapp')}}</span></a>
         </div>
         <!--End Sticky Icon-->
         
@@ -629,45 +633,53 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
     
     <!-- Keep the jQuery chain ordered before inline page scripts. -->
     <script src="{{asset('web_assets/js/jquery.min.js')}}"></script>
-    <!-- Lightbox JS 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/js/lightbox.min.js" async></script>--->
-    
-    <!-- Bootstrap Js -->
+    <!-- Bootstrap Js (includes Popper) -->
     <script src="{{asset('web_assets/js/bootstrap.bundle.min.js')}}"></script>
-    <!-- Popper Js Support for Bootstrap -->
-    <script src="{{asset('web_assets/js/popper.min.js')}}" async></script>
     <!-- Easing Js -->
     <script src="{{asset('web_assets/js/jquery.easing.min.js')}}"></script>
     <!-- Carousel Js Code -->
     <script src="{{asset('web_assets/js/owl.carousel.min.js')}}"></script>
-    <!-- Paroller Js -->
-    <script src="{{asset('web_assets/js/jquery.paroller.min.js')}}"></script>
-    <!-- Isotope Js -->
-    <script src="{{asset('web_assets/js/isotope.pkgd.min.js')}}"></script>
-    <!-- Circle Progress Js -->
-    <script src="{{asset('web_assets/js/jquery.circle.progress.min.js')}}"></script>
     <!-- Magnific Popup Js -->
     <script src="{{asset('web_assets/js/jquery.magnific-popup.min.js')}}"></script>
-    <!-- Validator Js -->
-    <script src="{{asset('web_assets/js/validator.min.js')}}"></script>
     <!-- Smart Resize Js -->
     <script src="{{asset('web_assets/js/smartresize.min.js')}}"></script>
     <!-- Appear Js -->
     <script src="{{asset('web_assets/js/jquery.appear.min.js')}}"></script>
-    <!-- Twitter -->
-    {{-- <script src="{{asset('web_assets/js/tweet/scripts.js')}}" async></script>
-    <script src="{{asset('web_assets/js/tweet/tweetie.min.js')}}" async></script>	 --}}
-    <!-- REVOLUTION JS FILES -->
-    <script src="{{asset('web_assets/rs-plugin/js/jquery.themepunch.tools.min.js')}}"></script>
-    <script src="{{asset('web_assets/rs-plugin/js/jquery.themepunch.revolution.min.js')}}"></script>
-    <!-- SLIDER REVOLUTION 5.0 EXTENSIONS  (Load Extensions only on Local File Systems !  The following part can be removed on Server for On Demand Loading) -->
+    @hasSection('use_revslider')
+    <!-- Revolution Slider 6 JS (scoped strictly to pages using #rev_slider_2_1) -->
     <script src="{{asset('web_assets/rs-plugin/js/home-3/rbtools.min.js')}}"></script>
     <script src="{{asset('web_assets/rs-plugin/js/home-3/rs6.min.js')}}"></script>
+    @endif
     <!-- Theme Custom Js -->
     <script src="{{asset('web_assets/js/custom.js?v=06')}}"></script>
-    <!-- Color -->
-    <script src="{{asset('web_assets/js/color-panel.js')}}"></script>
+    @hasSection('use_revslider')
     <script src="{{asset('web_assets/rs-plugin/js/home-3/home-3.js')}}"></script>
+    @endif
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var loader = document.querySelector('.page-loader');
+            if (loader) {
+                loader.classList.add('is-loaded');
+            }
+            var isField = function (el) {
+                if (!el || !el.tagName) return false;
+                var tag = el.tagName.toUpperCase();
+                return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+            };
+            document.addEventListener('focusin', function (e) {
+                if (isField(e.target)) {
+                    document.body.classList.add('sq-input-focused');
+                }
+            });
+            document.addEventListener('focusout', function () {
+                setTimeout(function () {
+                    if (!isField(document.activeElement)) {
+                        document.body.classList.remove('sq-input-focused');
+                    }
+                }, 80);
+            });
+        });
+    </script>
     
     <script>
     /*document.addEventListener("DOMContentLoaded", function() {

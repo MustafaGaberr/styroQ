@@ -1,27 +1,28 @@
 @extends('web.layouts.app')
 
 @section('title', config('app.name').' | '.__('web.contact'))
+@section('meta_description', __('web.meta_description_contact'))
+@section('structured_data')
+<script type="application/ld+json">
+{!! json_encode(\App\Support\StorefrontSeo::breadcrumbSchema([
+    ['name' => __('web.home'), 'url' => route('web.home')],
+    ['name' => __('web.contact'), 'url' => route('web.contact')],
+]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}
+</script>
+@endsection
 
 @section('css')
 <link rel="stylesheet" href="{{ asset('web_assets/css/phase08-homepage-inner-pages.css?v=08') }}" />
-<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.min.css" rel="stylesheet">
 @endsection
 
 @section('js')
 @if(session()->has('success_message'))
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js"></script>
 <script type="text/javascript">
     document.addEventListener('DOMContentLoaded', function () {
         if (window.styroqToast) {
             window.styroqToast.success(@json(__('web.success_message')), {
                 title: @json(__('web.thank_you')),
                 duration: 4500
-            });
-        } else if (typeof Swal !== 'undefined') {
-            Swal.fire({
-                icon: 'success',
-                title: @json(__('web.thank_you')),
-                text: @json(__('web.success_message')),
             });
         }
     });
@@ -45,7 +46,7 @@
 @section('content')
 <!-- page-header -->
 <div class="page-title-wrap typo-white sq-inner-header">
-    <div class="page-title-wrap-inner section-bg-img" data-bg="{{asset('web_assets/images/bg/page-title-bg.jpg')}}">
+    <div class="page-title-wrap-inner section-bg-img" style="background-image: url('{{asset('web_assets/images/bg/page-title-bg.jpg')}}');" data-bg="{{asset('web_assets/images/bg/page-title-bg.jpg')}}">
         <span class="black-overlay"></span>
         <div class="container">
             <div class="row text-center">

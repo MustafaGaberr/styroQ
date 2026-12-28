@@ -83,7 +83,8 @@ class Phase01GlobalUiFixesTest extends TestCase
             $title = $this->title($response->getContent());
             $this->assertSame('StyroQ | '.__($key), $title);
             $this->assertStringNotContainsString(__('web.cart'), $title);
-            $response->assertSee('<html class="no-js" lang="'.$locale.'">', false);
+            $expectedDir = $locale === 'ar' ? 'rtl' : 'ltr';
+            $response->assertSee('<html class="no-js" lang="'.$locale.'" dir="'.$expectedDir.'">', false);
         }
     }
 

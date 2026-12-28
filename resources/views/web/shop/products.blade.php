@@ -1,5 +1,22 @@
 @extends('web.layouts.app')
-@section('meta_description', '')
+@section('meta_description', __('web.meta_description_shop'))
+@section('use_revslider', '1')
+@section('seo_pagination_links')
+@if($products->previousPageUrl())
+<link rel="prev" href="{{ \App\Support\StorefrontSeo::toProductionUrl($products->previousPageUrl()) }}">
+@endif
+@if($products->nextPageUrl())
+<link rel="next" href="{{ \App\Support\StorefrontSeo::toProductionUrl($products->nextPageUrl()) }}">
+@endif
+@endsection
+@section('structured_data')
+<script type="application/ld+json">
+{!! json_encode(\App\Support\StorefrontSeo::breadcrumbSchema([
+    ['name' => __('web.home'), 'url' => route('web.home')],
+    ['name' => __('web.shop'), 'url' => route('web.shop')],
+]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}
+</script>
+@endsection
 @section('meta_keywords', 'polystyrene manufacturer,expanded polystyrene / Expanded Polystyrene (EPS),extruded polystyrene / Extruded Polystyrene (XPS),polystyrene factory,polystyrene products,polystyrene insulation,Styrofoam supplier,styrofoam blocks / EPS styrofoam blocks,GCC / GCC region,Qatar,Saudi Arabia / KSA,
 largest expanded polystyrene manufacturer in Qatar,leading polystyrene manufacturers in Saudi Arabia and the GCC region,Insulation EPS,Lightweight fill EPS,Packaging EPS,EPS formwork,XPS polystyrene boards,EPS foam panels for thermal insulation,expanded polystyrene blocks,external insulation system / EIFS,insulating brick filling,lightweight packaging solutions,
 geofoam blocks,
@@ -28,8 +45,7 @@ high-quality EPS and XPS products,
 class A fire‑retardant products,quality and sustainability,EPS product innovation,excellent customer service')
 @section('css')
     <!--Title-->
-    @section('title', config('app.name').' | '.__('web.shop'))
-    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.min.css" rel="stylesheet">
+    @section('title', config('app.name').' | '.__('web.shop').($products->currentPage() > 1 ? ' - '.$products->currentPage() : ''))
     <link rel="stylesheet" href="{{asset('web_assets/css/phase04-shop.css?v=04')}}" />
 
     <style>
@@ -50,7 +66,6 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
     </style>
 @endsection
 @section('js')
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.7.8/axios.min.js"
         integrity="sha512-v8+bPcpk4Sj7CKB11+gK/FnsbgQ15jTwZamnBf/xDmiQDcgOIYufBo6Acu1y30vrk8gg5su4x0CG3zfPaq5Fcg=="
         crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -376,9 +391,8 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
                 <rs-slides style="overflow: hidden; position: absolute;">
                     
                     @foreach($slides as $key => $slide)
-                    <rs-slide style="position: absolute;" data-key="rs-{{$key + 1}}" data-title="Slide" 
-                    data-thumb="rs-plugin/assets/slidermask-100x50.jpg" data-duration="8970" data-anim="ms:600;r:0;" data-in="o:0;" data-out="a:false;">
-                        <img src="{{'https://styroq.com/storages/'.$slide}}" alt="" class="rev-slidebg tp-rs-img rs-lazyload" data-lazyload="{{'https://styroq.com/storages/'.$slide}}" data-no-retina>
+                    <rs-slide style="position: absolute;" data-key="rs-{{$key + 1}}" data-title="Slide" data-duration="8970" data-anim="ms:600;r:0;" data-in="o:0;" data-out="a:false;">
+                        <img src="{{'https://styroq.com/storages/'.$slide}}" alt="{{ __('web.shop') }}" class="rev-slidebg tp-rs-img{{ $key === 0 ? '' : ' rs-lazyload' }}" @if($key === 0) fetchpriority="high" decoding="async" @else data-lazyload="{{'https://styroq.com/storages/'.$slide}}" @endif width="1920" height="740" data-no-retina>
                     </rs-slide>
                     @endforeach
                    
@@ -446,7 +460,7 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
                     </form>
                     <div class="row g-4 sq-shop-grid" dir="{{__('web.dir')}}">
                         <div class="col-12">
-                            <h1 style="display:none;">Products</h1>
+                            <h1 class="visually-hidden">{{ __('web.shop') }}</h1>
                         </div>
                         @forelse ($products as $product)
                             <div class="col-12 col-sm-6 col-md-4 col-lg-3 d-flex">
@@ -456,7 +470,7 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
                                             <span class="offer bg-danger sq-offer-badge">{{__('web.offer')}}</span>
                                         @endif
                                         <a href="{{route('web.shop.show', $product->id)}}" class="sq-product-media-link">
-                                            <img src="{{asset(env('STORAGE_PATH') . '/images/shop/' . $product->image)}}" alt="{{$product->name}}" />
+                                            <img src="{{asset((env('STORAGE_PATH') ?: 'storages') . '/images/shop/' . $product->image)}}" alt="{{$product->name}}" width="300" height="300" @if($loop->index < 4) decoding="async" @else loading="lazy" decoding="async" @endif />
                                         </a>
                                     </div>
                                     <div class="product-details sq-product-body">
@@ -526,8 +540,8 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
                         </div>
                         <!-- Row -->
                         <div class="move-top page-scroll">
-                            <a href="#page">
-                                <i class="bi bi-arrow-up"></i>
+                            <a href="#page" aria-label="{{ __('web.back_to_top') }}">
+                                <i class="bi bi-arrow-up" aria-hidden="true"></i>
                             </a>
                         </div>
                     </div>

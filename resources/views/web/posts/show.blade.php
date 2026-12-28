@@ -4,13 +4,59 @@
     $isEn = app()->getLocale() === 'en';
     $postTitle = $isEn ? ($post->title_en ?: $post->title) : ($post->title ?: $post->title_en);
     $postCategoryName = $post->category ? ($isEn ? ($post->category->name_en ?? $post->category->name) : $post->category->name) : null;
+    $postMetaDesc = Str::limit(trim(strip_tags((string) ($isEn ? ($post->meta_description_en ?: $post->excerpt_en ?: $post->body_en ?: $post->meta_description) : ($post->meta_description ?: $post->excerpt ?: $post->body)))), 155);
+    $postCanonical = \App\Support\StorefrontSeo::toProductionUrl($post->canonical_url ?: route('web.post.show', $post->slug));
+    $postImageUrl = $post->image_url;
+    $blogPostingSchema = array_filter([
+        "\x40context" => "https://schema.org",
+        "@type" => "BlogPosting",
+        "headline" => trim(strip_tags((string) $postTitle)),
+        "description" => $postMetaDesc !== '' ? $postMetaDesc : __('web.default_meta_description'),
+        "image" => $postImageUrl ? [\App\Support\StorefrontSeo::toProductionUrl($postImageUrl)] : null,
+        "datePublished" => $post->published_at?->toAtomString(),
+        "dateModified" => $post->updated_at?->toAtomString() ?? $post->published_at?->toAtomString(),
+        "author" => [
+            "@type" => "Organization",
+            "name" => "StyroQ",
+        ],
+        "publisher" => [
+            "@type" => "Organization",
+            "name" => "StyroQ",
+            "logo" => [
+                "@type" => "ImageObject",
+                "url" => \App\Support\StorefrontSeo::absoluteAssetUrl('/web_assets/images/logo-light-2.png'),
+            ],
+        ],
+        "mainEntityOfPage" => [
+            "@type" => "WebPage",
+            "@id" => $postCanonical,
+        ],
+    ], fn ($v) => $v !== null);
+    $postBreadcrumbs = \App\Support\StorefrontSeo::breadcrumbSchema(array_values(array_filter([
+        ['name' => __('web.home'), 'url' => route('web.home')],
+        ['name' => __('web.blogs'), 'url' => route('web.blogs')],
+        $post->category ? ['name' => $postCategoryName, 'url' => route('web.category.show', $post->category->slug)] : null,
+        ['name' => trim(strip_tags((string) $postTitle)), 'url' => $postCanonical],
+    ])));
 @endphp
 
-@section('title', $post->meta_title ?? $postTitle)
-@section('meta_description', $post->meta_description ?? Str::limit(strip_tags($post->excerpt ?? $post->body), 155))
-@section('canonical', $post->canonical_url ?? url()->current())
+@section('title', ($isEn ? ($post->meta_title_en ?: $postTitle) : ($post->meta_title ?: $postTitle)) . ' | ' . config('app.name'))
+@section('meta_description', $postMetaDesc !== '' ? $postMetaDesc : __('web.default_meta_description'))
+@section('canonical', $postCanonical)
+@section('og_type', 'article')
+@section('use_quill', '1')
+@if($postImageUrl)
+@section('og_image', \App\Support\StorefrontSeo::toProductionUrl($postImageUrl))
+@endif
 @section('meta_keywords', $post->meta_keywords ?? '')
-@section('meta_image', $post->image ?? asset('images/default-post-image.jpg'))
+@section('structured_data')
+<script type="application/ld+json">
+{!! json_encode($blogPostingSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}
+</script>
+<script type="application/ld+json">
+{!! json_encode($postBreadcrumbs, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}
+</script>
+@endsection
 
 @section('css')
 <link rel="stylesheet" href="{{ asset('web_assets/css/phase08-homepage-inner-pages.css?v=08') }}" />
@@ -19,7 +65,7 @@
 @section('content')
 <!-- page-header -->
 <div class="page-title-wrap typo-white sq-inner-header">
-    <div class="page-title-wrap-inner section-bg-img" data-bg="{{asset('web_assets/images/bg/page-title-bg.jpg')}}">
+    <div class="page-title-wrap-inner section-bg-img" style="background-image: url('{{asset('web_assets/images/bg/page-title-bg.jpg')}}');" data-bg="{{asset('web_assets/images/bg/page-title-bg.jpg')}}">
         <span class="black-overlay"></span>
         <div class="container">
             <div class="row text-center">
@@ -62,7 +108,7 @@
 
                     @if($imageUrl = $post->image_url)
                     <div class="sq-article-hero">
-                        <img src="{{ $imageUrl }}" alt="{{ $postTitle }}" class="img-fluid"/>
+                        <img src="{{ $imageUrl }}" alt="{{ $postTitle }}" width="820" height="460" fetchpriority="high" decoding="async" class="img-fluid"/>
                     </div>
                     @endif
 
