@@ -122,7 +122,7 @@ class Phase04ShopUiRefinementTest extends TestCase
         $response->assertSee('page=2', false);
 
         // Phase 01/02 header, circular cart badge & footer intact
-        $response->assertSee('web_assets/css/phase02-header-footer.css?v=05', false);
+        $response->assertSee('web_assets/css/phase02-header-footer.css?v=06', false);
         $response->assertSee('id="header-cart-count" data-cart-count="3" data-cart-digits="1"', false);
         $response->assertSee('window.updateHeaderCartCount', false);
     }
