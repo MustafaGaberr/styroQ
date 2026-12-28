@@ -79,7 +79,7 @@ class Phase05ProductDetailsRefinementTest extends TestCase
         $this->assertStringContainsString('phase05-product-details.css?v=11', $productView);
 
         $shopView = (string) file_get_contents(resource_path('views/web/shop/products.blade.php'));
-        $this->assertStringContainsString('phase04-shop.css?v=03', $shopView);
+        $this->assertStringContainsString('phase04-shop.css?v=04', $shopView);
     }
 
     public function test_rtl_mobile_drawer_css_and_js_mirror_direction_correctly(): void
@@ -242,7 +242,7 @@ class Phase05ProductDetailsRefinementTest extends TestCase
 
         $response = $this->actingAs($user)->get('/'.$locale.'/shop?cat=1');
         $response->assertOk();
-        $response->assertSee('web_assets/css/phase04-shop.css?v=03', false);
+        $response->assertSee('web_assets/css/phase04-shop.css?v=04', false);
         $response->assertSee('data-sq-custom-select', false);
         $response->assertSee('id="catSelect" name="cat"', false);
         $response->assertSee('value="1" selected', false);

@@ -30,7 +30,7 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
     <!--Title-->
     @section('title', config('app.name').' | '.__('web.shop'))
     <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="{{asset('web_assets/css/phase04-shop.css?v=03')}}" />
+    <link rel="stylesheet" href="{{asset('web_assets/css/phase04-shop.css?v=04')}}" />
 
     <style>
         .slier-bg-ly {
