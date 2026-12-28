@@ -3,7 +3,7 @@
 @section('title', config('app.name').' | '.__('web.my_account'))
 
 @section('css')
-<link rel="stylesheet" href="{{ asset('web_assets/css/phase09-customer-account.css?v=02') }}" />
+<link rel="stylesheet" href="{{ asset('web_assets/css/phase09-customer-account.css?v=03') }}" />
 @endsection
 
 @section('js')

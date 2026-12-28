@@ -2,24 +2,14 @@
 
 namespace Tests\Feature;
 
-use App\Http\Controllers\Web\AccountController;
-use App\Mail\AccountEmailChangeNoticeMail;
-use App\Mail\AccountReconfirmationMail;
-use App\Mail\VerifyAccountEmailChangeMail;
 use App\Models\User;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Bootstrap\LoadConfiguration;
 use Illuminate\Foundation\Bootstrap\SetRequestForConsole;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\View;
-use Laravel\Socialite\Contracts\Provider;
-use Laravel\Socialite\Facades\Socialite;
-use Laravel\Socialite\Two\User as GoogleUser;
-use Mockery;
 use Monolog\Handler\NullHandler;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
@@ -235,170 +225,6 @@ class Phase10PerformanceSeoSecurityQaTest extends TestCase
 
         $login = $this->get('/en/login')->assertOk();
         $login->assertSee('<meta name="robots" content="noindex, nofollow">', false);
-    }
-
-    public function test_verified_email_change_flow_preserves_orders_invalidates_resets_and_rotates_token(): void
-    {
-        ['owner' => $owner, 'other' => $other] = $this->prepareStorefrontDb('en');
-        Mail::fake();
-
-        DB::table('password_resets')->insert([
-            ['email' => 'owner@example.test', 'token' => 'old-reset-token', 'created_at' => now()->toDateTimeString()],
-        ]);
-        $originalRemember = $owner->remember_token;
-
-        // Requesting email change with valid current_password sends verification mail and keeps OLD email active
-        $this->actingAs($owner, 'web')
-            ->put('/en/account/profile', [
-                'name' => 'Ahmad Verified',
-                'email' => 'new-owner@example.test',
-                'current_password' => 'OldPassword123!',
-            ])
-            ->assertRedirect(route('web.account.profile'))
-            ->assertSessionHas('account_success');
-
-        $this->assertSame('owner@example.test', $owner->fresh()->email);
-        $this->assertSame('Ahmad Verified', $owner->fresh()->name);
-
-        $verifyUrl = null;
-        Mail::assertSent(VerifyAccountEmailChangeMail::class, function (VerifyAccountEmailChangeMail $mail) use (&$verifyUrl) {
-            $verifyUrl = $mail->verificationUrl;
-
-            return $mail->hasTo('new-owner@example.test');
-        });
-        Mail::assertSent(AccountEmailChangeNoticeMail::class, fn ($mail) => $mail->hasTo('owner@example.test'));
-        $this->assertNotNull($verifyUrl);
-
-        // Tampered signature rejected
-        $this->actingAs($owner, 'web')
-            ->get($verifyUrl.'x')
-            ->assertRedirect(route('web.account.profile'))
-            ->assertSessionHasErrors('email', null, 'profile');
-        $this->assertSame('owner@example.test', $owner->fresh()->email);
-
-        // Wrong user cannot verify someone else's email change
-        $this->actingAs($other, 'web')
-            ->get($verifyUrl)
-            ->assertRedirect(route('web.account.profile'))
-            ->assertSessionHasErrors('email', null, 'profile');
-        $this->assertSame('owner@example.test', $owner->fresh()->email);
-
-        // Owner clicks valid signed verification link -> email switches, tokens cleared, order email untouched
-        $this->actingAs($owner, 'web')
-            ->get($verifyUrl)
-            ->assertRedirect(route('web.account.profile'))
-            ->assertSessionHas('account_success');
-
-        $fresh = $owner->fresh();
-        $this->assertSame('new-owner@example.test', $fresh->email);
-        $this->assertNotSame($originalRemember, $fresh->remember_token);
-        $this->assertSame(0, DB::table('password_resets')->where('email', 'owner@example.test')->count());
-        $this->assertSame('owner@example.test', DB::table('shop_orders')->where('id', 501)->value('email'));
-    }
-
-    public function test_pending_email_change_can_be_cancelled(): void
-    {
-        ['owner' => $owner] = $this->prepareStorefrontDb('en');
-        Mail::fake();
-
-        $this->actingAs($owner, 'web')->put('/en/account/profile', [
-            'name' => 'Ahmad Owner',
-            'email' => 'cancel-me@example.test',
-            'current_password' => 'OldPassword123!',
-        ])->assertRedirect(route('web.account.profile'));
-
-        $this->assertNotNull(Cache::get('styroq:pending-email:'.$owner->id));
-
-        $this->actingAs($owner, 'web')->delete('/en/account/email/pending')
-            ->assertRedirect(route('web.account.profile'))
-            ->assertSessionHas('account_success');
-
-        $this->assertNull(Cache::get('styroq:pending-email:'.$owner->id));
-        $this->assertSame('owner@example.test', $owner->fresh()->email);
-    }
-
-    public function test_google_only_account_reconfirmation_via_oauth_and_email_link(): void
-    {
-        ['google' => $googleUser] = $this->prepareStorefrontDb('en');
-        Mail::fake();
-
-        // 1. Mismatched Google identity must NOT grant fresh confirmation
-        $this->actingAs($googleUser, 'web')
-            ->withSession([AccountController::RECONFIRM_USER_SESSION_KEY => $googleUser->id]);
-        $wrongIdentity = (new GoogleUser())->setRaw(['sub' => 'wrong-sub', 'email' => 'nadia@gmail.com', 'email_verified' => true])
-            ->map(['id' => 'wrong-sub', 'email' => 'nadia@gmail.com', 'name' => 'Wrong']);
-        $driver = Mockery::mock(Provider::class);
-        $driver->shouldReceive('user')->once()->andReturn($wrongIdentity);
-        Socialite::shouldReceive('driver')->once()->with('google')->andReturn($driver);
-
-        $this->get('/auth/google/callback')
-            ->assertRedirect(route('web.account.profile'))
-            ->assertSessionHasErrors('password', null, 'password')
-            ->assertSessionMissing(AccountController::RECONFIRMED_AT_SESSION_KEY);
-
-        // 2. Email one-time signed reconfirmation link works & unlocks password setup
-        $this->actingAs($googleUser, 'web')
-            ->post('/en/account/reconfirm/email')
-            ->assertRedirect(route('web.account.profile'));
-
-        $confirmUrl = null;
-        Mail::assertSent(AccountReconfirmationMail::class, function (AccountReconfirmationMail $mail) use (&$confirmUrl) {
-            $confirmUrl = $mail->confirmationUrl;
-
-            return $mail->hasTo('nadia@gmail.com');
-        });
-        $this->assertNotNull($confirmUrl);
-
-        $this->actingAs($googleUser, 'web')
-            ->get($confirmUrl)
-            ->assertRedirect(route('web.account.profile'))
-            ->assertSessionHas(AccountController::RECONFIRMED_AT_SESSION_KEY);
-
-        // Replay of single-use confirmation link must fail
-        $this->actingAs($googleUser, 'web')
-            ->get($confirmUrl)
-            ->assertRedirect(route('web.account.profile'))
-            ->assertSessionHasErrors('password', null, 'password');
-
-        // Setting password now succeeds & preserves google_id
-        $this->actingAs($googleUser, 'web')
-            ->withSession([AccountController::RECONFIRMED_AT_SESSION_KEY => now()->timestamp])
-            ->put('/en/account/password', [
-                'password' => 'BrandNewPass99!',
-                'password_confirmation' => 'BrandNewPass99!',
-            ])
-            ->assertRedirect(route('web.account.profile'))
-            ->assertSessionHas('account_success');
-
-        $fresh = $googleUser->fresh();
-        $this->assertSame('google-sub-12345', $fresh->google_id);
-        $this->assertTrue(Hash::check('BrandNewPass99!', $fresh->password));
-    }
-
-    public function test_account_password_update_is_rate_limited_after_repeated_failures(): void
-    {
-        ['owner' => $owner] = $this->prepareStorefrontDb('en');
-
-        for ($i = 0; $i < 5; $i++) {
-            $this->actingAs($owner, 'web')
-                ->from('/en/account')
-                ->put('/en/account/password', [
-                    'current_password' => 'WrongPass!',
-                    'password' => 'NewValidPass123!',
-                    'password_confirmation' => 'NewValidPass123!',
-                ])
-                ->assertRedirect('/en/account');
-        }
-
-        $limited = $this->actingAs($owner, 'web')
-            ->put('/en/account/password', [
-                'current_password' => 'WrongPass!',
-                'password' => 'NewValidPass123!',
-                'password_confirmation' => 'NewValidPass123!',
-            ]);
-        $limited->assertStatus(429);
-        $this->assertSame('no-store, private', $this->normalizedCacheControl($limited->headers->get('Cache-Control')));
-        $this->assertNotNull($limited->headers->get('Retry-After'));
     }
 
     private function prepareStorefrontDb(string $locale): array

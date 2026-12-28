@@ -46,7 +46,7 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
 @section('css')
     <!--Title-->
     @section('title', config('app.name').' | '.__('web.shop').($products->currentPage() > 1 ? ' - '.$products->currentPage() : ''))
-    <link rel="stylesheet" href="{{asset('web_assets/css/phase04-shop.css?v=03')}}" />
+    <link rel="stylesheet" href="{{asset('web_assets/css/phase04-shop.css?v=04')}}" />
 
     <style>
         .slier-bg-ly {
@@ -470,7 +470,7 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
                                             <span class="offer bg-danger sq-offer-badge">{{__('web.offer')}}</span>
                                         @endif
                                         <a href="{{route('web.shop.show', $product->id)}}" class="sq-product-media-link">
-                                            <img src="{{asset((env('STORAGE_PATH') ?: 'storages') . '/images/shop/' . $product->image)}}" alt="{{$product->name}}" width="300" height="225" @if($loop->index < 4) decoding="async" @else loading="lazy" decoding="async" @endif />
+                                            <img src="{{asset((env('STORAGE_PATH') ?: 'storages') . '/images/shop/' . $product->image)}}" alt="{{$product->name}}" width="300" height="300" @if($loop->index < 4) decoding="async" @else loading="lazy" decoding="async" @endif />
                                         </a>
                                     </div>
                                     <div class="product-details sq-product-body">

@@ -197,11 +197,8 @@ return [
     'full_name' => 'Full Name',
     'orders_count_label' => 'Orders',
 
-    // Phase 10 — Security, SEO, Error Pages & Accessibility
-    'default_meta_description' => 'AL-Qatami Insulation Material Factory (StyroQ) specializes in Expanded Polystyrene (EPS), Polyurethane sandwich panels (PU), and cold-chain packaging solutions in Kuwait and the GCC.',
+    // Customer account verification
     'back_to_top' => 'Back to top',
-    'skip_to_content' => 'Skip to main content',
-    'viewer_3d_label' => 'Interactive 3D product viewer',
     'email_change_verification_note' => 'Changing your email requires identity confirmation and verifying ownership of the new address before it takes effect.',
     'current_password_required_for_email' => 'Please enter your current password to request an email change.',
     'email_verification_sent' => 'We sent a verification link to :email. Your current email stays active until you confirm the new address.',
@@ -220,6 +217,11 @@ return [
     'reconfirmation_link_sent' => 'We sent a one-time identity confirmation link to your current email address.',
     'reconfirmation_invalid' => 'This identity confirmation link is invalid or has expired.',
     'google_reconfirm_failed' => 'Google identity confirmation failed. Please try again with the linked Google account.',
+
+    // Phase 10 — SEO, Error Pages & Accessibility
+    'default_meta_description' => 'AL-Qatami Insulation Material Factory (StyroQ) specializes in Expanded Polystyrene (EPS), Polyurethane sandwich panels (PU), and cold-chain packaging solutions in Kuwait and the GCC.',
+    'skip_to_content' => 'Skip to main content',
+    'viewer_3d_label' => 'Interactive 3D product viewer',
     'error_404_title' => 'Page Not Found',
     'error_404_heading' => 'We could not find that page',
     'error_404_message' => 'The page you are looking for may have moved, been removed, or is not available.',
