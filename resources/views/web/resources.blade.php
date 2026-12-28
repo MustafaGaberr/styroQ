@@ -1,14 +1,14 @@
 @extends('web.layouts.app')
-@section('css')
-<!--Title-->
+
 @section('title', config('app.name').' | '.__('web.resources'))
 
-<style>
-</style>
+@section('css')
+<link rel="stylesheet" href="{{ asset('web_assets/css/phase08-homepage-inner-pages.css?v=08') }}" />
 @endsection
+
 @section('content')
 <!-- page-header -->
-<div class="page-title-wrap typo-white">
+<div class="page-title-wrap typo-white sq-inner-header">
     <div class="page-title-wrap-inner section-bg-img" data-bg="{{asset('web_assets/images/bg/page-title-bg.jpg')}}">
         <span class="black-overlay"></span>
         <div class="container">
@@ -19,7 +19,7 @@
                             <a href="{{route('web.home')}}" class="theme-color">{{__('web.home')}}</a>
                             <span class="current">{{__('web.resources')}}</span>
                         </div>
-                        <h1 class="page-title mb-0">{{__('web.resources')}}</h1>                                    
+                        <h1 class="page-title mb-0">{{__('web.resources')}}</h1>
                     </div>
                 </div>
             </div>
@@ -28,93 +28,86 @@
 </div>
 <!-- page-header -->
 
-<div class="content-wrapper pad-none">
-    <div class="content-inner">					
-        <!-- Portfolio Section -->
-        <section id="portfolio-section" class="portfolio-section">
+<div class="content-wrapper pad-none sq-resources-page" dir="{{ __('web.dir') }}">
+    <div class="content-inner">
+        <!-- Resources Section -->
+        <section id="portfolio-section" class="portfolio-section sq-resources-section">
             <div class="container">
-                <div class="row">
-                    <!-- Col -->
-                    <div class="offset-md-2 col-md-8">
-                        <div class="title-wrap text-center">
-                            <div class="section-title">
-                                <h2 class="title mb-0"><span class="theme-color">{{$data['resources_title']}}</span></h2>	
-                            </div>										
+                @if (!empty($data['resources_title']))
+                <div class="sq-resources-heading">
+                    <h2>{{ $data['resources_title'] }}</h2>
+                </div>
+                @endif
+
+                <div class="sq-resource-filters" role="group" aria-label="{{ __('web.categories') }}">
+                    <button type="button" class="btn btn-default filter-button active" data-filter="all">{{__('web.all')}}</button>
+                    @foreach ($categories as $category)
+                    <button type="button" class="btn btn-default filter-button" data-filter="{{"cat".$category->id}}">{{$category->name}}</button>
+                    @endforeach
+                </div>
+
+                <div class="sq-resources-grid">
+                    @forelse ($resources as $resource)
+                    @php
+                        $ext = strtolower(pathinfo($resource->path, PATHINFO_EXTENSION) ?: 'file');
+                        $isPdf = $ext === 'pdf';
+                        $fileUrl = asset('storages/resources/'.$resource->path);
+                    @endphp
+                    <div class="sq-resource-item filter cat{{$resource->category_id}}">
+                        <div class="sq-resource-card">
+                            <div class="sq-resource-icon-wrap">
+                                @if ($isPdf)
+                                <img src="{{ asset('web_assets/images/pdf.png') }}" alt="PDF" width="44" height="44" loading="lazy">
+                                @else
+                                <img src="{{ asset('web_assets/images/jpg.png') }}" alt="{{ strtoupper($ext) }}" width="44" height="44" loading="lazy">
+                                @endif
+                            </div>
+                            <span class="sq-resource-ext">{{ strtoupper($ext) }}</span>
+                            <h3 class="sq-resource-title">{{ $resource->name }}</h3>
+                            <div class="sq-resource-actions">
+                                <a href="{{ $fileUrl }}" target="_blank" rel="noopener" class="sq-resource-btn sq-resource-btn--show">
+                                    <i class="bi bi-eye" aria-hidden="true"></i>
+                                    <span>{{ __('web.show') }}</span>
+                                </a>
+                                <a href="{{ $fileUrl }}" target="_blank" rel="noopener" download="{{ $resource->path }}" class="sq-resource-btn sq-resource-btn--download">
+                                    <i class="bi bi-download" aria-hidden="true"></i>
+                                    <span>{{ __('web.download') }}</span>
+                                </a>
+                            </div>
                         </div>
                     </div>
-                    
-                    <!-- Col -->
-                    <div class="col-md-12">
-                        <div class="row portfolio-wrap portfolio-classic">
-                            <div class="filter-style-3" align="left">
-                                <div class="filter-wrap">
-                                    <button class="btn btn-default filter-button active" data-filter="all">{{__('web.all')}}</button>
-                                    @foreach ($categories as $category)
-                                    <button class="btn btn-default filter-button" data-filter="{{"cat".$category->id}}">{{$category->name}}</button>
-                                    @endforeach
-                                </div>	
-                            </div>
-                            <br>										
-                            @foreach ($resources as $resource)
-                            <!-- .portfolio-item -->											
-                            <div class="portfolio-item portfolio-overlay-wrap col-md-6 filter cat{{$resource->category_id}}">
-                                <div class="card col-12">
-                                    @if (pathinfo($resource->path)['extension'] == 'pdf')
-                                    <img class="card-img-top mt-2" src="{{asset('web_assets/images/pdf.png')}}" style="width: 50px;" alt="Pdf image">
-                                    @else
-                                    <img class="card-img-top mt-2" src="{{asset('web_assets/images/jpg.png')}}" style="width: 50px;" alt="Jpg image">
-                                    @endif
-                                    <h3 class="text-center mb-0">{{$resource->name}}</h3>
-                                    <div class="row px-3 my-2">
-                                        <div class="col-6 px-2">
-                                            <a href="{{asset('storages/resources/'.$resource->path)}}" target="_blank" class="btn btn-info col-12">
-                                                {{__('web.show')}}
-                                            </a>
-                                        </div>
-                                        <div class="col-6 px-2">
-                                            <a href="{{asset('storages/resources/'.$resource->path)}}" target="_blank" download="{{$resource->path}}" class="btn btn-primary col-12">
-                                                {{__('web.download')}}
-                                            </a>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div> 
-                            <!-- .portfolio-overlay-wrap -->
-                            @endforeach
-                        </div>
-                    </div>	
+                    @empty
+                    <div class="sq-resources-empty">
+                        <p class="mb-0">{{ __('web.resources') }}</p>
+                    </div>
+                    @endforelse
                 </div>
             </div>
         </section>
-        <!-- Portfolio Section End -->
+        <!-- Resources Section End -->
+
         <!-- Get a Quote Section -->
         <section id="get-quote-section" class="get-quote-section bg-theme pad-none pad-tb-md-none relative o-visible index-1">
             <div class="container">
                 <div class="pad-top-35 pad-bottom-30 pe-2 pe-lg-0 ps-lg-0 ps-2">
-                    <!-- Row -->						
                     <div class="row">
-                        <!-- Col -->
                         <div class="col-md-12">
                             <h3 class="get-quote text-center text-uppercase">{{__('web.get_quote')}}
-                                <a class="btn-link" href="{{route('web.contact')}}">														
-                                    {{__('web.contact')}}													
+                                <a class="btn-link" href="{{route('web.contact')}}">
+                                    {{__('web.contact')}}
                                 </a>
                             </h3>
                         </div>
-                        <!-- Col -->																		
                     </div>
-                    <!-- Row -->
                     <div class="move-top page-scroll">
-                        <a href="#page">
-                            <i class="bi bi-arrow-up"></i>
+                        <a href="#page" aria-label="{{ __('web.home') }}">
+                            <i class="bi bi-arrow-up" aria-hidden="true"></i>
                         </a>
                     </div>
-                </div>	
+                </div>
             </div>
-            <!-- Container -->
         </section>
         <!-- Get a Quote Section End -->
     </div>
 </div>
-
 @endsection

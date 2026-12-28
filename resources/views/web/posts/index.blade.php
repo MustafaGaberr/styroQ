@@ -33,152 +33,95 @@ lightweight fill,
 innovative polystyrene solutions,
 high-quality EPS and XPS products,
 class A fire‑retardant products,quality and sustainability,EPS product innovation,excellent customer service')
+
+@section('css')
+<link rel="stylesheet" href="{{ asset('web_assets/css/phase08-homepage-inner-pages.css?v=08') }}" />
+@endsection
+
 @section('content')
-   <style>
-    .shop-section {
-      padding: 2rem 0;
-    }
-    .shop-section .card {
-      transition: transform 0.3s ease;
-    }
-    .shop-section .card:hover {
-      transform: translateY(-5px);
-    }
-    .shop-section .card img {
-      height: 250px;
-      object-fit: cover;
-    }
-    .pagination_blogs{
-      text-align: center;
-    }
-    .pagination_blogs svg{
-      width: 24px !important;
-      height: 24px !important;
-      color:#000;
-    }
-    .pagination_blogs span{
-      color:#000 !important;
-    }
-    .pagination_blogs p{
-      color:#000 !important;
-    }
-    .pagination_blogs a{
-      color:#000 !important;
-    }
-    
-    .card {
-      position: relative;
-      width: 100%;
-      height: 250px;
-      overflow: hidden;
-      border-radius: 10px;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
-    }
-
-    .card img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: transform 0.5s ease;
-    }
-
-    .card:hover img {
-      transform: scale(1.1);
-    }
-
-    .card .content {
-      position: absolute;
-      top: 20px;
-      left: 20px;
-      background: white;
-      padding: 20px;
-      width: 70%;
-      border-radius: 5px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
-    }
-
-    .card .content h2 {
-      font-size: 20px;
-      margin: 0;
-      line-height: 1.4;
-    }
-
-    .card .content h2 span {
-      display: block;
-      font-weight: bold;
-      color: #333;
-    }
-
-    .card .content p {
-      font-size: 13px;
-      color: #555;
-      margin-top: 8px;
-      line-height: 1.5;
-    }
-
-    
-   </style>
-    <!-- <h1 class="text-2xl font-bold mb-4">Latest Posts</h1> -->
-    <!-- page-header -->
-    <div class="page-title-wrap typo-white">
-        <div class="page-title-wrap-inner section-bg-img" data-bg="{{asset('web_assets/images/bg/page-title-bg.jpg')}}">
-            <span class="black-overlay"></span>
-            <div class="container">
-                <div class="row text-center">
-                    <div class="col-md-12">
-                        <div class="page-title-inner">
-                            <div id="breadcrumb" class="breadcrumb mb-1 mb-lg-2">
-                                <a href="{{route('web.home')}}" class="theme-color">{{__('web.home')}}</a>
-                                <span class="current">{{__('web.blogs')}}</span>
-                            </div>
-                            <h1 class="page-title mb-0">{{__('web.blogs')}}</h1>                                    
+<!-- page-header -->
+<div class="page-title-wrap typo-white sq-inner-header">
+    <div class="page-title-wrap-inner section-bg-img" data-bg="{{asset('web_assets/images/bg/page-title-bg.jpg')}}">
+        <span class="black-overlay"></span>
+        <div class="container">
+            <div class="row text-center">
+                <div class="col-md-12">
+                    <div class="page-title-inner">
+                        <div id="breadcrumb" class="breadcrumb mb-1 mb-lg-2">
+                            <a href="{{route('web.home')}}" class="theme-color">{{__('web.home')}}</a>
+                            <span class="current">{{__('web.blogs')}}</span>
                         </div>
+                        <h1 class="page-title mb-0">{{__('web.blogs')}}</h1>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-    <!-- page-header -->
-  <div class="content-wrapper pad-none shop-page">
-    <div class="content-inner">
-    <!-- Shop Section -->
-    <section id="shop-section" class="shop-section pad-bottom-65">
-      <div class="container shop" @if(app()->getLocale() == 'en') style="direction:ltr;" @else style="direction:rtl;" @endif  >
-      <div class="row g-4">
-        @foreach($posts as $post)
-        <!-- Blog Card 1 -->
-        <div class="col-lg-6 col-lg-offset-0 col-md-6 col-md-offset-0 col-sm-10 col-sm-offset-1 col-xs-12 mb-3">
-            <div class="card">
-            @if($imageUrl = $post->image_url)
-            <img src="{{ $imageUrl }}" alt="city">
-            @endif
-            <div class="content">
-              <h2>
-                  @if(app()->getLocale() == 'en')
-                  <span>{{ Str::limit(strip_tags($post->title_en ?? $post->title_en), 30) }}</span>
-                  @else
-                  <span>{{ Str::limit(strip_tags($post->title ?? $post->title), 30) }}</span>
-                  @endif
-               </h2>
-              
-                 @if(app()->getLocale() == 'en')
-                   <p>{{ Str::limit(strip_tags($post->excerpt_en ?? $post->body_en), 70) }}</p>
-                 @else
-                   <p>{{ Str::limit(strip_tags($post->excerpt ?? $post->body), 70) }}</p>
-                 @endif
-                  
-              
-              <a href="{{ route('web.post.show', $post->slug) }}" class="link" style="color:#000;">{{__('web.read_more')}}</a>
-            </div>
-          </div>
-        </div>
-        
-      @endforeach
-      </div>
+</div>
+<!-- page-header -->
 
-      <div class="mt-5 pagination_blogs">{{ $posts->links() }}</div>
-      </div>
-    </section>
+<div class="content-wrapper pad-none sq-blogs-page" dir="{{ __('web.dir') }}">
+    <div class="content-inner">
+        <section id="shop-section" class="sq-blogs-section">
+            <div class="container">
+                @if ($posts->isNotEmpty())
+                <div class="sq-blogs-grid">
+                    @foreach($posts as $post)
+                    @php
+                        $isEn = app()->getLocale() === 'en';
+                        $postTitle = $isEn ? ($post->title_en ?: $post->title) : ($post->title ?: $post->title_en);
+                        $postExcerptRaw = $isEn ? ($post->excerpt_en ?: $post->body_en ?: $post->excerpt ?: $post->body) : ($post->excerpt ?: $post->body);
+                        $postExcerpt = Str::limit(trim(strip_tags((string) $postExcerptRaw)), 160);
+                        $postCategory = $post->category ? ($isEn ? ($post->category->name_en ?? $post->category->name) : $post->category->name) : null;
+                    @endphp
+                    <article class="sq-blog-card">
+                        @if($imageUrl = $post->image_url)
+                        <div class="sq-blog-card-media">
+                            <img src="{{ $imageUrl }}" alt="{{ strip_tags($postTitle) }}" loading="lazy">
+                        </div>
+                        @endif
+                        <div class="sq-blog-card-body">
+                            @if ($postCategory || $post->published_at)
+                            <div class="sq-blog-card-meta">
+                                @if ($postCategory)
+                                <span class="sq-blog-card-cat">{{ $postCategory }}</span>
+                                @endif
+                                @if ($post->published_at)
+                                <span class="sq-blog-card-date">
+                                    <i class="bi bi-calendar3" aria-hidden="true"></i>
+                                    <time datetime="{{ $post->published_at->toDateString() }}">{{ $post->published_at->translatedFormat('d M Y') }}</time>
+                                </span>
+                                @endif
+                            </div>
+                            @endif
+
+                            <h2 class="sq-blog-card-title">
+                                <a href="{{ route('web.post.show', $post->slug) }}" class="sq-blog-card-link">{{ strip_tags($postTitle) }}</a>
+                            </h2>
+
+                            @if ($postExcerpt !== '')
+                            <p class="sq-blog-card-excerpt">{{ $postExcerpt }}</p>
+                            @endif
+
+                            <span class="sq-blog-card-cta" aria-hidden="true">
+                                {{ __('web.read_more') }}
+                                <i class="bi bi-arrow-right"></i>
+                            </span>
+                        </div>
+                    </article>
+                    @endforeach
+                </div>
+                @else
+                <div class="sq-blogs-empty">
+                    <p class="mb-0">{{ __('web.blogs') }}</p>
+                </div>
+                @endif
+
+                @if ($posts->hasPages())
+                <div class="sq-blogs-pagination">{{ $posts->links() }}</div>
+                @endif
+            </div>
+        </section>
     </div>
-  </div>
+</div>
 @endsection
