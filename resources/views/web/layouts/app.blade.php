@@ -189,7 +189,7 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
     <link rel="stylesheet" href="{{asset('web_assets/css/color-schemes/red.css')}}" id="changeable-colors" />
     <!-- Main Style -->
     <link rel="stylesheet" href="{{asset('web_assets/css/style.css?v=02')}}" class="main-style" />
-    <link rel="stylesheet" href="{{asset('web_assets/css/phase02-header-footer.css?v=05')}}" />
+    <link rel="stylesheet" href="{{asset('web_assets/css/phase02-header-footer.css?v=06')}}" />
     <!-- Non-blocking local Font Awesome (single source — no CDN duplicate) -->
     <link rel="preload" as="style" href="{{ asset('assets/fontawesome/css/all.css')}}" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link rel="stylesheet" href="{{ asset('assets/fontawesome/css/all.css')}}"></noscript>

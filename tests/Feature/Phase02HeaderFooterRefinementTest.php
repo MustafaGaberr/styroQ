@@ -140,7 +140,7 @@ class Phase02HeaderFooterRefinementTest extends TestCase
         $html = $response->getContent();
 
         // Stylesheet loaded
-        $response->assertSee('web_assets/css/phase02-header-footer.css?v=05', false);
+        $response->assertSee('web_assets/css/phase02-header-footer.css?v=06', false);
 
         // Direction scoped to header, drawer, and footer (NOT forced on <html>)
         $response->assertSee('<html class="no-js" lang="'.$locale.'" dir="'.$dir.'">', false);
@@ -230,6 +230,17 @@ class Phase02HeaderFooterRefinementTest extends TestCase
         $response->assertSee('data-cart-count="3"', false);
         $response->assertSee('window.updateHeaderCartCount', false);
         $response->assertSee('aria-haspopup="true"', false);
+    }
+
+    public function test_desktop_dropdown_items_use_uniform_hover_and_focus_selectors(): void
+    {
+        $css = (string) file_get_contents(base_path('public/web_assets/css/phase02-header-footer.css'));
+        $selector = 'header .header-inner .navbar-main li.dropdown > ul.dropdown-menu > li > a';
+
+        $this->assertStringContainsString($selector.' {', $css);
+        $this->assertStringContainsString($selector.":hover,\n".$selector.':focus-visible {', $css);
+        $this->assertStringNotContainsString('.dropdown-menu:not(.mega-dropdown-menu) > li:first-child > a', $css);
+        $this->assertStringNotContainsString('.dropdown-menu:not(.mega-dropdown-menu) > li:last-child > a', $css);
     }
 
     public function test_circular_cart_badge_css_rules_enforced(): void
