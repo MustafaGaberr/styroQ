@@ -1,0 +1,893 @@
+/*
+ * StyroQ — Phase 07: Scoped Checkout & Payment UI/UX Refinements
+ * Strictly scoped under .sq-checkout-header and .sq-checkout-page so unrelated pages are untouched.
+ * Design tokens aligned with Phases 04–06:
+ *   Canvas: #f8fafc | Card: #ffffff | Border: #e2e8f0 | Primary: #00acee / #0095cf / #0082b5
+ *   Dark: #0e1319 | Text: #0f172a / #334155 / #64748b | Error: #dc2626 | Savings: #0f6b3e / #e6f6ee
+ */
+
+[v-cloak] {
+    display: none !important;
+}
+
+/* ==========================================================================
+   1. Checkout Header Banner & Breadcrumb
+   ========================================================================== */
+.sq-checkout-header .page-title-wrap-inner {
+    position: relative;
+    padding: 40px 0 36px;
+    background-position: center;
+    background-size: cover;
+}
+
+.sq-checkout-header .black-overlay {
+    background: linear-gradient(180deg, rgba(14, 19, 25, 0.78) 0%, rgba(15, 23, 42, 0.86) 100%);
+}
+
+.sq-checkout-header .page-title-inner {
+    max-width: 900px;
+    margin-inline: auto;
+    padding-inline: 12px;
+}
+
+.sq-checkout-header #breadcrumb.breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px 6px;
+    margin: 0 0 12px;
+    padding: 0;
+    background: transparent;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: rgba(226, 232, 240, 0.9);
+}
+
+.sq-checkout-header #breadcrumb.breadcrumb > a {
+    color: #38bdf8;
+    text-decoration: none;
+    font-weight: 500;
+    border-radius: 4px;
+    transition: color 0.18s ease;
+    display: inline-flex;
+    align-items: center;
+}
+
+.sq-checkout-header #breadcrumb.breadcrumb > a:hover,
+.sq-checkout-header #breadcrumb.breadcrumb > a:focus-visible {
+    color: #ffffff;
+    outline: none;
+    text-decoration: underline;
+}
+
+.sq-checkout-header #breadcrumb.breadcrumb > a::after {
+    content: "/";
+    font-family: inherit;
+    padding-inline-start: 6px;
+    padding-inline-end: 0;
+    color: rgba(203, 213, 225, 0.65);
+    text-decoration: none;
+    display: inline-block;
+}
+
+.sq-checkout-header #breadcrumb.breadcrumb > .current {
+    color: #f8fafc;
+    font-weight: 500;
+}
+
+.sq-checkout-header h1.page-title {
+    margin: 0;
+    color: #ffffff;
+    font-size: clamp(24px, 3vw, 34px);
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    text-transform: none;
+}
+
+/* ==========================================================================
+   2. Page Canvas & Two-Column Layout
+   ========================================================================== */
+@media (min-width: 992px) {
+    html:has(.sq-checkout-page),
+    body:has(.sq-checkout-page):not(.active):not(.push-active),
+    body:has(.sq-checkout-page) #page,
+    body:has(.sq-checkout-page) .page-wrapper,
+    body:has(.sq-checkout-page) .page-wrapper-inner,
+    .sq-checkout-page,
+    .sq-checkout-page .sq-checkout-section {
+        overflow: visible !important;
+    }
+}
+
+.sq-checkout-page {
+    overflow-x: clip;
+    background-color: #f8fafc;
+    color: #1e293b;
+}
+
+.sq-checkout-page .sq-checkout-section {
+    padding-top: 36px;
+    padding-bottom: 64px;
+    overflow: visible !important;
+}
+
+.sq-checkout-page .sq-checkout-container {
+    padding-inline: 16px;
+}
+
+.sq-checkout-page .sq-checkout-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: 28px;
+    align-items: start;
+}
+
+@media (min-width: 1200px) {
+    .sq-checkout-page .sq-checkout-grid {
+        grid-template-columns: minmax(0, 1fr) 400px;
+        gap: 32px;
+    }
+}
+
+.sq-checkout-page .sq-checkout-main {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+}
+
+/* ==========================================================================
+   3. Top-Level Validation / Payment Error Summary Banner
+   ========================================================================== */
+.sq-checkout-page .sq-checkout-error-summary {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 22px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+    font-size: 14px;
+    line-height: 1.5;
+    text-align: start;
+}
+
+.sq-checkout-page .sq-checkout-error-icon {
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    color: #dc2626;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sq-checkout-page .sq-checkout-error-body {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.sq-checkout-page .sq-checkout-error-list {
+    margin: 0;
+    padding: 0;
+    padding-inline-start: 18px;
+}
+
+.sq-checkout-page .sq-checkout-error-list li + li {
+    margin-top: 4px;
+}
+
+/* ==========================================================================
+   4. Section Cards (Billing, Shipping, Notes)
+   ========================================================================== */
+.sq-checkout-page .sq-checkout-card {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+    padding: 22px 24px;
+    min-width: 0;
+}
+
+.sq-checkout-page .sq-checkout-card-title {
+    position: relative;
+    margin: 0 0 20px;
+    padding-bottom: 12px;
+    color: #0f172a;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: start;
+}
+
+.sq-checkout-page .sq-checkout-card-title::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    inset-inline-start: 0;
+    width: 40px;
+    height: 3px;
+    border-radius: 999px;
+    background-color: #00acee;
+}
+
+/* ==========================================================================
+   5. Form Grid, Labels, Controls & Validation States
+   ========================================================================== */
+.sq-checkout-page .sq-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 18px;
+}
+
+.sq-checkout-page .sq-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    text-align: start;
+}
+
+.sq-checkout-page .sq-field.is-full {
+    grid-column: 1 / -1;
+}
+
+.sq-checkout-page .sq-field-label {
+    margin: 0;
+    color: #334155;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.sq-checkout-page .sq-required {
+    color: #dc2626;
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 1;
+}
+
+.sq-checkout-page .sq-input,
+.sq-checkout-page .sq-select,
+.sq-checkout-page .sq-textarea {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    background-color: #ffffff;
+    color: #0f172a;
+    font-size: 14.5px;
+    line-height: 1.45;
+    box-shadow: none;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.sq-checkout-page .sq-select {
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    appearance: none !important;
+    line-height: 24px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-inline-end: 38px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 16px 16px;
+    cursor: pointer;
+}
+
+.sq-checkout-page .sq-select::-ms-expand {
+    display: none;
+}
+
+.sq-checkout-page .sq-select::picker-icon {
+    display: none;
+}
+
+[dir="rtl"] .sq-checkout-page .sq-select,
+.sq-checkout-page[dir="rtl"] .sq-select {
+    background-position: left 12px center;
+}
+
+.sq-checkout-page .sq-textarea {
+    min-height: 88px;
+    resize: vertical;
+}
+
+.sq-checkout-page .sq-input::placeholder,
+.sq-checkout-page .sq-textarea::placeholder {
+    color: #94a3b8;
+    opacity: 1;
+}
+
+.sq-checkout-page .sq-input:hover,
+.sq-checkout-page .sq-select:hover,
+.sq-checkout-page .sq-textarea:hover {
+    border-color: #94a3b8;
+}
+
+.sq-checkout-page .sq-input:focus,
+.sq-checkout-page .sq-select:focus,
+.sq-checkout-page .sq-textarea:focus {
+    outline: none;
+    border-color: #00acee;
+    box-shadow: 0 0 0 3px rgba(0, 172, 238, 0.16);
+    background-color: #ffffff;
+}
+
+.sq-checkout-page .sq-input:disabled,
+.sq-checkout-page .sq-select:disabled,
+.sq-checkout-page .sq-textarea:disabled {
+    background-color: #f1f5f9;
+    color: #64748b;
+    border-color: #e2e8f0;
+    cursor: not-allowed;
+}
+
+.sq-checkout-page .sq-input.is-invalid,
+.sq-checkout-page .sq-select.is-invalid,
+.sq-checkout-page .sq-textarea.is-invalid {
+    border-color: #dc2626;
+    background-color: #fffafa;
+}
+
+.sq-checkout-page .sq-input.is-invalid:focus,
+.sq-checkout-page .sq-select.is-invalid:focus,
+.sq-checkout-page .sq-textarea.is-invalid:focus {
+    border-color: #dc2626;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+}
+
+.sq-checkout-page .sq-field-error {
+    color: #dc2626;
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.4;
+    margin: 0;
+    text-align: start;
+}
+
+.sq-checkout-page .sq-address-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* ==========================================================================
+   6. Selectable Shipping / Delivery Method Cards
+   ========================================================================== */
+.sq-checkout-page .sq-shipping-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+}
+
+.sq-checkout-page .sq-shipping-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 52px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1.5px solid #e2e8f0;
+    background-color: #ffffff;
+    cursor: pointer;
+    margin: 0;
+    transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+    text-align: start;
+}
+
+.sq-checkout-page .sq-shipping-card:hover {
+    border-color: #7dd3fc;
+    background-color: #f8fafc;
+}
+
+.sq-checkout-page .sq-shipping-card.is-selected {
+    border-color: #00acee;
+    background-color: #f0f9ff;
+    box-shadow: 0 0 0 1px #00acee;
+}
+
+.sq-checkout-page .sq-shipping-card.is-invalid {
+    border-color: #dc2626;
+    background-color: #fffafa;
+}
+
+.sq-checkout-page .sq-shipping-card:focus-within {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(0, 172, 238, 0.22);
+}
+
+.sq-checkout-page .sq-shipping-radio {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+}
+
+.sq-checkout-page .sq-shipping-lead {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.sq-checkout-page .sq-shipping-indicator {
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid #94a3b8;
+    background-color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.sq-checkout-page .sq-shipping-card.is-selected .sq-shipping-indicator {
+    border-color: #00acee;
+    background-color: #00acee;
+}
+
+.sq-checkout-page .sq-shipping-indicator::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #ffffff;
+    transform: scale(0);
+    transition: transform 0.16s ease;
+}
+
+.sq-checkout-page .sq-shipping-card.is-selected .sq-shipping-indicator::after {
+    transform: scale(1);
+}
+
+.sq-checkout-page .sq-shipping-name {
+    color: #0f172a;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: break-word;
+}
+
+.sq-checkout-page .sq-shipping-cost {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    color: #0f172a;
+    font-size: 13.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.sq-checkout-page .sq-shipping-card.is-selected .sq-shipping-cost {
+    color: #0082b5;
+}
+
+/* ==========================================================================
+   7. Sticky Order Summary Card (Phase 06 Visual Language)
+   ========================================================================== */
+.sq-checkout-page .sq-checkout-summary-card {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    padding: 24px;
+    position: sticky;
+    top: 88px;
+    align-self: start;
+    min-width: 0;
+}
+
+.sq-checkout-page .sq-checkout-summary-title {
+    position: relative;
+    margin: 0 0 18px;
+    padding-bottom: 12px;
+    color: #0f172a;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: start;
+}
+
+.sq-checkout-page .sq-checkout-summary-title::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    inset-inline-start: 0;
+    width: 40px;
+    height: 3px;
+    border-radius: 999px;
+    background-color: #00acee;
+}
+
+.sq-checkout-page .sq-checkout-summary-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.sq-checkout-page .sq-checkout-summary-items {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 2px;
+}
+
+.sq-checkout-page .sq-checkout-summary-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13.5px;
+    line-height: 1.45;
+}
+
+.sq-checkout-page .sq-checkout-summary-item-name {
+    min-width: 0;
+    color: #334155;
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.4;
+    text-align: start;
+    overflow-wrap: break-word;
+    word-break: break-word;
+}
+
+.sq-checkout-page .sq-checkout-summary-item-label {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.sq-checkout-page .sq-checkout-summary-item-qty {
+    display: inline-block;
+    margin-inline-start: 4px;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.sq-checkout-page .sq-checkout-summary-item-prices {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1px;
+    flex-shrink: 0;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+}
+
+.sq-checkout-page .sq-checkout-summary-strike {
+    color: #94a3b8;
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.3;
+    text-decoration: line-through;
+    white-space: nowrap;
+}
+
+.sq-checkout-page .sq-checkout-summary-item-price {
+    color: #0f172a;
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.35;
+    white-space: nowrap;
+}
+
+.sq-checkout-page .sq-checkout-summary-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14.5px;
+    line-height: 1.45;
+    color: #334155;
+}
+
+.sq-checkout-page .sq-checkout-summary-label {
+    font-weight: 500;
+    color: #475569;
+    text-align: start;
+}
+
+.sq-checkout-page .sq-checkout-summary-val {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    font-weight: 600;
+    color: #0f172a;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+}
+
+.sq-checkout-page .sq-checkout-summary-divider {
+    height: 1px;
+    background-color: #e2e8f0;
+    margin: 2px 0;
+}
+
+.sq-checkout-page .sq-checkout-summary-row.is-total {
+    align-items: baseline;
+    padding-top: 2px;
+}
+
+.sq-checkout-page .sq-checkout-summary-row.is-total .sq-checkout-summary-label {
+    color: #0f172a;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.sq-checkout-page .sq-checkout-summary-total-prices {
+    display: inline-flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    column-gap: 8px;
+    row-gap: 2px;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+}
+
+.sq-checkout-page .sq-checkout-summary-row.is-total .sq-checkout-summary-strike {
+    font-size: 14px;
+    font-weight: 500;
+    color: #94a3b8;
+}
+
+.sq-checkout-page .sq-checkout-summary-row.is-total .sq-checkout-summary-val {
+    color: #00acee;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.sq-checkout-page .shop-Price-currencySymbol {
+    font-size: 0.78em;
+    font-weight: 600;
+    color: #00acee;
+    margin-inline-end: 2px;
+}
+
+/* Soft Green Savings Banner (approved Phase 06 style) */
+.sq-checkout-page .sq-checkout-savings-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    background-color: #e6f6ee;
+    border: 1px solid #bfead3;
+    color: #0f6b3e;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.45;
+    text-align: start;
+}
+
+.sq-checkout-page .sq-checkout-savings-icon {
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+    color: #0f6b3e;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sq-checkout-page .sq-checkout-savings-icon svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+}
+
+.sq-checkout-page .sq-checkout-savings-amount {
+    font-weight: 700;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    color: #0b5a33;
+}
+
+.sq-checkout-page .sq-checkout-savings-banner .shop-Price-currencySymbol {
+    color: inherit;
+    opacity: 0.9;
+    font-size: 0.85em;
+}
+
+/* Summary Action Buttons */
+.sq-checkout-page .sq-checkout-summary-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.sq-checkout-page .sq-checkout-submit-btn {
+    width: 100%;
+    min-height: 50px;
+    padding: 12px 22px;
+    border-radius: 10px;
+    background-color: #00acee !important;
+    border: 1px solid #00acee !important;
+    color: #ffffff !important;
+    font-size: 15.5px;
+    font-weight: 700;
+    line-height: 1.25;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    text-decoration: none !important;
+    box-shadow: 0 4px 14px rgba(0, 172, 238, 0.28);
+    transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+.sq-checkout-page .sq-checkout-submit-btn:hover:not(:disabled) {
+    background-color: #0095cf !important;
+    border-color: #0095cf !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 18px rgba(0, 149, 207, 0.34);
+}
+
+.sq-checkout-page .sq-checkout-submit-btn:active:not(:disabled) {
+    background-color: #0082b5 !important;
+    border-color: #0082b5 !important;
+    transform: translateY(1px);
+}
+
+.sq-checkout-page .sq-checkout-submit-btn:focus-visible {
+    outline: 2px solid #00acee;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px rgba(0, 172, 238, 0.24);
+}
+
+.sq-checkout-page .sq-checkout-submit-btn:disabled,
+.sq-checkout-page .sq-checkout-submit-btn.is-loading {
+    opacity: 0.78;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.sq-checkout-page .sq-checkout-spinner {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    display: inline-block;
+    flex-shrink: 0;
+    animation: sqCheckoutSpin 0.75s linear infinite;
+}
+
+@keyframes sqCheckoutSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.sq-checkout-page .sq-checkout-back-btn {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 18px;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    background-color: #ffffff;
+    color: #334155 !important;
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.25;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none !important;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.sq-checkout-page .sq-checkout-back-btn:hover,
+.sq-checkout-page .sq-checkout-back-btn:focus-visible {
+    background-color: #f1f5f9;
+    border-color: #94a3b8;
+    color: #0f172a !important;
+    outline: none;
+}
+
+/* ==========================================================================
+   8. Responsive Breakpoints (Tablet & Mobile)
+   ========================================================================== */
+@media (max-width: 991.98px) {
+    .sq-checkout-page .sq-checkout-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 22px;
+    }
+
+    .sq-checkout-page .sq-checkout-summary-card {
+        position: static;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .sq-checkout-header .page-title-wrap-inner {
+        padding: 30px 0 26px;
+    }
+
+    .sq-checkout-page .sq-checkout-section {
+        padding-top: 24px;
+        padding-bottom: 84px;
+    }
+
+    .sq-checkout-page .sq-checkout-card,
+    .sq-checkout-page .sq-checkout-summary-card {
+        padding: 18px 16px;
+        border-radius: 12px;
+    }
+
+    .sq-checkout-page .sq-checkout-card-title,
+    .sq-checkout-page .sq-checkout-summary-title {
+        font-size: 17px;
+        margin-bottom: 16px;
+        padding-bottom: 10px;
+    }
+
+    .sq-checkout-page .sq-form-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+    }
+
+    .sq-checkout-page .sq-shipping-card {
+        padding: 13px 14px;
+        gap: 10px;
+    }
+
+    .sq-checkout-page .sq-shipping-name,
+    .sq-checkout-page .sq-shipping-cost {
+        font-size: 14px;
+    }
+
+    .sq-checkout-page .sq-checkout-summary-row.is-total .sq-checkout-summary-label {
+        font-size: 16.5px;
+    }
+
+    .sq-checkout-page .sq-checkout-summary-row.is-total .sq-checkout-summary-val {
+        font-size: 20px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .sq-checkout-page .sq-shipping-list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sq-checkout-page *,
+    .sq-checkout-header * {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}

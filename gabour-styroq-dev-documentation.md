@@ -786,3 +786,75 @@ Additional historical observations from 1–2 November: inconsistent AR/EN produ
   - Removed the inline `.sq-cart-status-wrap` block from the cart Order Summary card so cart mutations never cause vertical layout shift; wired cart loading/success/error/last-item-removal updates to `window.styroqToast` (`id: 'cart-sync'`).
   - Wired storefront `addToCart` confirmations (`shop/products`, `shop/product`) and session `success_message` notifications (`contact`, `login`, `register`, `cart`, `checkout`) to `window.styroqToast` with safe `Swal` fallback.
   - Synchronized cache-buster assertions (`phase02-header-footer.css?v=05`, `phase06-shopping-cart.css?v=03`) in `Phase02`–`Phase06` test files without executing PHPUnit per owner request.
+
+### 27 December 2026 — Phase 07: Checkout & Payment UI/UX Refinement
+
+- **Date/time and reporting day:** `2026-12-27 15:56 GMT+2` (Reporting day: **27 December 2026**).
+- **Phase / issue IDs:** **Phase 07** (`/en/checkout`, `/ar/checkout`, payment error return banner on `/cart`, and responsive brand polish on `myfatoorah/checkout.blade.php`).
+- **Phase 06 Approval & Phase 07 Base:**
+  - Phase 06 (`ui/phase-06-shopping-cart`, verified remote HEAD `ab1c867`, [Draft PR #7](https://github.com/MustafaGaberr/styroQ/pull/7)) marked **visually approved locally** (not merged).
+  - Independent worktree `styroQ-phase-07-checkout` created on branch `ui/phase-07-checkout` from `origin/ui/phase-06-shopping-cart` (`ab1c867`), with isolated `vendor/` copy and independent synthetic SQLite DB (`C:\Users\Musta\.gemini\antigravity\styroq-local-preview\databases\preview-phase07.sqlite`, seeded by `seed_phase07_checkout_fixtures.php`: 28 products, buyer showcase cart `#1` × 2 regular, `#2` × 1 10% off, `#7` × 1 long EN/AR title 15% off; total cart qty `4`; 3 bilingual shipping methods: Standard `2.000 KWD`, Express `4.000 KWD`, Factory Pickup `0.000 KWD`).
+  - Unused Phase 05 preview server on port `8095` stopped cleanly. Only **Phase 06 baseline (`http://127.0.0.1:8096`)** and **Phase 07 preview (`http://127.0.0.1:8097`)** remain running for StyroQ; unrelated apps, previous worktrees, branches, and preview databases are preserved untouched.
+- **Changes / files (UI/UX refinement strictly scoped; ZERO changes to pricing/discount math, cart ownership/sync, server-authoritative totals, auth/authorization, checkout validation rules, `ShopOrderRepository`, `MyFatoorahController` business/payment/callback/webhook logic, `database/`, `config/`, `.github/`, or `main`):**
+  - **Scoped Checkout Stylesheet (`public/web_assets/css/phase07-checkout.css` mirrored identically to `web_assets/css/phase07-checkout.css` at `?v=04`):**
+    - Scoped under `.sq-checkout-header` and `.sq-checkout-page` using approved StyroQ design tokens (`#00acee` cyan, `#0e1319` dark, `#f8fafc` canvas, `#ffffff` cards, `#e2e8f0` borders, `#dc2626` validation errors, `#0f6b3e`/`#e6f6ee` savings banner).
+    - Desktop two-column grid (`minmax(0, 1fr) 380px` / `400px` at `>= 1200px`) with flush top alignment and sticky Order Summary card (`position: sticky; top: 96px; align-self: start;`).
+    - Overrode legacy theme `body { overflow-x: hidden; }` and `section { overflow: hidden; }` (`style.css:1608`) on desktop checkout ancestors (`overflow: visible !important;`) so viewport sticky positioning works cleanly while retaining `overflow-x: clip` on `< 992px`.
+    - Suppressed stray browser `<select>` triangle (`appearance: none !important;`, `::-ms-expand { display: none; }`, `::picker-icon { display: none; }`) so only the single clean SVG chevron renders in both LTR and RTL.
+    - Selectable shipping radio cards (`.sq-shipping-card`) with active cyan border/tint, accessible radio indicators, hover/focus-visible states, and aligned `tabular-nums` KWD/د.ك pricing.
+    - Full RTL/LTR logical properties, responsive single-column tablet/mobile layout (`<= 991.98px` / `<= 767.98px`), `padding-bottom: 84px` mobile bottom clearance for floating WhatsApp/Gmail FABs, and `prefers-reduced-motion` support.
+  - **Checkout View (`resources/views/web/shop/checkout.blade.php`):**
+    - Moved `@section('title', ...)` outside `@section('css')`, linked `phase07-checkout.css?v=04`, removed legacy inline `<style>` hacks.
+    - Added Phase 05/06 dark banner header and `Home / Cart / Checkout` breadcrumb.
+    - Computed exact integer-fils server-authoritative totals snapshot (`serverOriginalSubtotalFils`, `serverDiscountedSubtotalFils`, `serverDiscountSavingsFils`, shipping `cost_fils`) matching `ShopOrderRepository::create` (`payment_amount`) to the exact fil.
+    - Fixed `old()` vs `auth()->user()` prefill bug: user profile defaults populate `fname`, `lname`, `email` ONLY when `!$hasOldInput`, so validation redirects preserve every customer edit including cleared fields and leading-zero postcodes (`00123`). Replaced raw `"{{ old(...) }}"` JS string interpolation with `@json(...)`.
+    - Preserved all 12 checkout field `name` attributes and required rules; added explicit `<label for>`, required `*` indicators, `autocomplete`, `inputmode`, `type="tel"`, and `type="text" inputmode="numeric"` for `postcode`.
+    - Added persistent top-level `@if ($errors->any())` alert summary (`role="alert"`), per-field `@error` inline messages (`.sq-field-error`), `is-invalid` / `aria-invalid="true"` states, and deduped `window.styroqToast.error` (`id: 'checkout-errors'`).
+    - Reused approved Phase 06 Order Summary visual language including per-item breakdown, strikethrough original prices, shipping row, final payable total, and conditional soft-green savings banner (`You're saving KWD {amount} from offers` / `أنت توفّر د.ك {المبلغ} من العروض`).
+    - Added double-submit guard (`submitting` lock + spinner + `checkValidity()` check + `pageshow` reset for browser back-navigation) and `window.styroqToast.loading` (`id: 'checkout-submit'`); never displays payment success toast on client submit.
+  - **Cart Payment-Failure Feedback (`resources/views/web/shop/cart.blade.php`):**
+    - Minimal surgical addition displaying a persistent inline error alert (`role="alert"`) and `window.styroqToast.error` (`id: 'payment-error'`) when `MyFatoorahController@checkout` redirects back to `route('web.cart.index')` with `payment` errors. All Phase 06 cart markup/CSS/cache-busters preserved untouched.
+  - **Payment Selection View Polish (`resources/views/myfatoorah/checkout.blade.php`):**
+    - Added `<meta charset="utf-8">`, responsive viewport meta, and lightweight StyroQ brand styling (`#00acee` pay button, `#f8fafc` canvas, centered card container, hover/focus-visible states on `.mf-card-container`).
+    - Preserved `<html lang>`, `dir`, all `mf-*` IDs/classes, `vendors/myfatoorah/js/checkout.js`, `mfCallback`, and all `@include('myfatoorah.includes.*')` verbatim.
+  - **Tests (`tests/Feature/Phase07CheckoutUiRefinementTest.php`):**
+    - Added 14 regression tests (183 assertions) covering mirrored CSS & `?v=04` cache-buster, CSS architecture rules, guest/empty-cart redirects (EN/AR), populated checkout rendering & 12 field attributes/totals/savings/double-submit guard (EN/AR), invalid submission preserving `old()` input & inline errors (EN/AR), mocked gateway failure redirect to `/cart` with persistent error & intact cart (EN/AR), and mocked valid checkout creating order with exact `payment_amount` and rendering responsive `myfatoorah.checkout` (EN/AR).
+- **Functional & Security Preservation:**
+  - Zero changes to server-side pricing/discount formulas, cart ownership/locking, order creation/idempotency, MyFatoorah credentials/callbacks/webhooks/reconciliation, or auth/authorization middleware. No real payment transactions or production orders were created.
+- **Verification & Test Evidence:**
+  - **Full PHPUnit suite** (PHP 8.4.28, isolated `vendor/`, synthetic `APP_KEY`, `-d memory_limit=512M`): **`OK (312 tests, 3030 assertions)`** — 0 failures, 0 errors (run at `?v=02`).
+  - **Targeted `Phase07CheckoutUiRefinementTest`** after `?v=04` CSS sticky fix: **`OK (14 tests, 183 assertions)`**.
+  - **Live browser verification (`http://127.0.0.1:8096` baseline vs `http://127.0.0.1:8097` Phase 07):**
+    - Unauthenticated `/en/checkout` & `/ar/checkout` redirect to `/login`.
+    - **0px horizontal overflow** across `1440×900`, `768×1024`, `390×844`, and `375×812` in both EN and AR.
+    - **Flush top alignment & desktop sticky summary (`?v=04`):** at `scrollY = 0`, `.sq-checkout-card` and `<aside id="order_review">` both sit at `top: 316.11px` (`topDiff = 0px`); at `scrollY = 500`, `<aside>` sticks cleanly at `top: 96px` in both EN and AR.
+    - **Country `<select>` chevron fix:** stray black `▼` triangle removed in both EN and AR; single clean SVG chevron remains.
+    - **Shipping radio cards & totals:** exact match with cart subtotal (`24.463 KWD` + savings `2.537 KWD`, integer-fils unit rounding `12.538` matching `ShopOrderRepository::create` exactly); switching Standard (`2.000`) -> Express (`4.000`) -> Factory Pickup (`0.000`) updates total accurately (`26.463` -> `28.463` -> `24.463 KWD`).
+    - **Validation & gateway-failure flows:** whitespace/missing required fields redirect back with `.sq-checkout-error-summary`, `.sq-field-error`, floating error toast, and preserved custom edits (`CustomAhmad`, `00123`, notes). Valid submit against unavailable local gateway redirects cleanly to `/en/cart` with persistent `role="alert"` error banner + toast and preserves all 3 cart items (4 units).
+    - **Zero overlap** between checkout form/summary/CTA and floating WhatsApp/Gmail FABs on mobile; **0 application JS console errors**.
+    - `preview-phase07.sqlite` reset to clean showcase state (`28` products, buyer cart qty `4`, `3` shipping methods, `0` test orders).
+- **Local Testing Limitation:**
+  - Live MyFatoorah payment transactions and third-party hosted payment page flows cannot be executed safely in the isolated local preview without sandbox/production credentials. Gateway initiation, exact `payment_amount` snapshots, and failure handling were verified via mocked PHPUnit tests and the local gateway-unavailable redirect path.
+- **Local preview URLs:**
+  - Phase 06 baseline: `http://127.0.0.1:8096`
+  - Phase 07 active preview: `http://127.0.0.1:8097`
+- **Commit / PR:** Branch `ui/phase-07-checkout`, implementation commit `1e95e42`, [Draft PR #8](https://github.com/MustafaGaberr/styroQ/pull/8) targeting `ui/phase-06-shopping-cart` (`[Phase 07] Checkout & Payment UI/UX Refinement`). **Not** merged.
+- **Phase 10 Future Backlog Retained (Unchanged):**
+  - Contact cards equal heights across desktop and tablet.
+  - Entire blog cards clickable (preserving localized URLs and keyboard accessibility).
+  - Industrial product-card hover overlay and title contrast on product category pages.
+- **Production release:** **Not deployed** — no PR merged, no push to `main`, no Phase 08 started.
+- **Owner approval / Status:** **Draft PR #8 open — Awaiting owner approval**.
+
+#### Phase 07 Follow-up Polish — 2-Column Kuwait Shipping Zones Grid & Sticky Summary Balance (27 December 2026)
+- **Production Shipping Model Verified (Read-Only Backup):**
+  - Inspected `shop_shipping_methods` in the production database backup (`styroqco_db.sql`): shipping options are **8 Kuwait delivery areas/zones** (`3.000`–`10.000 KWD`), not "Standard / Express" tiers: Mubarak Al-Kabeer (`3.000`), Capital And Hawalli (`3.000`), Al Sulaibikhat and Doha (`5.000`), Jahra (`5.000`), Al Farwaniyah (`3.000`), Jaber Al-Ahmad (`5.000`), Ahmadi (`6.000`), and Border areas (`10.000`).
+- **Scope (`public/web_assets/css/phase07-checkout.css` mirrored to `web_assets/css/phase07-checkout.css` at `?v=05`, `resources/views/web/shop/checkout.blade.php`, `tests/Feature/Phase07CheckoutUiRefinementTest.php`):**
+  - Converted `.sq-shipping-list` from a tall single-column stack into a compact responsive **2-column grid** (`4` rows × `2` columns on desktop/tablet, `1` column on `<= 575.98px`) with tighter `.sq-shipping-card` sizing (`min-height: 52px`, `padding: 12px 14px`).
+  - Tightened vertical rhythm on `.sq-checkout-main` (`gap: 18px`), `.sq-checkout-card` (`padding: 22px 24px`), and `textarea#message` (`rows="3"`, `min-height: 88px`).
+  - Tuned sticky Order Summary offset to `top: 88px` (flush top alignment at `scrollY = 0` with `topDiff = 0px`, sticking smoothly beside the form on scroll).
+  - Updated isolated `seed_phase07_checkout_fixtures.php` (outside Git) and `preview-phase07.sqlite` with the 8 real Kuwait delivery zones and prices (`3.000`–`10.000 KWD`).
+  - Synchronized cache-buster assertion (`?v=05`) in `Phase07CheckoutUiRefinementTest.php`.
+- **Verification:**
+  - **Tests:** Intentionally **not** re-run per owner request (`ومتعملش تيستات بعد ما تطبق`).
+  - **Browser (`http://127.0.0.1:8097`):** Verified `phase07-checkout.css?v=05`, 2-column × 4-row Kuwait shipping grid on desktop EN/AR, 1-column × 8-row grid on mobile (`390×844`), `0px` horizontal overflow, `topDiff = 0px` at `scrollY = 0`, sticky `<aside id="order_review">` at `top: 88px` after `450px` scroll, and accurate total update (`Mubarak Al-Kabeer` `27.463 KWD` → `Border areas` `34.463 KWD`, `+7.000 KWD`).
