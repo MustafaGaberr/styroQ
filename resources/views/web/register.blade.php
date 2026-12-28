@@ -1,14 +1,10 @@
 @extends('web.layouts.app')
 
-@section('css')
-
 @section('title', config('app.name').' | '.__('web.register'))
+
+@section('css')
 <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.min.css" rel="stylesheet">
-<style>
-    input{
-        color: rgb(24, 24, 24) !important;
-    }
-</style>
+<link rel="stylesheet" href="{{ asset('web_assets/css/phase03-authentication.css?v=01') }}">
 @endsection
 
 @section('js')
@@ -30,66 +26,57 @@
 @section('content')
 <div class="content-wrapper pad-none">
     <div class="content-inner">
-        <!-- Coming Soon Section -->
-        <section id="coming-soon" class="coming-soon pad-top-90 typo-white section-bg-img" data-bg="{{asset('web_assets/images/bg/pattern-bg.jpg')}}">
+        <!-- Authentication Section -->
+        <section id="coming-soon" class="coming-soon sq-auth-section typo-white section-bg-img" dir="{{ __('web.dir') }}" data-bg="{{asset('web_assets/images/bg/pattern-bg.jpg')}}">
             <div class="container">
-                <!-- Row -->
-                <div class="row pt-4">
-                    <!-- Col -->
-                    <div class="col-md-12 ">
-                        <div class="cs-wrap">
-                            <div class="cs-content">
-                                <div class="section-title text-center">
-                                    <h2 class="section-title">{{__('web.register')}}</h2>
-                                    <span class="border-bottom border-white center"></span>
+                <div class="sq-auth-card">
+                    <div class="cs-wrap">
+                        <div class="cs-content">
+                            <div class="section-title sq-auth-header text-center">
+                                <h2 class="section-title">{{__('web.register')}}</h2>
+                                <span class="border-bottom border-white center"></span>
+                            </div>
+                            <p class="sq-auth-subtitle">{{__('web.welcome_to', ['name' => config('app.name')])}}</p>
+                            <div class="login-form">
+                                @if ($errors->any())
+                                <div class="alert alert-danger" role="alert">
+                                    <ul>
+                                        @foreach ($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                        @endforeach
+                                    </ul>
                                 </div>
-                                <!-- Day Counter -->
-                                <div class="day-counter-wrapper pt-5 day-counter-1 day-counter-transparent text-center">
-                                    <p class="w-50 mx-auto mb-3 pb-4 pt-3">{{__('web.welcome_to', ['name' => config('app.name')])}}</p>
-                                </div>
-                                <div class="row">
-                                    <div class="col-md-6 offset-md-3">
-                                        <div class="login-form">
-                                            @if ($errors->any())
-                                            <div class="alert alert-danger text-center">
-                                                <ul>
-                                                    @foreach ($errors->all() as $error)
-                                                    <li>{{ $error }}</li>
-                                                    @endforeach
-                                                </ul>
-                                            </div>
-                                            @endif
-                                            <form action="{{route('web.register')}}" method="post">
-                                                @csrf
-                                                {{-- <label for="name" class="text-start ps-2">{{__('web.user_name')}}</label> --}}
-                                                <input type="text" name="name" placeholder="{{__('web.name')}}" value="{{old('name')}}" class="form-control mb-4 {{$errors->has('name') ? 'is-invalid' : ''}}" required>
-                                                {{-- <input type="text" name="phone" placeholder="{{__('web.phone')}}" value="{{old('phone')}}" class="form-control mb-4 {{$errors->has('phone') ? 'is-invalid' : ''}}" required> --}}
-                                                <input type="email" name="email" placeholder="{{__('web.email')}}" value="{{old('email')}}" class="form-control mb-4 {{$errors->has('password') ? 'is-invalid' : ''}}" required>
-                                                <input type="password" name="password" placeholder="{{__('web.password')}}" class="form-control mb-4 {{$errors->has('password') ? 'is-invalid' : ''}}" required>
-                                                <input type="password" name="password_confirmation" placeholder="{{__('web.password_confirmation')}}" class="form-control mb-4 {{$errors->has('password') ? 'is-invalid' : ''}}" required>
-                                                
-                                                <button type="submit" class="btn btn-default w-100 mt-4">{{__('web.register')}}</button>
-                                            </form>
-                                        </div>
+                                @endif
+                                <form action="{{route('web.register')}}" method="post">
+                                    @csrf
+                                    {{-- <label for="name" class="text-start ps-2">{{__('web.user_name')}}</label> --}}
+                                    <div class="sq-auth-field">
+                                        <input type="text" name="name" placeholder="{{__('web.name')}}" value="{{old('name')}}" class="form-control {{$errors->has('name') ? 'is-invalid' : ''}}" @if($errors->has('name')) aria-invalid="true" @endif autocomplete="name" required>
                                     </div>
-                                </div>
-                                <!-- .day-counter-wrapper -->
-                                <!-- Newsletter -->
-                                
+                                    {{-- <input type="text" name="phone" placeholder="{{__('web.phone')}}" value="{{old('phone')}}" class="form-control mb-4 {{$errors->has('phone') ? 'is-invalid' : ''}}" required> --}}
+                                    <div class="sq-auth-field">
+                                        <input type="email" name="email" placeholder="{{__('web.email')}}" value="{{old('email')}}" class="form-control {{$errors->has('email') ? 'is-invalid' : ''}}" @if($errors->has('email')) aria-invalid="true" @endif autocomplete="email" required>
+                                    </div>
+                                    <div class="sq-auth-field">
+                                        <input type="password" name="password" placeholder="{{__('web.password')}}" class="form-control {{$errors->has('password') ? 'is-invalid' : ''}}" @if($errors->has('password')) aria-invalid="true" @endif autocomplete="new-password" required>
+                                    </div>
+                                    <div class="sq-auth-field">
+                                        <input type="password" name="password_confirmation" placeholder="{{__('web.password_confirmation')}}" class="form-control {{$errors->has('password_confirmation') || $errors->has('password') ? 'is-invalid' : ''}}" @if($errors->has('password_confirmation') || $errors->has('password')) aria-invalid="true" @endif autocomplete="new-password" required>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-default w-100 mt-4">{{__('web.register')}}</button>
+                                </form>
                             </div>
                         </div>
                     </div>
-                    <!-- Col -->
-                    <div class="col-md-12 text-center mt-2">
-                        <a href="{{route('web.login.show')}}">{{__('web.login_now')}}</a>
+                    <div class="sq-auth-footer">
+                        <a href="{{route('web.login.show')}}" class="sq-auth-switch-link">{{__('web.login_now')}}</a>
                     </div>
-                    
                 </div>
-                <!-- Row -->
             </div>
             <!-- Container -->
         </section>
-        <!-- Coming Soon Section End -->
+        <!-- Authentication Section End -->
     </div>
 </div>
 @endsection
