@@ -61,8 +61,12 @@ class Phase04ShopUiRefinementTest extends TestCase
         $this->assertFileExists($rootCss);
         $this->assertFileExists($publicCss);
         $this->assertSame(file_get_contents($rootCss), file_get_contents($publicCss));
-        $this->assertStringContainsString('.sq-shop-page', (string) file_get_contents($publicCss));
-        $this->assertStringContainsString('phase04-shop.css?v=03', (string) file_get_contents(resource_path('views/web/shop/products.blade.php')));
+        $css = (string) file_get_contents($publicCss);
+        $this->assertStringContainsString('.sq-shop-page', $css);
+        $this->assertMatchesRegularExpression('~\.product-img\.sq-product-media\s*\{[^}]*aspect-ratio:\s*1\s*/\s*1\s*;~', $css);
+        $this->assertMatchesRegularExpression('~\.sq-product-media-link\s*\{[^}]*padding:\s*0\s*;~', $css);
+        $this->assertMatchesRegularExpression('~\.sq-product-media img\s*\{[^}]*object-fit:\s*cover\s*;~', $css);
+        $this->assertStringContainsString('phase04-shop.css?v=04', (string) file_get_contents(resource_path('views/web/shop/products.blade.php')));
     }
 
     #[DataProvider('locales')]
@@ -75,7 +79,7 @@ class Phase04ShopUiRefinementTest extends TestCase
         $response->assertOk();
 
         // Scoped Phase 04 stylesheet & containers
-        $response->assertSee('web_assets/css/phase04-shop.css?v=03', false);
+        $response->assertSee('web_assets/css/phase04-shop.css?v=04', false);
         $response->assertSee('class="content-wrapper pad-none shop-page sq-shop-page"', false);
         $response->assertSee('class="container shop" dir="'.$dir.'"', false);
         $response->assertSee('sq-shop-filter-box', false);
