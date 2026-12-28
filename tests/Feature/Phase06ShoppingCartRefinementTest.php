@@ -74,7 +74,7 @@ class Phase06ShoppingCartRefinementTest extends TestCase
         $this->assertStringContainsString('phase02-header-footer.css?v=05', $appView);
 
         $productView = (string) file_get_contents(resource_path('views/web/shop/product.blade.php'));
-        $this->assertStringContainsString('phase05-product-details.css?v=11', $productView);
+        $this->assertStringContainsString('phase05-product-details.css?v=12', $productView);
 
         $cartView = (string) file_get_contents(resource_path('views/web/shop/cart.blade.php'));
         $this->assertStringContainsString('phase06-shopping-cart.css?v=03', $cartView);
