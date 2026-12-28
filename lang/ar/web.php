@@ -197,5 +197,25 @@ return [
     'required_fields_note' => 'يرجى مراجعة الحقول الموضحة والمحاولة مرة أخرى.',
     'full_name' => 'الاسم الكامل',
     'orders_count_label' => 'الطلبات',
-    
+
+    // Customer account verification
+    'back_to_top' => 'العودة للأعلى',
+    'email_change_verification_note' => 'يتطلب تغيير البريد الإلكتروني تأكيد هويتك ثم تأكيد ملكية البريد الجديد قبل تفعيله.',
+    'current_password_required_for_email' => 'يرجى إدخال كلمة المرور الحالية لطلب تغيير البريد الإلكتروني.',
+    'email_verification_sent' => 'أرسلنا رابط تأكيد إلى :email. سيظل بريدك الحالي فعالاً حتى تؤكد العنوان الجديد.',
+    'email_verification_pending' => 'طلب تغيير البريد الإلكتروني إلى :email بانتظار التأكيد. اضغط على الرابط المرسل إلى البريد الجديد لتفعيله.',
+    'cancel_pending_email' => 'إلغاء الطلب',
+    'email_change_cancelled' => 'تم إلغاء طلب تغيير البريد الإلكتروني.',
+    'email_verification_invalid' => 'رابط تأكيد البريد الإلكتروني غير صالح أو منتهي الصلاحية.',
+    'email_updated_verified' => 'تم تأكيد وتفعيل بريدك الإلكتروني الجديد بنجاح.',
+    'email_already_taken' => 'هذا البريد الإلكتروني مسجل لحساب آخر بالفعل.',
+    'fresh_confirmation_required' => 'لأمان حسابك، يرجى إعادة تأكيد هويتك قبل إتمام هذا التغيير.',
+    'identity_confirmed' => 'تم تأكيد هويتك لمدة 10 دقائق.',
+    'identity_confirmed_badge' => 'تم تأكيد الهوية',
+    'confirm_identity_prompt' => 'قبل تعيين كلمة مرور أو تغيير البريد الإلكتروني لهذا الحساب المرتبط بـ Google، يرجى إعادة تأكيد هويتك.',
+    'confirm_with_google' => 'التأكيد عبر Google',
+    'send_reconfirm_link' => 'إرسال رابط تأكيد إلى البريد',
+    'reconfirmation_link_sent' => 'أرسلنا رابط تأكيد هوية لمرة واحدة إلى بريدك الإلكتروني الحالي.',
+    'reconfirmation_invalid' => 'رابط تأكيد الهوية غير صالح أو منتهي الصلاحية.',
+    'google_reconfirm_failed' => 'تعذر تأكيد الهوية عبر Google. يرجى المحاولة بالحساب المرتبط نفسه.',
 ];

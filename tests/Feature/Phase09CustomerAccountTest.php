@@ -2,14 +2,24 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\Web\AccountController;
+use App\Mail\AccountEmailChangeNoticeMail;
+use App\Mail\AccountReconfirmationMail;
+use App\Mail\VerifyAccountEmailChangeMail;
 use App\Models\User;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Bootstrap\LoadConfiguration;
 use Illuminate\Foundation\Bootstrap\SetRequestForConsole;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\View;
+use Laravel\Socialite\Contracts\Provider;
+use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\User as GoogleUser;
+use Mockery;
 use Monolog\Handler\NullHandler;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
@@ -36,6 +46,8 @@ class Phase09CustomerAccountTest extends TestCase
                 'database.connections.sqlite.database' => ':memory:',
                 'session.driver' => 'array',
                 'cache.default' => 'array',
+                'cache.limiter' => 'array',
+                'mail.default' => 'array',
                 'debugbar.enabled' => false,
                 'hashing.bcrypt.rounds' => 4,
                 'logging.default' => 'null',
@@ -84,6 +96,7 @@ class Phase09CustomerAccountTest extends TestCase
         ]));
 
         DB::purge('sqlite');
+        DB::statement('CREATE TABLE password_resets (email TEXT NOT NULL, token TEXT NOT NULL, created_at TEXT NULL)');
         DB::statement('CREATE TABLE users (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, email TEXT NOT NULL UNIQUE, password TEXT NULL, google_id TEXT NULL, remember_token TEXT NULL, created_at TEXT NULL, updated_at TEXT NULL)');
         DB::statement('CREATE TABLE shop_carts (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, product_id INTEGER, qty INTEGER, created_at TEXT NULL, updated_at TEXT NULL)');
         DB::statement('CREATE TABLE shop_countries (id INTEGER PRIMARY KEY AUTOINCREMENT, name_en TEXT, name_ar TEXT)');
@@ -237,7 +250,7 @@ class Phase09CustomerAccountTest extends TestCase
 
         $response = $this->actingAs($owner, 'web')->get('/'.$locale.'/account');
         $response->assertOk();
-        $response->assertSee('web_assets/css/phase09-customer-account.css?v=02', false);
+        $response->assertSee('web_assets/css/phase09-customer-account.css?v=03', false);
         $response->assertSee(route('web.account.profile'), false);
         $response->assertSee(route('web.account.orders'), false);
         $response->assertSee(__('web.my_account'), false);
@@ -273,11 +286,11 @@ class Phase09CustomerAccountTest extends TestCase
             ->assertSessionHasErrors('email', null, 'profile')
             ->assertSessionHasInput('name', 'Preserved Name');
 
-        // Valid update persists name/email and ignores spoofed google_id / password
+        // Valid name-only update persists name and ignores spoofed google_id / password
         $response = $this->actingAs($owner, 'web')
             ->put('/en/account/profile', [
                 'name' => 'Ahmad Updated',
-                'email' => 'ahmad-new@example.test',
+                'email' => 'owner@example.test',
                 'google_id' => 'attacker-injected-google-id',
                 'password' => 'attacker-password',
             ]);
@@ -287,9 +300,20 @@ class Phase09CustomerAccountTest extends TestCase
 
         $fresh = $owner->fresh();
         $this->assertSame('Ahmad Updated', $fresh->name);
-        $this->assertSame('ahmad-new@example.test', $fresh->email);
+        $this->assertSame('owner@example.test', $fresh->email);
         $this->assertNull($fresh->google_id);
         $this->assertSame($originalPassword, $fresh->password);
+
+        // Changing email requires current_password and never switches email before verification
+        $this->actingAs($owner, 'web')
+            ->from('/en/account')
+            ->put('/en/account/profile', [
+                'name' => 'Ahmad Updated',
+                'email' => 'ahmad-new@example.test',
+            ])
+            ->assertRedirect('/en/account')
+            ->assertSessionHasErrors('current_password', null, 'profile');
+        $this->assertSame('owner@example.test', $owner->fresh()->email);
     }
 
     public function test_password_update_requires_valid_current_password_for_password_accounts(): void
@@ -322,23 +346,40 @@ class Phase09CustomerAccountTest extends TestCase
         $this->assertTrue(Hash::check('NewValidPass123!', $owner->fresh()->password));
     }
 
-    public function test_google_only_user_can_set_password_without_current_password_and_keeps_google_link(): void
+    public function test_google_only_user_requires_fresh_confirmation_before_setting_password_and_keeps_google_link(): void
     {
         ['google' => $googleUser] = $this->prepareDatabase('en');
 
+        // Without fresh identity confirmation, password fields stay locked behind reconfirmation buttons
         $page = $this->actingAs($googleUser, 'web')->get('/en/account');
         $page->assertOk()
             ->assertSee(__('web.google_connected'), false)
-            ->assertSee(__('web.set_password'), false)
-            ->assertDontSee('name="current_password"', false);
+            ->assertSee(__('web.confirm_with_google'), false)
+            ->assertSee(__('web.send_reconfirm_link'), false)
+            ->assertDontSee('name="current_password"', false)
+            ->assertDontSee('name="password"', false);
 
+        // Direct PUT without fresh confirmation must fail closed
         $this->actingAs($googleUser, 'web')
+            ->from('/en/account')
+            ->put('/en/account/password', [
+                'password' => 'GoogleUserPass123!',
+                'password_confirmation' => 'GoogleUserPass123!',
+            ])
+            ->assertRedirect('/en/account')
+            ->assertSessionHasErrors('password', null, 'password');
+        $this->assertNull($googleUser->fresh()->password);
+
+        // Once freshly reconfirmed, setting password succeeds and consumes the confirmation marker
+        $this->actingAs($googleUser, 'web')
+            ->withSession([\App\Http\Controllers\Web\AccountController::RECONFIRMED_AT_SESSION_KEY => now()->timestamp])
             ->put('/en/account/password', [
                 'password' => 'GoogleUserPass123!',
                 'password_confirmation' => 'GoogleUserPass123!',
             ])
             ->assertRedirect(route('web.account.profile'))
-            ->assertSessionHas('account_success');
+            ->assertSessionHas('account_success')
+            ->assertSessionMissing(\App\Http\Controllers\Web\AccountController::RECONFIRMED_AT_SESSION_KEY);
 
         $fresh = $googleUser->fresh();
         $this->assertSame('google-sub-12345', $fresh->google_id);
@@ -386,7 +427,7 @@ class Phase09CustomerAccountTest extends TestCase
         $expectedShipping = $locale === 'ar' ? 'العاصمة وحولي' : 'Capital And Hawalli';
         $expectedCountry = $locale === 'ar' ? 'الكويت' : 'Kuwait';
 
-        $response->assertSee('web_assets/css/phase09-customer-account.css?v=02', false)
+        $response->assertSee('web_assets/css/phase09-customer-account.css?v=03', false)
             ->assertSee('INV-201', false)
             ->assertSee('owner@example.test', false)
             ->assertSee('9.000', false) // 4.500 * 2 (previously broken bug)
@@ -403,6 +444,205 @@ class Phase09CustomerAccountTest extends TestCase
         $denied = $this->actingAs($other, 'web')->get('/'.$locale.'/th/orders/201');
         $denied->assertNotFound()->assertDontSee('owner@example.test', false);
         $this->assertSame('no-store, private', $this->normalizedCacheControl($denied->headers->get('Cache-Control')));
+    }
+
+    public function test_verified_email_change_flow_preserves_orders_invalidates_resets_and_rotates_token(): void
+    {
+        ['owner' => $owner, 'other' => $other] = $this->prepareDatabase('en');
+        Mail::fake();
+
+        DB::table('password_resets')->insert([
+            ['email' => 'owner@example.test', 'token' => 'old-reset-token', 'created_at' => now()->toDateTimeString()],
+        ]);
+        $originalRemember = $owner->remember_token;
+
+        // Requesting email change with valid current_password sends verification mail and keeps OLD email active
+        $this->actingAs($owner, 'web')
+            ->put('/en/account/profile', [
+                'name' => 'Ahmad Verified',
+                'email' => 'new-owner@example.test',
+                'current_password' => 'OldPassword123!',
+            ])
+            ->assertRedirect(route('web.account.profile'))
+            ->assertSessionHas('account_success');
+
+        $this->assertSame('owner@example.test', $owner->fresh()->email);
+        $this->assertSame('Ahmad Verified', $owner->fresh()->name);
+
+        $verifyUrl = null;
+        Mail::assertSent(VerifyAccountEmailChangeMail::class, function (VerifyAccountEmailChangeMail $mail) use (&$verifyUrl) {
+            $verifyUrl = $mail->verificationUrl;
+
+            return $mail->hasTo('new-owner@example.test');
+        });
+        Mail::assertSent(AccountEmailChangeNoticeMail::class, fn ($mail) => $mail->hasTo('owner@example.test'));
+        $this->assertNotNull($verifyUrl);
+
+        // Tampered signature rejected
+        $this->actingAs($owner, 'web')
+            ->get($verifyUrl.'x')
+            ->assertRedirect(route('web.account.profile'))
+            ->assertSessionHasErrors('email', null, 'profile');
+        $this->assertSame('owner@example.test', $owner->fresh()->email);
+
+        // A valid link must also expire even if a cache backend retains its record.
+        $this->travel(31)->minutes(function () use ($owner, $verifyUrl) {
+            $this->actingAs($owner, 'web')->get($verifyUrl)
+                ->assertSessionHasErrors('email', null, 'profile');
+            $this->assertSame('owner@example.test', $owner->fresh()->email);
+        });
+
+        // Wrong user cannot verify someone else's email change
+        $this->actingAs($other, 'web')
+            ->get($verifyUrl)
+            ->assertRedirect(route('web.account.profile'))
+            ->assertSessionHasErrors('email', null, 'profile');
+        $this->assertSame('owner@example.test', $owner->fresh()->email);
+
+        // Owner clicks valid signed verification link -> email switches, tokens cleared, order email untouched
+        $this->actingAs($owner, 'web')
+            ->get($verifyUrl)
+            ->assertRedirect(route('web.account.profile'))
+            ->assertSessionHas('account_success');
+
+        $this->assertNull(Cache::get('styroq:pending-email:'.$owner->id));
+        $this->actingAs($owner->fresh(), 'web')->get($verifyUrl)
+            ->assertSessionHasErrors('email', null, 'profile');
+
+        $fresh = $owner->fresh();
+        $this->assertSame('new-owner@example.test', $fresh->email);
+        $this->assertNotSame($originalRemember, $fresh->remember_token);
+        $this->assertSame(0, DB::table('password_resets')->where('email', 'owner@example.test')->count());
+        $this->assertSame('owner@example.test', DB::table('shop_orders')->where('id', 201)->value('email'));
+    }
+
+    public function test_pending_email_change_can_be_cancelled(): void
+    {
+        ['owner' => $owner] = $this->prepareDatabase('en');
+        Mail::fake();
+
+        $this->actingAs($owner, 'web')->put('/en/account/profile', [
+            'name' => 'Ahmad Owner',
+            'email' => 'cancel-me@example.test',
+            'current_password' => 'OldPassword123!',
+        ])->assertRedirect(route('web.account.profile'));
+
+        $this->assertNotNull(Cache::get('styroq:pending-email:'.$owner->id));
+
+        $this->actingAs($owner, 'web')->delete('/en/account/email/pending')
+            ->assertRedirect(route('web.account.profile'))
+            ->assertSessionHas('account_success');
+
+        $this->assertNull(Cache::get('styroq:pending-email:'.$owner->id));
+        $this->assertSame('owner@example.test', $owner->fresh()->email);
+    }
+
+    public function test_google_only_account_reconfirmation_via_oauth_and_email_link(): void
+    {
+        ['google' => $googleUser] = $this->prepareDatabase('en');
+        Mail::fake();
+
+        // 1. Mismatched Google identity must NOT grant fresh confirmation
+        $this->actingAs($googleUser, 'web')
+            ->withSession([AccountController::RECONFIRM_USER_SESSION_KEY => $googleUser->id]);
+        $wrongIdentity = (new GoogleUser())->setRaw(['sub' => 'wrong-sub', 'email' => 'nadia@gmail.com', 'email_verified' => true])
+            ->map(['id' => 'wrong-sub', 'email' => 'nadia@gmail.com', 'name' => 'Wrong']);
+        $driver = Mockery::mock(Provider::class);
+        $driver->shouldReceive('user')->once()->andReturn($wrongIdentity);
+        Socialite::shouldReceive('driver')->once()->with('google')->andReturn($driver);
+
+        $this->get('/auth/google/callback')
+            ->assertRedirect(route('web.account.profile'))
+            ->assertSessionHasErrors('password', null, 'password')
+            ->assertSessionMissing(AccountController::RECONFIRMED_AT_SESSION_KEY);
+
+        // 2. Email one-time signed reconfirmation link works & unlocks password setup
+        $this->actingAs($googleUser, 'web')
+            ->post('/en/account/reconfirm/email')
+            ->assertRedirect(route('web.account.profile'));
+
+        $confirmUrl = null;
+        Mail::assertSent(AccountReconfirmationMail::class, function (AccountReconfirmationMail $mail) use (&$confirmUrl) {
+            $confirmUrl = $mail->confirmationUrl;
+
+            return $mail->hasTo('nadia@gmail.com');
+        });
+        $this->assertNotNull($confirmUrl);
+
+        $this->actingAs($googleUser, 'web')
+            ->get($confirmUrl)
+            ->assertRedirect(route('web.account.profile'))
+            ->assertSessionHas(AccountController::RECONFIRMED_AT_SESSION_KEY);
+
+        // Replay of single-use confirmation link must fail
+        $this->actingAs($googleUser, 'web')
+            ->get($confirmUrl)
+            ->assertRedirect(route('web.account.profile'))
+            ->assertSessionHasErrors('password', null, 'password');
+
+        // Setting password now succeeds & preserves google_id
+        $this->actingAs($googleUser, 'web')
+            ->withSession([AccountController::RECONFIRMED_AT_SESSION_KEY => now()->timestamp])
+            ->put('/en/account/password', [
+                'password' => 'BrandNewPass99!',
+                'password_confirmation' => 'BrandNewPass99!',
+            ])
+            ->assertRedirect(route('web.account.profile'))
+            ->assertSessionHas('account_success');
+
+        $fresh = $googleUser->fresh();
+        $this->assertSame('google-sub-12345', $fresh->google_id);
+        $this->assertTrue(Hash::check('BrandNewPass99!', $fresh->password));
+    }
+
+    public function test_account_password_update_is_rate_limited_after_repeated_failures(): void
+    {
+        ['owner' => $owner] = $this->prepareDatabase('en');
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->actingAs($owner, 'web')
+                ->from('/en/account')
+                ->put('/en/account/password', [
+                    'current_password' => 'WrongPass!',
+                    'password' => 'NewValidPass123!',
+                    'password_confirmation' => 'NewValidPass123!',
+                ])
+                ->assertRedirect('/en/account');
+        }
+
+        $limited = $this->actingAs($owner, 'web')
+            ->put('/en/account/password', [
+                'current_password' => 'WrongPass!',
+                'password' => 'NewValidPass123!',
+                'password_confirmation' => 'NewValidPass123!',
+            ]);
+        $limited->assertStatus(429);
+        $this->assertSame('no-store, private', $this->normalizedCacheControl($limited->headers->get('Cache-Control')));
+        $this->assertNotNull($limited->headers->get('Retry-After'));
+    }
+
+    public function test_matching_google_identity_confirms_the_account_for_ten_minutes(): void
+    {
+        ['google' => $user] = $this->prepareDatabase('en');
+        $identity = (new GoogleUser())->map(['id' => $user->google_id, 'email' => $user->email]);
+        $driver = Mockery::mock(Provider::class);
+        $driver->shouldReceive('user')->once()->andReturn($identity);
+        Socialite::shouldReceive('driver')->once()->with('google')->andReturn($driver);
+
+        $this->actingAs($user, 'web')
+            ->withSession([AccountController::RECONFIRM_USER_SESSION_KEY => $user->id])
+            ->get('/auth/google/callback')
+            ->assertRedirect(route('web.account.profile'))
+            ->assertSessionMissing(AccountController::RECONFIRM_USER_SESSION_KEY)
+            ->assertSessionHas(AccountController::RECONFIRMED_AT_SESSION_KEY);
+
+        $this->travel(11)->minutes(function () use ($user) {
+            $this->actingAs($user, 'web')->put('/en/account/password', [
+                'password' => 'NewValidPass123!',
+                'password_confirmation' => 'NewValidPass123!',
+            ])->assertSessionHasErrors('password', null, 'password');
+            $this->assertNull($user->fresh()->password);
+        });
     }
 
     private function normalizedCacheControl(?string $header): string

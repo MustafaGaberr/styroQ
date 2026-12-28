@@ -196,7 +196,25 @@ return [
     'required_fields_note' => 'Please check the highlighted fields and try again.',
     'full_name' => 'Full Name',
     'orders_count_label' => 'Orders',
-    
-    
-    
+
+    // Customer account verification
+    'back_to_top' => 'Back to top',
+    'email_change_verification_note' => 'Changing your email requires identity confirmation and verifying ownership of the new address before it takes effect.',
+    'current_password_required_for_email' => 'Please enter your current password to request an email change.',
+    'email_verification_sent' => 'We sent a verification link to :email. Your current email stays active until you confirm the new address.',
+    'email_verification_pending' => 'Pending email verification for :email. Click the link sent to that inbox to activate it.',
+    'cancel_pending_email' => 'Cancel Request',
+    'email_change_cancelled' => 'Pending email change request has been cancelled.',
+    'email_verification_invalid' => 'This email verification link is invalid or has expired.',
+    'email_updated_verified' => 'Your new email address has been verified and activated.',
+    'email_already_taken' => 'That email address is already registered to another account.',
+    'fresh_confirmation_required' => 'For your security, please re-confirm your identity before completing this change.',
+    'identity_confirmed' => 'Your identity has been confirmed for the next 10 minutes.',
+    'identity_confirmed_badge' => 'Identity confirmed',
+    'confirm_identity_prompt' => 'Before setting a password or changing your email on this Google-linked account, please re-confirm your identity.',
+    'confirm_with_google' => 'Confirm with Google',
+    'send_reconfirm_link' => 'Send Confirmation Link to Email',
+    'reconfirmation_link_sent' => 'We sent a one-time identity confirmation link to your current email address.',
+    'reconfirmation_invalid' => 'This identity confirmation link is invalid or has expired.',
+    'google_reconfirm_failed' => 'Google identity confirmation failed. Please try again with the linked Google account.',
 ];

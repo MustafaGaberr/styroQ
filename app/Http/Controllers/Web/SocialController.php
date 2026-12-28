@@ -22,10 +22,40 @@ class SocialController extends Controller
 
     public function callback(Request $request)
     {
+        $reconfirmUserId = $request->session()->pull(AccountController::RECONFIRM_USER_SESSION_KEY);
+        $signedIn = $request->user('web');
+
+        if ($reconfirmUserId !== null) {
+            try {
+                $identity = Socialite::driver('google')->user();
+                $isMatch = $identity instanceof GoogleUser
+                    && $signedIn !== null
+                    && (string) $signedIn->getAuthIdentifier() === (string) $reconfirmUserId
+                    && filled($signedIn->google_id)
+                    && is_string($identity->getId())
+                    && hash_equals((string) $signedIn->google_id, (string) $identity->getId());
+            } catch (Exception | TypeError) {
+                $isMatch = false;
+            }
+
+            if ($isMatch) {
+                $request->session()->regenerate();
+                $request->session()->put(AccountController::RECONFIRMED_AT_SESSION_KEY, now()->timestamp);
+
+                return redirect()->route('web.account.profile')
+                    ->with('account_success', __('web.identity_confirmed'))
+                    ->withHeaders(['Cache-Control' => 'private, no-store']);
+            }
+
+            return redirect()->route('web.account.profile')
+                ->withErrors(['password' => __('web.google_reconfirm_failed')], 'password')
+                ->withHeaders(['Cache-Control' => 'private, no-store']);
+        }
+
         try {
             $identity = Socialite::driver('google')->user();
             $user = $identity instanceof GoogleUser
-                ? $this->resolveGoogleUser($identity, $request->user('web'))
+                ? $this->resolveGoogleUser($identity, $signedIn)
                 : null;
         } catch (Exception | TypeError) {
             $user = null;

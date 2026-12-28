@@ -207,8 +207,20 @@ Route::group(['as' => 'web.', 'prefix' => LaravelLocalization::setLocale(), 'mid
 
     Route::group(["middleware" => ["auth"]], function () {
         Route::get('/account', [AccountController::class, 'profile'])->name('account.profile');
-        Route::put('/account/profile', [AccountController::class, 'updateProfile'])->name('account.profile.update');
-        Route::put('/account/password', [AccountController::class, 'updatePassword'])->name('account.password.update');
+        Route::put('/account/profile', [AccountController::class, 'updateProfile'])
+            ->middleware(ThrottleAuthentication::class.':account')->name('account.profile.update');
+        Route::get('/account/email/verify/{id}/{token}', [AccountController::class, 'verifyEmailChange'])
+            ->name('account.email.verify');
+        Route::delete('/account/email/pending', [AccountController::class, 'cancelEmailChange'])
+            ->name('account.email.cancel');
+        Route::post('/account/reconfirm/google', [AccountController::class, 'startGoogleReconfirmation'])
+            ->middleware(ThrottleAuthentication::class.':account')->name('account.reconfirm.google');
+        Route::post('/account/reconfirm/email', [AccountController::class, 'sendEmailReconfirmation'])
+            ->middleware(ThrottleAuthentication::class.':account')->name('account.reconfirm.email');
+        Route::get('/account/reconfirm/verify/{id}/{token}', [AccountController::class, 'verifyEmailReconfirmation'])
+            ->name('account.reconfirm.verify');
+        Route::put('/account/password', [AccountController::class, 'updatePassword'])
+            ->middleware(ThrottleAuthentication::class.':account')->name('account.password.update');
         Route::get('/account/orders', [AccountController::class, 'orders'])->name('account.orders');
         Route::resource('cart', CartsController::class);
         Route::post('/cart_update', [CartsController::class, 'update'])->name('cart_update');
