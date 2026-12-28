@@ -108,6 +108,7 @@ Historical sources: `Development report 12_Nov(1).pdf` (StyroQ security pages 3�
 | 26 Dec 2026, `7185885` / `56a373bb` | Composer / npm audits | Not captured in this run | 0 advisories / 0 vulnerabilities reported | Baseline sync and local audited candidate |
 | 26 Dec 2026, `40671ef` | Composer advisories in Guzzle, CommonMark, Carbon, phpseclib | 17 | 0 | CI passed; dry-run passed; actual deployment not confirmed at 26 Dec close |
 | 26 Dec 2026, CI `40671ef` | npm production audit | Not captured | 0 | CI passed |
+| 28 Dec 2026, `hotfix/laravel-debugbar-security` | `fruitcake/laravel-debugbar` (`require-dev`, `PKSA-446v-29x5-hzvx` / `GHSA-9m9p-542g-48mj`) | 1 (`v4.4.5`) | 0 (`v4.4.6`) | `composer audit --locked --format=plain`: 0 advisories; `composer audit --no-dev`: 0; `npm audit --omit=dev`: 0; awaiting owner approval & merge (not yet deployed) |
 
 The largest documented early runtime audit count is **96**, with **3 critical**. The latest reported Composer CI audit is **0**. This is a historical trend, not proof of 96 unique CVEs closed on the live host; scope, advisory feeds, versions, and timing differ. Do not add 53 + 32 + 28 + 17. Collect raw advisory IDs (CVE/GHSA) and affected package versions when available, deduplicate, and record the actual production release for exact closure counts. A clean dependency audit does not prove the absence of all application vulnerabilities.
 
@@ -131,6 +132,7 @@ The largest documented early runtime audit count is **96**, with **3 critical**.
 | SEC-14 | Production debug and SDK update risk | Production environment/debug disabled; payment SDK guard present; 16 Dec deployment | Deployed; verify guards for future releases |
 | SEC-15 | Historical Laravel advisory cited as CVE-2026-114509 in November report | November candidate had one critical advisory remaining; subsequently Laravel migrated 9 → 13.46.0 and Composer audit reported clean | Historical advisory identifier/affected range and exact closure need raw audit evidence; do not assert independently verified CVE resolution |
 | SEC-16 | New Composer advisories (17) | Targeted lockfile update `40671ef`, CI success | CI passed; actual deployment pending at 26 Dec close |
+| SEC-17 | `fruitcake/laravel-debugbar` `v4.4.5` (`require-dev`): stored requests accessible to remote clients behind a reverse proxy (`PKSA-446v-29x5-hzvx` / `GHSA-9m9p-542g-48mj`, Medium, CVSS 6.5, CWE-863; blocked Phase 02 auto-deploy run `52252616669`) | Targeted lockfile update `v4.4.5` → `v4.4.6` on `hotfix/laravel-debugbar-security` (upstream PR #2140); audit gates kept enabled | Hotfix PR prepared; awaiting owner approval & merge (not yet deployed) |
 
 ### 4.3. Latest security patch versions (26 Dec, `40671ef`)
 
@@ -164,6 +166,7 @@ Laravel stayed at 13.46.0 on this patch. Do not infer production versions from a
 | 26 Dec | Targeted dependency patch, audit and build; successful CI and deployment dry-run | `40671ef`; CI + dry-run links below | CI passed; production dry-run only; no live deployment at report cutoff |
 | 27 Dec reporting allocation | UI Phase 1 merged, CI passed, dry-run passed, deployed to production via GitHub Actions, and verified live on `https://styroq.com` (EN/AR) | `d726450` (on `main`); CI `52031559772`, dry-run `52031889364`, deploy `52032116382` (all `success`); 239 tests / 2,069 assertions; 49/49 live HTML/HTTP checks verified | **Deployed; production verified** |
 | 27 Dec reporting allocation | Consolidated CI/CD workflow (`.github/workflows/ci-cd.yml`) replacing `ci.yml` + `deploy-production.yml`; localized copyright content updated in `SiteDataTableSeeder.php` and `lang/ar/web.php` | `Symfony\Component\Yaml\Yaml::parseFile` OK; PHPUnit 238/239 w/o `.env` + `ExampleTest` & `Phase01GlobalUiFixesTest` OK (13 tests, 171 assertions) with synthetic `APP_KEY` | Committed & pushed to `main` — `StyroQ CI/CD` workflow triggered |
+| 28 Dec 2026 | Phase 02 PR #3 merged to `main` (`8099554`), auto-deploy blocked by `Composer security audit` (run `52252616669`); urgent targeted security hotfix updating `fruitcake/laravel-debugbar` `v4.4.5` → `v4.4.6` (`PKSA-446v-29x5-hzvx` / `GHSA-9m9p-542g-48mj`) | Branch `hotfix/laravel-debugbar-security`; `composer validate`, `--strict`, `audit --locked`, `audit --no-dev`, `npm audit --omit=dev` all clean (0 advisories/vulnerabilities); PHPUnit `OK (261 tests, 2232 assertions)` | Committed & pushed — Hotfix PR awaiting owner approval; **not yet deployed** |
 
 **26 Dec closing checkpoint:** [CI run 52002292796](https://github.com/MustafaGaberr/styroQ/actions/runs/52002292796) successful; 227 tests, 1,912 assertions, Composer and npm production audit clean, Vite build passed. [Production dry-run 52004220827](https://github.com/MustafaGaberr/styroQ/actions/runs/52004220827) successful (4m 3s), reported zero live web-root writes. Do not mark actual deploy complete without a later successful run and production health checks. [CI workflow](https://github.com/MustafaGaberr/styroQ/actions/workflows/ci.yml) · [Deployment workflow](https://github.com/MustafaGaberr/styroQ/actions/workflows/deploy-production.yml).
 
@@ -531,6 +534,48 @@ Additional historical observations from 1–2 November: inconsistent AR/EN produ
 - **Additional visual backlog item recorded:**
   - **Phase 10 — Contact Us:** Make all four existing contact cards equal in height across desktop and tablet, preserving their content, images, and icons.
 - **Status:** Local preview environment restored & verified on ports `8092` and `8093` — **Phase 04 has NOT been started.** No merge or deployment performed.
+
+### 28 December 2026 — Urgent Security Hotfix (`fruitcake/laravel-debugbar` v4.4.6) & Phase 02 Deployment Recovery
+
+- **Date/time and reporting day:** `2026-12-28 10:42 GMT+2` (Reporting day: **28 December 2026**).
+- **Phase / issue IDs:** Security Hotfix / `SEC-17` / Phase 02 Deployment Recovery.
+- **Before / root cause:**
+  - Phase 02 [PR #3](https://github.com/MustafaGaberr/styroQ/pull/3) was merged into `main` at commit `809955471e4d9174fa0aca121b0c48176ac9e40c` (`Merge pull request #3 from MustafaGaberr/ui/phase-02-header-footer`).
+  - Automatic `StyroQ CI/CD` deployment run [`52252616669`](https://github.com/MustafaGaberr/styroQ/actions/runs/52252616669) (`2026-12-28T08:00:29Z` – `08:01:11Z`) failed in job `Verify, Audit, Build & Package` at step `Composer security audit` (`composer audit --locked --format=plain`); the `deploy` job was skipped.
+  - Blocking advisory (development-only dependency under `require-dev`):
+    - **Package:** `fruitcake/laravel-debugbar`
+    - **Installed / locked version before fix:** `v4.4.5`
+    - **Advisory ID:** `PKSA-446v-29x5-hzvx` / [`GHSA-9m9p-542g-48mj`](https://github.com/fruitcake/laravel-debugbar/security/advisories/GHSA-9m9p-542g-48mj) (no CVE assigned)
+    - **Title:** Stored requests accessible to remote clients when behind a reverse proxy
+    - **Severity:** Medium (`CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:L/A:N`, score `6.5`, `CWE-863`)
+    - **Affected versions:** `>=4.1.0, <=4.4.5`
+    - **Reported:** `2026-12-27T18:44:20Z`
+    - **Patched stable version:** `v4.4.6` (released `2026-12-27T16:21:27Z`, upstream fix [PR #2140](https://github.com/fruitcake/laravel-debugbar/pull/2140); requires `php: ^8.2`, `illuminate/{routing,session,support}: ^11|^12|^13.0`, `php-debugbar/php-debugbar: ^3.8.0`, `php-debugbar/symfony-bridge: ^1.1`).
+- **Changes / files:**
+  - Created dedicated branch `hotfix/laravel-debugbar-security` directly from `origin/main` (`809955471e4d9174fa0aca121b0c48176ac9e40c`).
+  - Executed targeted update: `composer update fruitcake/laravel-debugbar --no-interaction --prefer-dist` (PHP `8.4.28`, Composer `2.10.3`).
+  - Only `composer.lock` changed in application files (`0 installs, 1 update, 0 removals`: `fruitcake/laravel-debugbar` `v4.4.5` → `v4.4.6`; zero changes to `composer.json`, `laravel/framework` `13.46.0`, PHP `~8.4.0` constraint, or any other dependency version). Note: Composer also dropped legacy `published-time` metadata lines on existing lock entries when re-serializing `composer.lock`.
+  - Preserved all Phase 01 and Phase 02 changes and kept all CI/CD security audit gates intact (no suppression, bypass, or ignore).
+  - Updated this file (`gabour-styroq-dev-documentation.md`) under §4.1, §4.2, §5, and §9.
+- **Test, audit, visual and measurement evidence (PHP 8.4.28, Composer 2.10.3, Node 24.11.1 / npm 11.6.2):**
+  - `composer show fruitcake/laravel-debugbar` & `composer show --locked fruitcake/laravel-debugbar`: **`v4.4.6`** (`0` references to `4.4.5` in `composer.lock` or `vendor/composer/installed.json`; `v4.4.6` confirmed in both).
+  - `vendor/myfatoorah/library/.mf-env`: `development` (payment SDK self-updater guard intact).
+  - `php artisan package:discover --ansi`: EXIT `0` (`fruitcake/laravel-debugbar ... DONE`).
+  - `composer validate`: `./composer.json is valid` (EXIT `0`).
+  - `composer validate --no-check-publish --strict`: `./composer.json is valid` (EXIT `0`).
+  - `composer audit --locked --format=plain`: **`No security vulnerability advisories found.`** (EXIT `0`).
+  - `composer audit --no-dev`: **`No security vulnerability advisories found.`** (EXIT `0`).
+  - `npm audit --omit=dev`: **`found 0 vulnerabilities`** (EXIT `0`).
+  - Full PHPUnit regression suite (isolated synthetic in-process test environment matching `.github/workflows/ci-cd.yml`; no `.env` created): **`OK (261 tests, 2232 assertions)`**, `Time: 02:48.877, Memory: 120.00 MB` (EXIT `0`).
+  - Local note: `composer update` stalled after extracting `v4.4.6` and updating `composer.lock` / `vendor/composer/installed.json` / `.mf-env` inside Windows NTFS `Generating optimized autoload files`. The stalled process was terminated cleanly; `php artisan package:discover` and the complete PHPUnit suite verified the updated `vendor/` state, and GitHub Actions Ubuntu CI runs a fresh `composer install` from `composer.lock`.
+- **Commit / PR:** Branch `hotfix/laravel-debugbar-security` based on `809955471e4d9174fa0aca121b0c48176ac9e40c`; PR compare URL: `https://github.com/MustafaGaberr/styroQ/compare/main...hotfix/laravel-debugbar-security?expand=1` (`gh` CLI not installed locally).
+- **Stacked PR preservation:** Phases 03–10 (stacked PRs #4–#11) and all existing branches/worktrees/history were **not** modified, squashed, rebased, or force-pushed. Apply this fix once via the hotfix PR targeting `main`; ensure the patched `composer.lock` remains present during subsequent sequential merges.
+- **Production release / deployment run / health checks:** **Not deployed** — no manual production modification performed; awaiting owner approval and merge to `main` (which will trigger `StyroQ CI/CD`).
+- **Owner approval:** Pending.
+- **Status:** `Committed & pushed — Hotfix PR awaiting owner approval`.
+- **Remaining risks / next steps:**
+  - Owner to review and merge the hotfix PR into `main`, then verify the automatic `StyroQ CI/CD` run succeeds and deploys Phase 02 + the patched `composer.lock` cleanly.
+  - Do **not** merge Phase 03 or any later stacked PR until approved.
 
 ### 27 December 2026 — Cart Badge Correction (Phase 02 -> Phase 03) & Phase 04: Shop UI & UX Refinement
 
