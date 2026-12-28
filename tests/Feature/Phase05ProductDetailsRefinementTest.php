@@ -76,7 +76,7 @@ class Phase05ProductDetailsRefinementTest extends TestCase
         $this->assertStringContainsString('custom.js?v=06', $appView);
 
         $productView = (string) file_get_contents(resource_path('views/web/shop/product.blade.php'));
-        $this->assertStringContainsString('phase05-product-details.css?v=11', $productView);
+        $this->assertStringContainsString('phase05-product-details.css?v=12', $productView);
 
         $shopView = (string) file_get_contents(resource_path('views/web/shop/products.blade.php'));
         $this->assertStringContainsString('phase04-shop.css?v=04', $shopView);
@@ -126,7 +126,7 @@ class Phase05ProductDetailsRefinementTest extends TestCase
         $response->assertOk();
 
         // Scoped Phase 05 layout & direction
-        $response->assertSee('web_assets/css/phase05-product-details.css?v=11', false);
+        $response->assertSee('web_assets/css/phase05-product-details.css?v=12', false);
         $response->assertSee('class="page-title-wrap typo-white sq-product-header" dir="'.$dir.'"', false);
         $response->assertSee('class="content-wrapper pad-none sq-product-page" dir="'.$dir.'"', false);
 
@@ -191,6 +191,21 @@ class Phase05ProductDetailsRefinementTest extends TestCase
         $this->assertStringContainsString('.sq-pd-viewer-stage.is-interactive .sq-pd-viewer-guard', $css);
         $this->assertStringContainsString('width: 100%;', $css);
         $this->assertStringContainsString('.sq-pd-related-add-btn', $css);
+    }
+
+    public function test_product_main_and_related_images_fill_square_media_without_padding(): void
+    {
+        $css = (string) file_get_contents(base_path('public/web_assets/css/phase05-product-details.css'));
+        $this->assertMatchesRegularExpression('/\.sq-pd-main-stage\s*\{[^}]*aspect-ratio:\s*1\s*\/\s*1;[^}]*overflow:\s*hidden;/s', $css);
+        $this->assertMatchesRegularExpression('/\.sq-pd-main-link\s*\{[^}]*padding:\s*0;/s', $css);
+        $this->assertMatchesRegularExpression('/\.sq-pd-main-img\s*\{[^}]*width:\s*100%;[^}]*height:\s*100%;[^}]*object-fit:\s*cover;/s', $css);
+        $this->assertMatchesRegularExpression('/\.sq-pd-related-media\s*\{[^}]*aspect-ratio:\s*1\s*\/\s*1;[^}]*padding:\s*0;/s', $css);
+        $this->assertMatchesRegularExpression('/\.sq-pd-related-media img\s*\{[^}]*width:\s*100%;[^}]*height:\s*100%;[^}]*object-fit:\s*cover;/s', $css);
+        $this->assertDoesNotMatchRegularExpression('/\.sq-pd-main-link\s*\{[^}]*padding:\s*[1-9]/s', $css);
+
+        $view = (string) file_get_contents(resource_path('views/web/shop/product.blade.php'));
+        $this->assertStringContainsString('width="600" height="600"', $view);
+        $this->assertStringContainsString('width="320" height="320"', $view);
     }
 
     public function test_global_layout_eliminates_sticky_icon_overflow_and_uses_modern_fabs(): void

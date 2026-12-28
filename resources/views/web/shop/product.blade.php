@@ -35,7 +35,7 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
 @section('og_image', ('https://styroq.com/storages/images/shop/'.$product->image))
 
 @section('css')
-<link rel="stylesheet" href="{{asset('web_assets/css/phase05-product-details.css?v=11')}}" />
+<link rel="stylesheet" href="{{asset('web_assets/css/phase05-product-details.css?v=12')}}" />
 <style>
     .lb-close {
         position: absolute !important;
@@ -420,7 +420,7 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
                                         <img id="sqPdMainImg"
                                              src="{{$mainImageUrl}}"
                                              class="img-fluid sq-pd-main-img"
-                                             width="600" height="450"
+                                             width="600" height="600"
                                              fetchpriority="high" decoding="async"
                                              alt="{{$product->name}}">
                                         <span class="sq-pd-zoom-hint" aria-hidden="true">
@@ -563,7 +563,7 @@ class A fire‑retardant products,quality and sustainability,EPS product innovat
                                 <div class="col-12 col-sm-6 col-md-4 d-flex">
                                     <div class="sq-pd-related-card">
                                         <div class="sq-pd-related-media">
-                                            <img src="{{asset((env('STORAGE_PATH') ?: 'storages').'/images/shop/'.$next_product['image'])}}" class="img-fluid" width="320" height="240" loading="lazy" decoding="async" alt="{{$next_product['name']}}" />
+                                            <img src="{{asset((env('STORAGE_PATH') ?: 'storages').'/images/shop/'.$next_product['image'])}}" class="img-fluid" width="320" height="320" loading="lazy" decoding="async" alt="{{$next_product['name']}}" />
                                         </div>
                                         <div class="sq-pd-related-body">
                                             <a href="{{route('web.shop.show', $next_product['id'])}}" class="sq-pd-related-title-link">
