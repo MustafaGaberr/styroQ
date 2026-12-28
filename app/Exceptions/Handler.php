@@ -55,7 +55,7 @@ class Handler extends ExceptionHandler
     {
         $response = parent::render($request, $exception);
 
-        if ($request->routeIs('web.shop.showorder')) {
+        if ($request->routeIs('web.shop.showorder', 'web.shop.resume-payment', 'web.account.*')) {
             $response->headers->set('Cache-Control', 'private, no-store');
         }
 

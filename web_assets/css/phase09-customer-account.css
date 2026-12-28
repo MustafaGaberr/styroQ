@@ -1,0 +1,1430 @@
+/*
+ * StyroQ — Phase 09: Customer Account, Settings, Order History & Receipt UI/UX
+ * Strictly scoped under .sq-account-header, .sq-account-page, and .sq-receipt-page.
+ * Design tokens aligned with Phases 01–08:
+ *   Primary Cyan: #00acee / #0095cf / #0082b5
+ *   Dark Brand:   #0e1319
+ *   Canvas:       #f8fafc | Card: #ffffff | Border: #e2e8f0
+ *   Text:         #0f172a / #334155 / #64748b | Error: #dc2626
+ */
+
+/* ==========================================================================
+   1. Banner Header & Breadcrumb (aligned with Phases 06–08)
+   ========================================================================== */
+.sq-account-header .page-title-wrap-inner {
+    position: relative;
+    padding: 40px 0 36px;
+    background-position: center;
+    background-size: cover;
+}
+
+.sq-account-header .black-overlay {
+    background: linear-gradient(180deg, rgba(14, 19, 25, 0.78) 0%, rgba(15, 23, 42, 0.86) 100%);
+}
+
+.sq-account-header .page-title-inner {
+    max-width: 900px;
+    margin-inline: auto;
+    padding-inline: 12px;
+}
+
+.sq-account-header #breadcrumb.breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px 6px;
+    margin: 0 0 12px;
+    padding: 0;
+    background: transparent;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: rgba(226, 232, 240, 0.9);
+}
+
+.sq-account-header #breadcrumb.breadcrumb > a {
+    color: #38bdf8 !important;
+    text-decoration: none;
+    font-weight: 500;
+    border-radius: 4px;
+    transition: color 0.18s ease;
+    display: inline-flex;
+    align-items: center;
+}
+
+.sq-account-header #breadcrumb.breadcrumb > a:hover,
+.sq-account-header #breadcrumb.breadcrumb > a:focus-visible {
+    color: #ffffff !important;
+    outline: none;
+    text-decoration: underline;
+}
+
+.sq-account-header #breadcrumb.breadcrumb > a::after {
+    content: "/";
+    font-family: inherit;
+    padding-inline-start: 6px;
+    color: rgba(203, 213, 225, 0.65);
+    text-decoration: none;
+    display: inline-block;
+}
+
+.sq-account-header #breadcrumb.breadcrumb > .current {
+    color: #f8fafc;
+    font-weight: 500;
+}
+
+.sq-account-header h1.page-title {
+    margin: 0;
+    color: #ffffff;
+    font-size: clamp(24px, 3vw, 34px);
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    text-transform: none;
+}
+
+/* ==========================================================================
+   2. Page Canvas & Shell Layout
+   ========================================================================== */
+.sq-account-page,
+.sq-receipt-page {
+    background: #f8fafc;
+    color: #0f172a;
+    overflow-x: clip;
+}
+
+.sq-account-page .sq-account-section,
+.sq-receipt-page .sq-receipt-section {
+    padding: 40px 0 64px;
+    background: #f8fafc;
+    overflow-x: clip;
+}
+
+.sq-account-container,
+.sq-receipt-container {
+    max-width: 1180px;
+}
+
+.sq-account-page[dir="rtl"],
+.sq-receipt-page[dir="rtl"] {
+    text-align: right;
+}
+
+.sq-account-page[dir="rtl"] p,
+.sq-account-page[dir="rtl"] .sq-muted,
+.sq-account-page[dir="rtl"] td,
+.sq-receipt-page[dir="rtl"] p,
+.sq-receipt-page[dir="rtl"] .sq-muted,
+.sq-receipt-page[dir="rtl"] td {
+    font-weight: 400;
+}
+
+/* Reset legacy body.dark-type link colors on light surfaces */
+.sq-account-page a,
+.sq-receipt-page a {
+    color: #0f172a;
+}
+
+.sq-account-page .tabular-nums,
+.sq-receipt-page .tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Two-column account shell */
+.sq-account-shell {
+    display: grid;
+    grid-template-columns: 264px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.sq-account-main {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    min-width: 0;
+}
+
+/* ==========================================================================
+   3. Account Navigation (Desktop Sidebar + Compact Mobile Pill Bar)
+   ========================================================================== */
+.sq-account-nav-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    overflow: hidden;
+}
+
+.sq-account-user-summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 18px 16px;
+    border-bottom: 1px solid #eef2f6;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+}
+
+.sq-account-avatar {
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #0e1319;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    border: 2px solid #00acee;
+}
+
+.sq-account-user-meta {
+    min-width: 0;
+    flex: 1;
+}
+
+.sq-account-user-name {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sq-account-user-email {
+    font-size: 12.5px;
+    color: #64748b;
+    line-height: 1.35;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 2px;
+}
+
+.sq-account-nav-list {
+    list-style: none;
+    margin: 0;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.sq-account-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155 !important;
+    text-decoration: none;
+    transition: background-color 0.16s ease, color 0.16s ease;
+    border: 1px solid transparent;
+    min-height: 44px;
+}
+
+.sq-account-nav-link .styroq-icon {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    color: #64748b;
+    transition: color 0.16s ease;
+}
+
+.sq-account-nav-link:hover {
+    background: #f1f5f9;
+    color: #0f172a !important;
+}
+
+.sq-account-nav-link:hover .styroq-icon {
+    color: #00acee;
+}
+
+.sq-account-nav-link:focus-visible {
+    outline: 2px solid #00acee;
+    outline-offset: 2px;
+}
+
+.sq-account-nav-link.is-active {
+    background: #e0f5fe;
+    color: #006f9e !important;
+    border-color: #bae6fd;
+}
+
+.sq-account-nav-link.is-active .styroq-icon {
+    color: #0082b5;
+}
+
+.sq-account-nav-link--logout {
+    color: #b91c1c !important;
+}
+
+.sq-account-nav-link--logout .styroq-icon {
+    color: #dc2626;
+}
+
+.sq-account-nav-link--logout:hover {
+    background: #fef2f2;
+    color: #991b1b !important;
+}
+
+.sq-account-nav-badge {
+    margin-inline-start: auto;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.sq-account-nav-link.is-active .sq-account-nav-badge {
+    background: #00acee;
+    color: #ffffff;
+}
+
+.sq-account-nav-divider {
+    height: 1px;
+    background: #eef2f6;
+    margin: 6px 8px;
+    list-style: none;
+}
+
+/* ==========================================================================
+   4. Shared Cards, Section Headers & Meta Pills
+   ========================================================================== */
+.sq-account-card,
+.sq-receipt-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.045);
+    padding: 26px 28px;
+    min-width: 0;
+}
+
+.sq-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #eef2f6;
+}
+
+.sq-card-head-title-wrap {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
+}
+
+.sq-card-icon {
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: #e0f5fe;
+    color: #0082b5;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sq-card-icon .styroq-icon {
+    width: 18px;
+    height: 18px;
+}
+
+.sq-card-title {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.3;
+}
+
+.sq-card-subtitle {
+    margin: 4px 0 0;
+    font-size: 13.5px;
+    color: #64748b;
+    line-height: 1.5;
+}
+
+.sq-meta-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.sq-meta-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    background: #f1f5f9;
+    color: #334155;
+    border: 1px solid #e2e8f0;
+}
+
+.sq-meta-pill--google {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-color: #bfdbfe;
+}
+
+.sq-google-icon {
+    width: 14px;
+    height: 14px;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+/* Info note banner (e.g. Google-only password notice) */
+.sq-info-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 13px 15px;
+    border-radius: 10px;
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    color: #0c4a6e;
+    font-size: 13.5px;
+    line-height: 1.55;
+    margin-bottom: 18px;
+}
+
+.sq-info-banner svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: #0284c7;
+}
+
+/* ==========================================================================
+   5. Forms, Inputs, Validation & Buttons
+   ========================================================================== */
+.sq-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.sq-form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.sq-form-field--full {
+    grid-column: 1 / -1;
+}
+
+.sq-field-label {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #1e293b;
+    line-height: 1.4;
+}
+
+.sq-required-mark {
+    color: #dc2626;
+    margin-inline-start: 2px;
+}
+
+.sq-account-page .sq-input {
+    width: 100%;
+    height: 46px;
+    padding: 10px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 14.5px;
+    line-height: 1.4;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    box-shadow: none;
+}
+
+.sq-account-page .sq-input:hover {
+    border-color: #94a3b8;
+}
+
+.sq-account-page .sq-input:focus {
+    outline: none;
+    border-color: #00acee;
+    box-shadow: 0 0 0 3px rgba(0, 172, 238, 0.16);
+}
+
+.sq-account-page .sq-input.is-invalid {
+    border-color: #dc2626;
+    background-color: #fffafa;
+}
+
+.sq-account-page .sq-input.is-invalid:focus {
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+}
+
+.sq-field-error {
+    margin: 0;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #dc2626;
+    line-height: 1.4;
+}
+
+.sq-error-summary {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+    font-size: 13.5px;
+    margin-bottom: 18px;
+}
+
+.sq-error-summary ul {
+    margin: 0;
+    padding-inline-start: 18px;
+}
+
+.sq-error-summary li + li {
+    margin-top: 3px;
+}
+
+.sq-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+/* Buttons */
+.sq-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-decoration: none !important;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease, transform 0.14s ease;
+    white-space: nowrap;
+}
+
+.sq-btn .styroq-icon {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+.sq-btn:focus-visible {
+    outline: 2px solid #00acee;
+    outline-offset: 2px;
+}
+
+.sq-btn--primary {
+    background: #00acee;
+    border-color: #00acee;
+    color: #ffffff !important;
+}
+
+.sq-btn--primary:hover {
+    background: #0095cf;
+    border-color: #0095cf;
+    color: #ffffff !important;
+}
+
+.sq-btn--dark {
+    background: #0e1319;
+    border-color: #0e1319;
+    color: #ffffff !important;
+}
+
+.sq-btn--dark:hover {
+    background: #1e293b;
+    border-color: #1e293b;
+    color: #ffffff !important;
+}
+
+.sq-btn--outline {
+    background: #ffffff;
+    border-color: #cbd5e1;
+    color: #0f172a !important;
+}
+
+.sq-btn--outline:hover {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+    color: #0f172a !important;
+}
+
+.sq-btn--resume {
+    background: #fff7ed;
+    border-color: #fdba74;
+    color: #9a3412 !important;
+}
+
+.sq-btn--resume:hover {
+    background: #ffedd5;
+    border-color: #fb923c;
+    color: #7c2d12 !important;
+}
+
+.sq-btn--sm {
+    min-height: 36px;
+    padding: 7px 13px;
+    font-size: 13px;
+    border-radius: 8px;
+}
+
+/* ==========================================================================
+   6. Status Badges (Distinct Payment vs Fulfillment)
+   ========================================================================== */
+.sq-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.3;
+    border: 1px solid transparent;
+    white-space: nowrap;
+}
+
+.sq-status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+}
+
+/* Payment states */
+.sq-status--pay-paid {
+    background: #e6f6ee;
+    color: #0f6b3e;
+    border-color: #bbf7d0;
+}
+
+.sq-status--pay-pending {
+    background: #fef3c7;
+    color: #92400e;
+    border-color: #fde68a;
+}
+
+.sq-status--pay-failed {
+    background: #fee2e2;
+    color: #b91c1c;
+    border-color: #fecaca;
+}
+
+.sq-status--pay-expired {
+    background: #f1f5f9;
+    color: #475569;
+    border-color: #cbd5e1;
+}
+
+.sq-status--pay-cancelled {
+    background: #f3f4f6;
+    color: #4b5563;
+    border-color: #d1d5db;
+}
+
+.sq-status--pay-legacy_unknown {
+    background: #e2e8f0;
+    color: #334155;
+    border-color: #cbd5e1;
+}
+
+/* Fulfillment states */
+.sq-status--ful-open {
+    background: #e0f2fe;
+    color: #0369a1;
+    border-color: #bae6fd;
+}
+
+.sq-status--ful-delivered {
+    background: #e6f6ee;
+    color: #0f6b3e;
+    border-color: #bbf7d0;
+}
+
+.sq-status--ful-cancelled {
+    background: #fef2f2;
+    color: #991b1b;
+    border-color: #fecaca;
+}
+
+/* ==========================================================================
+   7. Order History — Desktop Table & Responsive Mobile Cards
+   ========================================================================== */
+.sq-orders-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.sq-orders-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 14px;
+}
+
+.sq-orders-table thead th {
+    background: #f8fafc;
+    color: #475569;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 12px 14px;
+    border-bottom: 1px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.sq-account-page[dir="rtl"] .sq-orders-table thead th {
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+.sq-orders-table tbody td {
+    padding: 15px 12px;
+    border-bottom: 1px solid #eef2f6;
+    vertical-align: middle;
+    color: #1e293b;
+}
+
+.sq-order-date-cell {
+    white-space: nowrap;
+}
+
+.sq-orders-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.sq-orders-table tbody tr:hover td {
+    background: #f8fafc;
+}
+
+.sq-order-ref {
+    font-weight: 700;
+    color: #0f172a;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.sq-order-ref-sub {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: #64748b;
+    margin-top: 2px;
+}
+
+.sq-order-total {
+    font-weight: 700;
+    color: #0f172a;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.sq-currency {
+    font-size: 12px;
+    font-weight: 700;
+    color: #0082b5;
+}
+
+.sq-order-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+}
+
+.sq-account-page[dir="rtl"] .sq-order-actions {
+    justify-content: flex-start;
+}
+
+/* Mobile / tablet order cards (hidden on desktop) */
+.sq-orders-cards {
+    display: none;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.sq-order-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.sq-order-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.sq-order-card-date {
+    font-size: 12.5px;
+    color: #64748b;
+    margin-top: 2px;
+}
+
+.sq-order-card-meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 12px 0;
+    border-top: 1px solid #eef2f6;
+    border-bottom: 1px solid #eef2f6;
+}
+
+.sq-order-meta-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #64748b;
+    margin-bottom: 5px;
+    display: block;
+}
+
+.sq-order-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.sq-order-card-actions .sq-btn {
+    flex: 1 1 140px;
+}
+
+/* Empty Orders State */
+.sq-empty-orders {
+    text-align: center;
+    padding: 44px 20px;
+}
+
+.sq-empty-orders-icon {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: #e0f5fe;
+    color: #0082b5;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+}
+
+.sq-empty-orders-icon .styroq-icon {
+    width: 30px;
+    height: 30px;
+}
+
+.sq-empty-orders h3 {
+    margin: 0 0 8px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.sq-empty-orders p {
+    margin: 0 auto 22px;
+    max-width: 440px;
+    font-size: 14.5px;
+    color: #64748b;
+    line-height: 1.6;
+}
+
+/* Pagination link contrast override */
+.sq-account-page .custom-pagination .page-link {
+    min-width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    color: #0369a1 !important;
+    background: #ffffff;
+    font-weight: 600;
+}
+
+.sq-account-page .custom-pagination .pagination {
+    gap: 6px;
+}
+
+.sq-account-page .custom-pagination .page-item.active .page-link {
+    background: #00acee !important;
+    border-color: #00acee !important;
+    color: #ffffff !important;
+}
+
+/* ==========================================================================
+   8. Order Details & Printable Receipt (/th/orders/{order_id})
+   ========================================================================== */
+.sq-receipt-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.sq-receipt-actions-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+
+.sq-receipt-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    padding-bottom: 22px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.sq-receipt-brand {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.sq-receipt-logo-box {
+    display: inline-flex;
+    align-items: center;
+    background: #0e1319;
+    padding: 10px 16px;
+    border-radius: 10px;
+    width: fit-content;
+}
+
+.sq-receipt-logo-box img {
+    max-height: 36px;
+    width: auto;
+    height: auto;
+    display: block;
+}
+
+.sq-receipt-inv-block {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-align: end;
+}
+
+.sq-receipt-page[dir="rtl"] .sq-receipt-inv-block {
+    text-align: start;
+}
+
+.sq-receipt-inv-num {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.25;
+}
+
+.sq-receipt-date {
+    font-size: 13.5px;
+    color: #64748b;
+}
+
+.sq-receipt-status-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 2px;
+}
+
+.sq-receipt-page[dir="rtl"] .sq-receipt-status-row {
+    justify-content: flex-start;
+}
+
+.sq-receipt-status-pair {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #64748b;
+    font-weight: 600;
+}
+
+/* Info grid: Billing & Shipping */
+.sq-receipt-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 26px;
+}
+
+.sq-receipt-info-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 18px 20px;
+}
+
+.sq-receipt-info-box h3 {
+    margin: 0 0 12px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0f172a;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.sq-receipt-page[dir="rtl"] .sq-receipt-info-box h3 {
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+.sq-receipt-info-lines {
+    font-size: 14px;
+    line-height: 1.65;
+    color: #334155;
+}
+
+.sq-receipt-bidi {
+    unicode-bidi: plaintext;
+    display: inline-block;
+}
+
+.sq-receipt-info-lines strong {
+    color: #0f172a;
+    font-weight: 700;
+}
+
+.sq-receipt-info-lines .sq-muted-label {
+    color: #64748b;
+    font-weight: 600;
+}
+
+/* Receipt items table */
+.sq-receipt-section-heading {
+    margin: 0 0 12px;
+    font-size: 15.5px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.sq-receipt-items-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    overflow: hidden;
+    font-size: 14px;
+}
+
+.sq-receipt-items-table thead th {
+    background: #f8fafc;
+    color: #475569;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 12px 14px;
+    border-bottom: 1px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.sq-receipt-items-table tbody td {
+    padding: 14px;
+    border-bottom: 1px solid #eef2f6;
+    vertical-align: middle;
+    color: #1e293b;
+}
+
+.sq-receipt-items-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.sq-receipt-item-product {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.sq-receipt-thumb {
+    flex: 0 0 56px;
+    width: 56px;
+    height: 56px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sq-receipt-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 4px;
+}
+
+.sq-receipt-item-name {
+    font-weight: 600;
+    color: #0f172a !important;
+    text-decoration: none;
+    line-height: 1.4;
+}
+
+a.sq-receipt-item-name:hover {
+    color: #0082b5 !important;
+    text-decoration: underline;
+}
+
+/* Mobile stacked receipt items (hidden on desktop) */
+.sq-receipt-items-mobile {
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.sq-receipt-item-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 14px;
+    background: #ffffff;
+}
+
+.sq-receipt-item-card-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.sq-receipt-item-card-nums {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid #eef2f6;
+    font-size: 13px;
+}
+
+.sq-receipt-num-label {
+    display: block;
+    font-size: 11px;
+    color: #64748b;
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+
+/* Receipt totals summary */
+.sq-receipt-summary-wrap {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 22px;
+}
+
+.sq-receipt-summary {
+    width: 100%;
+    max-width: 360px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 18px 20px;
+}
+
+.sq-receipt-summary-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 7px 0;
+    font-size: 14px;
+    color: #334155;
+}
+
+.sq-receipt-summary-row--total {
+    margin-top: 8px;
+    padding-top: 13px;
+    border-top: 2px solid #e2e8f0;
+    font-size: 17px;
+    font-weight: 800;
+    color: #0f172a;
+}
+
+.sq-receipt-summary-row--total .sq-currency {
+    font-size: 14px;
+    color: #0082b5;
+}
+
+.sq-receipt-summary-row--total .sq-grand-amount {
+    color: #0082b5;
+}
+
+/* ==========================================================================
+   9. Responsive Breakpoints
+   ========================================================================== */
+@media (max-width: 991.98px) {
+    .sq-account-page .sq-account-section,
+    .sq-receipt-page .sq-receipt-section {
+        padding: 28px 0 84px;
+    }
+
+    .sq-account-shell {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .sq-account-user-summary {
+        padding: 14px 16px;
+    }
+
+    .sq-account-nav-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+        overflow-x: visible;
+        padding: 10px;
+        gap: 8px;
+        scrollbar-width: none;
+    }
+
+    .sq-account-nav-list > li {
+        flex: 1 1 calc(50% - 4px);
+        min-width: 0;
+    }
+
+    .sq-account-nav-divider {
+        display: none;
+    }
+
+    .sq-account-nav-link {
+        min-height: 42px;
+        padding: 8px 12px;
+        font-size: 13px;
+        justify-content: center;
+        white-space: nowrap;
+        background: #f8fafc;
+        border-color: #e2e8f0;
+    }
+
+    .sq-account-nav-badge {
+        margin-inline-start: 4px;
+        height: 20px;
+        min-width: 20px;
+        font-size: 11px;
+        padding: 0 6px;
+    }
+
+    /* Switch orders table to cards */
+    .sq-orders-table-wrap {
+        display: none;
+    }
+
+    .sq-orders-cards {
+        display: flex;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .sq-account-header .page-title-wrap-inner {
+        padding: 28px 0 24px;
+    }
+
+    .sq-account-card,
+    .sq-receipt-card {
+        padding: 20px 16px;
+        border-radius: 12px;
+    }
+
+    .sq-form-grid,
+    .sq-receipt-info-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .sq-receipt-top {
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .sq-receipt-inv-block,
+    .sq-receipt-page[dir="rtl"] .sq-receipt-inv-block {
+        text-align: start;
+    }
+
+    .sq-receipt-status-row,
+    .sq-receipt-page[dir="rtl"] .sq-receipt-status-row {
+        justify-content: flex-start;
+    }
+
+    .sq-receipt-items-desktop {
+        display: none;
+    }
+
+    .sq-receipt-items-mobile {
+        display: flex;
+    }
+
+    .sq-receipt-summary-wrap {
+        justify-content: stretch;
+    }
+
+    .sq-receipt-summary {
+        max-width: none;
+    }
+
+    .sq-receipt-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .sq-receipt-actions-group {
+        width: 100%;
+    }
+
+    .sq-receipt-actions .sq-btn {
+        flex: 1 1 auto;
+    }
+
+    .sq-form-actions .sq-btn {
+        width: 100%;
+    }
+}
+
+/* ==========================================================================
+   10. Reduced Motion & Print Styles
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+    .sq-account-page *,
+    .sq-receipt-page *,
+    .sq-account-header * {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+@media print {
+    header,
+    .mobile-header,
+    .zmm-wrapper,
+    footer#footer,
+    .sticky-icon,
+    #get-quote-section,
+    #sq-toast-region,
+    .sq-account-header,
+    .sq-receipt-actions {
+        display: none !important;
+    }
+
+    body,
+    .sq-receipt-page,
+    .sq-receipt-page .sq-receipt-section {
+        background: #ffffff !important;
+        padding: 0 !important;
+    }
+
+    .sq-receipt-card {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+    }
+
+    .sq-receipt-items-desktop {
+        display: block !important;
+    }
+
+    .sq-receipt-items-mobile {
+        display: none !important;
+    }
+
+    .sq-receipt-logo-box {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .sq-status-badge {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}
+
+/* Phase 09 security UI additions (email change confirm + Google reconfirmation) */
+.sq-email-confirm-wrap {
+    display: none;
+}
+.sq-email-confirm-wrap.is-email-changed {
+    display: flex;
+    flex-direction: column;
+}
+.sq-field-hint {
+    margin: 6px 0 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: #475569;
+}
+.sq-pending-email-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+.sq-inline-form {
+    margin: 0;
+}
+.sq-reconfirm-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 16px;
+}
+.sq-meta-pill--verified {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+}

@@ -73,7 +73,7 @@ class ProductsController extends Controller
     
     public function showOrders(Request $request, $order_id)
     {
-        $order = Order::with('details.product', 'shipping_method')
+        $order = Order::with('details.product', 'shipping_method', 'country')
             ->where('user_id', $request->user('web')->getAuthIdentifier())
             ->findOrFail($order_id);
 
