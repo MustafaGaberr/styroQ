@@ -460,7 +460,8 @@ Additional historical observations from 1–2 November: inconsistent AR/EN produ
 |---|---|---|---|---|---:|---|---|
 | Phase 02 | `ui/phase-02-header-footer` | [PR #3](https://github.com/MustafaGaberr/styroQ/pull/3) | `main` | `960ca26` (UI), `5745a38` (CI), `a86b981` (cart badge fix) | `8092` | `OK (261 tests, 2233 assertions)` | `Draft PR open — Pending visual approval` |
 | Phase 03 | `ui/phase-03-authentication` | [PR #4](https://github.com/MustafaGaberr/styroQ/pull/4) | `ui/phase-02-header-footer` | `5bf9b7d` (UI), `e351f56` (merge P02), `4b998fb` (test update) | `8093` | `OK (266 tests, 2323+ assertions)` | `Draft PR open — Pending visual approval` |
-| Phase 04 | `ui/phase-04-shop` | [PR #5](https://github.com/MustafaGaberr/styroQ/pull/5) | `ui/phase-03-authentication` | `3dd86dc` (UI) | `8094` | `OK (272 tests, 2560 assertions)` | `Draft PR open — Awaiting owner approval` |
+| Phase 04 | `ui/phase-04-shop` | [PR #5](https://github.com/MustafaGaberr/styroQ/pull/5) | `ui/phase-03-authentication` | `3dd86dc` (UI), `1cef24c` (docs) | `8094` | `OK (272 tests, 2560 assertions)` | `Accepted locally — Baseline for Phase 05` |
+| Phase 05 | `ui/phase-05-product-details` | [PR #6](https://github.com/MustafaGaberr/styroQ/pull/6) | `ui/phase-04-shop` | `e798961`, `64bbb4a` (+ UX follow-up) | `8095` | `OK (285 tests, 2720 assertions)` | `Draft PR open — Awaiting owner approval` |
 
 - **Actions taken:**
   - Updated `.github/workflows/ci-cd.yml` (`5745a38`) to trigger verify-only CI on `pull_request` branches `main` and `'ui/phase-*'`, and hardened `jobs.deploy.if` with `github.event_name != 'pull_request'`.
@@ -634,3 +635,83 @@ Additional historical observations from 1–2 November: inconsistent AR/EN produ
 - **Production release:** **Not deployed** — no PR merged into `main`, no FastComet/production DB changes, Phase 05 not started.
 - **Outstanding / Next steps:** Review Phase 04 visually on `http://127.0.0.1:8094` and approve before proceeding.
 - **Owner approval / Status:** **Awaiting owner approval**.
+
+### 27 December 2026 — Phase 05: Product Details & 3D Viewer UI/UX Refinement (+ Phase 02 & Phase 04 Follow-ups)
+
+- **Date/time and reporting day:** `2026-12-27 13:10 GMT+2` (Reporting day: **27 December 2026**).
+- **Phase / issue IDs:** Phase 05 (`/en/shop/{id}` & `/ar/shop/{id}` UI/UX refinement, 3D viewer refinement) + **Phase 02 follow-up** (Arabic mobile drawer opening direction) + **Phase 04 follow-ups** (custom accessible category dropdown panel + hanging bookmark Offer ribbon).
+- **Base & isolation:** Independent worktree `styroQ-phase-05-product-details` on branch `ui/phase-05-product-details`, branched directly from latest `ui/phase-04-shop` (`1cef24c`), with isolated `vendor/` copy and dedicated synthetic SQLite DB (`C:\Users\Musta\.gemini\antigravity\styroq-local-preview\databases\preview-phase05.sqlite`, 28 products, 11 discounted, 26 with 3D model, enriched gallery/spec scenarios on `#1, #2, #3, #7, #16`, initial cart qty `3`). Unused preview servers on ports `8092` (Phase 02) and `8093` (Phase 03) were stopped to free resources; **only** `8094` (Phase 04 baseline) and `8095` (Phase 05 active preview) remain running. No previous worktrees, branches, databases, or configs were deleted.
+- **BEFORE baseline issues verified on Phase 04 (`http://127.0.0.1:8094`):**
+  - Product details page rendered bare legacy markup outside `.container`, causing **`~13.33px` mobile horizontal overflow** on `/en/shop/2` and `/ar/shop/2` (`390×844`).
+  - Back and Add to Cart buttons sat cramped at the top; product image was small with excessive empty space; `<model-viewer>` was squeezed inside a narrow half-column on a flat white background with no viewer controls or error fallback.
+  - Related products used vertical blue title ribbons overlapping prices and clipping long titles, with hardcoded `alt="blog-img"`.
+  - Breadcrumb omitted `Shop` and rendered legacy `-` separators; Arabic heading BiDi inverted mixed text (`(معاينة) L صندوق أسماك`).
+  - **Phase 02 follow-up:** In Arabic (`390×844`), the hamburger toggle sat on the right, but `.zmm-wrapper` opened from the **left** (`left: 0, width: 340`).
+  - **Phase 04 follow-ups:** Category `<select>` used a native browser popup inconsistent with StyroQ UI; discounted cards displayed floating pill badges (`Offer`/`عرض`) instead of hanging bookmark ribbons.
+- **Changes / files (strictly scoped; zero changes to `lang/`, `app/`, `routes/`, `database/`, `config/`, `.github/`, or production `.glb` models):**
+  - **Primary — Product Details & 3D Viewer:**
+    - Created `public/web_assets/css/phase05-product-details.css` mirrored identically to `web_assets/css/phase05-product-details.css` (`?v=01`), strictly scoped under `.sq-product-header` and `.sq-product-page`.
+    - Updated `resources/views/web/shop/product.blade.php`:
+      - Refined dark header banner with clean wrapped `Home / Shop / {Product}` breadcrumb (`aria-label="Breadcrumb"`, logical `/` separators) and responsive `h1.page-title` with proper RTL BiDi direction.
+      - Wrapped content cleanly inside `.container` (eliminating mobile horizontal overflow) with refined `Back` button (RTL-aware directional arrow icon).
+      - Elevated 2-column `.sq-pd-hero-card`: `4:3` `object-fit: contain` main gallery stage + Magnific Popup lightbox trigger + interactive thumbnail strip (`aria-pressed`, active `#00acee` ring; omitted when no extra gallery images exist), dynamic category chip, readable title, prominent `tabular-nums` KWD regular/discounted pricing, Phase 04-consistent `Add to Cart` CTA (`.styroq-add-to-cart-btn`, local `.styroq-cart-svg`), and clean rich-text description/specs block (`StorefrontHtml::clean`).
+      - Dedicated full-width `.sq-pd-viewer-card` (rendered only when `$product->box_models` is present) preserving exact dynamic `/public/models/{file}` `<model-viewer>` binding, studio gradient stage (`480px`/`380px`/`320px`), `touch-action: pan-y`, refined spinner/progress loader (`role="status"`), floating icon-only pill controls (Zoom In, Zoom Out, Auto-Rotate Pause/Play, Reset View), and graceful product-image error fallback.
+      - Equal-height 3-column related product grid (`.sq-pd-related-card`) matching Phase 04 design language with semantic `alt="{{$next_product['name']}}"`.
+      - Preserved all SEO meta tags, `og_image`, SweetAlert2/Axios `addToCart()` + `window.updateHeaderCartCount()`, and exact JSON-LD `Product` schema.
+  - **Phase 02 follow-up — Mobile Drawer Direction (EN Left, AR Right):**
+    - Updated `public/web_assets/js/custom.js` mirrored identically to `web_assets/js/custom.js` (`?v=05`): direction-aware `.zmm-wrapper` open/close animations (`left` for LTR, `right` for RTL), explicit `zmm-open` state on `html, body`, `.zmm-backdrop` overlay click-to-close, and `Escape`-to-close while preserving cloning and submenu accordion behavior.
+    - Updated `public/web_assets/css/phase02-header-footer.css` mirrored identically to `web_assets/css/phase02-header-footer.css` (`?v=03`): `.zmm-wrapper[dir="ltr"]` (`left: -100%`), `.zmm-wrapper[dir="rtl"]` (`right: -100%`), `.zmm-backdrop` overlay, and scroll lock.
+    - Updated `resources/views/web/layouts/app.blade.php` cache-busters (`phase02-header-footer.css?v=03`, `custom.js?v=05`).
+  - **Phase 04 follow-ups — Custom Category Dropdown & Hanging Offer Ribbon:**
+    - Updated `public/web_assets/css/phase04-shop.css` mirrored identically to `web_assets/css/phase04-shop.css` (`?v=03`):
+      - Replaced floating pill badge with flat red hanging bookmark ribbon (`58×42px` desktop, `52×38px` mobile, `top: 0`, `border-radius: 0`, `clip-path` V-notch, no shadow/gradient), `left: 14px` in EN (`Offer`), `right: 14px` in AR (`عرض`), displayed strictly on discounted products.
+      - Styled `.sq-select-wrap` accessible custom dropdown panel (modern borders, shadow, selected `#00acee` tint + checkmark, hover/active states, RTL/LTR alignment, mobile touch targets).
+    - Updated `resources/views/web/shop/products.blade.php`: wrapped unchanged backend-generated `<select id="catSelect" name="cat">` inside `data-sq-custom-select` and added dependency-free vanilla JS implementing combobox/listbox ARIA roles, `ArrowDown`/`ArrowUp`/`Home`/`End`/`Enter`/`Space`/`Escape`/`Tab`/typeahead navigation, outside-click close, and exact `?cat=` form submission.
+  - **Tests:**
+    - Added `tests/Feature/Phase05ProductDetailsRefinementTest.php` (mirrored assets, RTL/LTR drawer CSS/JS, hanging ribbon CSS & discounted-only rendering, custom dropdown preservation, EN/AR product details with & without 3D model/gallery, long titles, JSON-LD, related products, live cart increment).
+    - Updated stylesheet version assertions in `Phase02HeaderFooterRefinementTest.php`, `Phase03AuthenticationUiRefinementTest.php`, and `Phase04ShopUiRefinementTest.php` (`?v=03`).
+- **Verification & test evidence:**
+  - **Full PHPUnit suite** (PHP 8.4.28, isolated `vendor/`, synthetic `APP_KEY`, `-d memory_limit=512M`): **`OK (284 tests, 2704 assertions)`** — 0 failures, 0 errors.
+  - **BEFORE screenshots (9):** `26530ab8-cdf7-4e6d-af9a-c77684586302/screenshots/before/` captured on `http://127.0.0.1:8094`.
+  - **AFTER screenshots (24):** `26530ab8-cdf7-4e6d-af9a-c77684586302/screenshots/after/` captured on `http://127.0.0.1:8095`:
+    - **0px horizontal overflow** across all tested EN/AR desktop (`1440×900`), tablet (`768×1024`), and mobile (`390×844`) views (Phase 04's ~13.33px mobile overflow on `/shop/2` resolved).
+    - **Mobile Drawer (`390×844`):** EN opens flush from LEFT (`x=0, w=340`, close top-right, backdrop closes); AR opens flush from RIGHT (`x=50, right=390, w=340`, close top-left, `Escape` closes).
+    - **Offer Ribbon:** 11 discounted cards show flush red hanging bookmark ribbon (`Offer` top-left EN, `عرض` top-right AR); regular-priced cards show no ribbon.
+    - **Custom Category Dropdown:** Expanded panel styled cleanly in EN & AR; `ArrowDown`, `Escape`, `Enter`, outside-click, and `?cat=1` filter (`Showing 1–11 of 11 Results`) verified.
+    - **Product Details & 3D Viewer:** Gallery thumbnail switching (`/en/shop/1`), `fish_xl.glb` load (`200 OK`, `model/gltf-binary`), viewer controls (zoom/rotate toggle/reset), no-3D omission (`/en/shop/3`), long title wrapping + spec table (`/en/shop/7` EN desktop & AR mobile), and authenticated Add to Cart (`SweetAlert2` confirmation + circular badge `3 -> 4`) all verified with **0 JS console errors**.
+    - Note (known pre-existing items not altered in Phase 05): global right-edge `.sticky-icon` Email/WhatsApp buttons overlap narrow mobile/RTL content (tracked site-wide for future polish); duplicate hidden/visible `id="header-cart-count"` exists from earlier header cloning (updates cleanly via `[data-cart-count]`); white EPS box has mild edge contrast against the light-grey 3D studio center (legible via vignette/shadow).
+  - `preview-phase05.sqlite` reset to clean initial seed state (`28` products, cart qty `3`) after testing.
+- **Local preview URLs:**
+  - Phase 04 baseline: `http://127.0.0.1:8094`
+  - Phase 05 active preview: `http://127.0.0.1:8095`
+- **Commit / PR:** Branch `ui/phase-05-product-details`, UI commit `e798961`, [Draft PR #6](https://github.com/MustafaGaberr/styroQ/pull/6) targeting `ui/phase-04-shop` (`[Phase 05] Product Details & 3D Viewer UI/UX Refinement`). **Not** merged.
+- **Production release:** **Not deployed** — no PR merged, no push to `main`, no Phase 06 started.
+- **Owner approval / Status:** **Draft PR open — Awaiting owner approval**.
+
+#### Phase 05 Follow-up Polish (Requested Review Refinements — 27 December 2026)
+- **Related Products Cards (`product.blade.php`, `phase05-product-details.css?v=02`):**
+  - Replaced `@lang('web.show')` (`Show` / `عرض`) button with Phase 04-consistent full-width **`Add to Cart` / `أضف إلى السلة`** button (`.sq-pd-related-add-btn`, `onclick="event.stopPropagation(); addToCart(...)"`).
+  - Enabled full-card clickability via stretched-link CSS (`.sq-pd-related-title-link::after { inset: 0; z-index: 1; }`) so clicking the image, title, price, or card surface navigates cleanly to that product's page without triggering navigation when clicking Add to Cart (`z-index: 2`).
+- **3D Viewer Scroll-Safe Interaction Guard (`product.blade.php`, `phase05-product-details.css?v=02`):**
+  - Added `disable-zoom` to `<model-viewer>` and layered a transparent `#sqPdViewerGuard` (`touch-action: pan-y; z-index: 3;`) over the stage so mouse-wheel and mobile scrolling pass straight past the 3D card without zooming or trapping scroll.
+  - Clicking the viewer (or a 3D toolbar button) activates `.is-interactive` (subtle `#00acee` active ring, guard hidden for dragging/rotation; button-driven zoom via `fieldOfView` stays active). Leaving the viewer, clicking outside, or pressing `Escape` restores the scroll-safe guard.
+- **Full-Width Add to Cart CTA & Mobile/Tablet Spacing (`phase05-product-details.css?v=02`):**
+  - Updated `.sq-pd-actions .styroq-add-to-cart-btn` to **`width: 100%; min-height: 50px; border-radius: 10px;`** aligned edge-to-edge with `.sq-pd-price-wrap` across desktop, tablet, and mobile (`310.52px` match on `390px`, `676.52px` match on `768px`), with tightened mobile typography/spacing.
+- **Verification:**
+  - **Targeted tests:** `OK (23 tests, 238 assertions)`.
+  - **Full PHPUnit suite:** **`OK (285 tests, 2720 assertions)`** — 0 errors, 0 failures.
+  - **Live browser verification (`http://127.0.0.1:8095`):**
+    - Related cards: all 3 buttons render `أضف إلى السلة` / `Add to Cart`; clicking Add to Cart increments `#header-cart-count` (`3 -> 4`) without navigating; clicking `.sq-pd-related-media` navigates cleanly to `/ar/shop/2`.
+    - 3D viewer: wheel scroll over guarded stage scrolls page `+350px` smoothly; clicking activates `.is-interactive`; zoom-in button visually zooms model; wheel scroll over active viewer still scrolls `+250px` with zero scroll trap; `Escape` restores guard.
+    - Mobile & tablet: exact width match between price box and full-width Add to Cart button (`310.52px` / `676.52px`), zero JS console errors, clean mobile screenshots archived in `screenshots/after/*_v2.png`.
+  - `preview-phase05.sqlite` reset to clean initial seed state (`cart qty = 3`).
+
+#### Phase 05 Follow-up Polish 2 — Mobile Overflow, Modern Floating FABs & Full-Row Drawer Accordion (27 December 2026)
+- **Mobile Horizontal Overflow & Modern Contact FABs (`app.blade.php`):**
+  - Root cause: legacy `.sticky-icon` used `width: 220px` + `transform: translate(160px, 0px)` extending `160px` off the right edge, alongside missing `overflow-x: clip` on `html`, `#page`, `.page-wrapper`, `.get-quote-section`, `footer#footer`, and `rs-module-wrap`.
+  - Added safe `overflow-x: clip` containment (preserving `position: sticky` and the downward `.move-top` diamond).
+  - Replaced legacy protruding side tabs with modern circular floating FAB buttons (`48px` desktop / `44px` mobile, clean shadows, white icons, `#17803a` WhatsApp / `#d32f35` Email, smooth leftward pill label reveal on desktop hover/`focus-visible`, zero off-screen transform).
+  - Verified live on `http://127.0.0.1:8095` across `/en/shop`, `/ar/shop`, `/en/shop/1`, `/ar/shop/2` (`390×844` and `375×812` — strict `0px` horizontal overflow and exact viewport-width `#get-quote-section`), and desktop hover pill expansion with zero layout shift and 0 JS console errors.
+  - PHPUnit suite prior to JS-only `v=06` drawer toggle update: **`OK (286 tests, 2727 assertions)`** (including `Phase01GlobalUiFixesTest` and `Phase05ProductDetailsRefinementTest`).
+- **Full-Row Mobile Drawer Accordion Toggle (`custom.js?v=06`, mirrored to `web_assets/js/custom.js`):**
+  - Refactored `.zmm-dropdown-toggle` into shared `toggleZmmSubmenu($li)` and bound delegated click on `li > a` whenever `$li.children('.sub-nav').length > 0`, so clicking anywhere on `Products`/`المنتجات` or `Welcome {name}`/`مرحباً {name}` toggles the accordion (no need to aim for the `+` icon). Per owner request, no new tests were run for this adjustment.

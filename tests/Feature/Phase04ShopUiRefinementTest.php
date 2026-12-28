@@ -62,7 +62,7 @@ class Phase04ShopUiRefinementTest extends TestCase
         $this->assertFileExists($publicCss);
         $this->assertSame(file_get_contents($rootCss), file_get_contents($publicCss));
         $this->assertStringContainsString('.sq-shop-page', (string) file_get_contents($publicCss));
-        $this->assertStringContainsString('phase04-shop.css?v=02', (string) file_get_contents(resource_path('views/web/shop/products.blade.php')));
+        $this->assertStringContainsString('phase04-shop.css?v=03', (string) file_get_contents(resource_path('views/web/shop/products.blade.php')));
     }
 
     #[DataProvider('locales')]
@@ -75,7 +75,7 @@ class Phase04ShopUiRefinementTest extends TestCase
         $response->assertOk();
 
         // Scoped Phase 04 stylesheet & containers
-        $response->assertSee('web_assets/css/phase04-shop.css?v=02', false);
+        $response->assertSee('web_assets/css/phase04-shop.css?v=03', false);
         $response->assertSee('class="content-wrapper pad-none shop-page sq-shop-page"', false);
         $response->assertSee('class="container shop" dir="'.$dir.'"', false);
         $response->assertSee('sq-shop-filter-box', false);
@@ -118,7 +118,7 @@ class Phase04ShopUiRefinementTest extends TestCase
         $response->assertSee('page=2', false);
 
         // Phase 01/02 header, circular cart badge & footer intact
-        $response->assertSee('web_assets/css/phase02-header-footer.css?v=02', false);
+        $response->assertSee('web_assets/css/phase02-header-footer.css?v=03', false);
         $response->assertSee('id="header-cart-count" data-cart-count="3" data-cart-digits="1"', false);
         $response->assertSee('window.updateHeaderCartCount', false);
     }
